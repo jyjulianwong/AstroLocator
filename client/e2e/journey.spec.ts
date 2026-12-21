@@ -199,3 +199,31 @@ test("asking the assistant to offer choices uses A2UI buttons", async ({ page })
   // The pick comes back as the person's next message.
   await expect(page.getByTestId("user-message").last()).toHaveText("Love");
 });
+
+test("the favicon and app icons are served and declared for every platform", async ({ page, request }) => {
+  await page.goto("/");
+  const hrefs = await page.locator("link[rel~='icon'], link[rel='apple-touch-icon'], link[rel='manifest']").evaluateAll(
+    (links) => links.map((l) => l.getAttribute("href")),
+  );
+  for (const expected of ["favicon.ico", "favicon-32x32.png", "favicon-16x16.png", "apple-touch-icon.png", "site.webmanifest"]) {
+    expect(hrefs.some((h) => h?.endsWith(expected))).toBe(true);
+  }
+  await expect(page.locator("meta[name='theme-color']")).toHaveAttribute("content", "#E8EDEF");
+
+  // Every referenced file resolves, with an image content type for the icons.
+  for (const href of hrefs) {
+    const response = await request.get(new URL(href as string, page.url()).toString());
+    expect(response.ok(), `${href} should load`).toBe(true);
+  }
+  const manifest = await (await request.get("/site.webmanifest")).json();
+  expect(manifest.short_name).toBe("AstroLocator");
+  const purposes = manifest.icons.map((i: { purpose: string }) => i.purpose);
+  expect(purposes).toContain("any");
+  expect(purposes).toContain("maskable");
+  for (const icon of manifest.icons) {
+    const response = await request.get(`/${icon.src}`);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  }
+  // The old drawn SVG must be gone: a linked SVG would override the globe in modern browsers.
+  expect((await request.get("/favicon.svg")).headers()["content-type"] ?? "").not.toContain("svg");
+});
