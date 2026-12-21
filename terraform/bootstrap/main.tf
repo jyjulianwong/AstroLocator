@@ -30,7 +30,7 @@ variable "github_oidc_subject_prefix" {
 variable "project" {
   description = "Short project identifier used to namespace resource names"
   type        = string
-  default     = "jyjulianwong-astro"
+  default     = "jyjulianwong-astloc"
 }
 
 provider "aws" {

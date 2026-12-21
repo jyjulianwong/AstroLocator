@@ -12,7 +12,7 @@ variable "aws_account_id" {
 variable "project" {
   description = "Short project identifier used to namespace resource names"
   type        = string
-  default     = "jyjulianwong-astro"
+  default     = "jyjulianwong-astloc"
 }
 
 variable "cors_allowed_origins" {

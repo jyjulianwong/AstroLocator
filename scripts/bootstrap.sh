@@ -17,7 +17,7 @@ set -euo pipefail
 # Repo-specific settings
 # ------------------------------------------------------------------------------
 GITHUB_REPOSITORY="jyjulianwong/AstroLocator"
-PROJECT="jyjulianwong-astro" # terraform/bootstrap's var.project default
+PROJECT="jyjulianwong-astloc" # terraform/bootstrap's var.project default
 # The account-wide GitHub Actions OIDC provider is owned by
 # jyjulianwong/Infrastructure-GitHub's bootstrap, which must run first.
 OWNS_OIDC_PROVIDER=false

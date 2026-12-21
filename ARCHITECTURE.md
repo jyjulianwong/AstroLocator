@@ -658,10 +658,10 @@ flowchart TB
 | Where | What | Notes |
 |---|---|---|
 | Browser `localStorage` (`astrolocator.profile.v1`) | Birth details | The only place they are kept. "Forget my details" removes them. |
-| S3 `<account>-jyjulianwong-astro-artifacts` | calc Lambda zip, versioned by commit | The zip (about 113 MB with the ephemeris kernel) is over Lambda's 50 MB direct-upload limit. |
-| ECR `jyjulianwong-astro-lambda-agent` | Agent container image | Keeps the latest three. |
-| SSM `/jyjulianwong-astro/gemini_api_key`, `/openrouter_api_key` | Model keys | SecureStrings; an unused provider holds the placeholder `unset`. |
-| S3 + DynamoDB `jyjulianwong-astro-terraform-*` | Terraform state and lock | Created once by `terraform/bootstrap`. |
+| S3 `<account>-jyjulianwong-astloc-artifacts` | calc Lambda zip, versioned by commit | The zip (about 113 MB with the ephemeris kernel) is over Lambda's 50 MB direct-upload limit. |
+| ECR `jyjulianwong-astloc-lambda-agent` | Agent container image | Keeps the latest three. |
+| SSM `/jyjulianwong-astloc/gemini_api_key`, `/openrouter_api_key` | Model keys | SecureStrings; an unused provider holds the placeholder `unset`. |
+| S3 + DynamoDB `jyjulianwong-astloc-terraform-*` | Terraform state and lock | Created once by `terraform/bootstrap`. |
 | Server memory | Reference scores per chart (LRU of 8) | Per warm container; no personal data in the key (the chart id hashes the instant, not the place). |
 
 Terraform lives in `terraform/` (main stack) and `terraform/bootstrap/` (state bucket, lock

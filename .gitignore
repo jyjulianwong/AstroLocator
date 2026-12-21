@@ -34,6 +34,7 @@ client/dist/
 AGENTS.md
 CLAUDE.md
 TODO.md
+docs/learning/
 
 # Ephemeris kernel (scripts/fetch_ephemeris.py); the .sha256 next to it is committed
 src/astrolocator/data/ephemeris/*.bsp
