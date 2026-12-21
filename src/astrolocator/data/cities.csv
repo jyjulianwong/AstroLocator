@@ -1,0 +1,279 @@
+id,name,country_code,latitude,longitude,population,timezone,alt_names
+shanghai-cn,Shanghai,CN,31.22222,121.45806,24874500,Asia/Shanghai,Gaa Ding|Ka Ting|SHA|San'nkae|Sanchajus|Sangaj|Sangay|Sanghaj|Sanghay|Sanhaja|Sanhajo|Sanxay
+chongqing-cn,Chongqing,CN,29.56026,106.55771,22000000,Asia/Shanghai,CKG|CQL|Cchung-cching|Ch'ung-ch'ing|Ch'ung-ch'ing-shih|Chongking|Chongqing (Chongqing Shi)|Chongqing - zhong qing|Chongqing Shi|Chuncin|Chungking|Ch’ung-ch’ing
+chengdu-cn,Chengdu,CN,30.66667,104.06667,20937757,Asia/Shanghai,CTU|Ccheng-tu|Cendu|Cengdu|Cengduo|Ch'eng-tu|Ch'eng-tu-hsien|Ch'eng-tu-shih|Chehndu|Chendu|Chengdu Shi|Chengdú
+beijing-cn,Beijing,CN,39.90750,116.39723,18960744,Asia/Shanghai,BJS|Bac Kinh|Baek-ging|Baekging|Bak Ging|Bak Ping|Behehzhin|Beijing City|Beijing Shi|Beising|Beixin|Beixín
+guangzhou-cn,Guangzhou,CN,23.11667,113.25000,18676605,Asia/Shanghai,CAN|Cantao|Canton|Cantão|Cantón|Fan-yu|Fan-yü|Guanchjou|Guanchzhou|Guanczou|Guand'ou|Guandzhou
+shenzhen-cn,Shenzhen,CN,22.54554,114.06830,17494398,Asia/Shanghai,Bao'an|Chhum-chun-su|Chhṳ̂m-chun-sṳ|Pao-an|Pao-an-hsien|SZX|Sam Zan|Sen-cen|Sencjen|Sencsen|Sendzenas|Senjeno
+kinshasa-cd,Kinshasa,CD,-4.32758,15.31357,16000000,Africa/Kinshasa,FIH|Kincasa|Kinchasa|Kinchassa|Kinsas|Kinsasa|Kinsaso|Kinshase|Kinsjasa|Kinszasa|Kinsásá|Kinxasa
+istanbul-tr,Istanbul,TR,41.01384,28.94966,15701602,Europe/Istanbul,Bizanc|Bizánc|Byuzandion|Byzance|Byzantion|Byzantium|Byzanz|Carigrad|Constantinoble|Constantinopla|Constantinople|Constantinopolen
+lagos-ng,Lagos,NG,6.45407,3.39467,15388000,Africa/Lagos,Eko|LOS|Lacupolis|Lagas|Lagos shaary|Lagosa|Lagosas|Lagoso|Laguosos|Laqos|Logos|la ge si
+ho-chi-minh-city-vn,Ho Chi Minh City,VN,10.82302,106.62965,14002598,Asia/Ho_Chi_Minh,Cathair Ho Chi Minh|Cidade de Ho Chi Minh|Ciudad Ho Chi Minh|Gia GJinh|Gia Định|HCM City|HCMC|HCMV|Hcm|Ho Chi Minh|Ho Chi Minh Ville|Ho Chi Minh-borg
+tianjin-cn,Tianjin,CN,39.14222,117.17667,13866009,Asia/Shanghai,T'ien-chin|T'ien-ching|T'ien-ching-shih|TSN|Tchien-tin|Tchien-ťin|Tehnd'iin|Thien Tan|Thien-tsin|Thiên Tân|Thiên-tsîn|Tiandzinas
+wuhan-cn,Wuhan,CN,30.58333,114.26667,13739000,Asia/Shanghai,Bu-han-chhi|Bú-hàn-chhī|Gouchan|Owhan|U-hang|Uhan|Uhana|Uhanas|Uhaņa|Ukhan|Ukhan'|Uxan
+lahore-pk,Lahore,PK,31.55800,74.35071,13004135,Asia/Karachi,LHE|Lachori|Lahaur|Lahor|Lahora|Lahoras|Lahorium|Lahoro|Lakhor|Lohur|Láhaur|Lâhore
+xi-an-cn,Xi’an,CN,34.25833,108.92861,12952907,Asia/Shanghai,Ch'ang-an|Ch'ang-an-hsien|Ch’ang-an|Ch’ang-an-hsien|Hsi Gnan Fu|Hsi-an|Hsi-an-shih|Hsi-ching|Hsi-ching-shih|Hsingan|SIA|Si-Gan-Fu
+mumbai-in,Mumbai,IN,19.07283,72.88261,12691836,Asia/Kolkata,Asumumbay|BOM|Bombai|Bombaim|Bombaj|Bombay|Bombaya|Bombej|Bombejus|Bombėjus|Bumbaj|Bůmbaj
+sao-paulo-br,São Paulo,BR,-23.54750,-46.63611,12400232,America/Sao_Paulo,SAO|Sampa|San Paolo|San Paul ed Brasil|San Paulas|San Paulo|San Paulu|San Paulu du Brasili|San Paulu dû Brasili|San Pauluw|San Pawlo|San Polo del Braxil
+mexico-city-mx,Mexico City,MX,19.42847,-99.12766,12294193,America/Mexico_City,Cdmx|Cidade de Mexico|Cidade de México|Cidade do Mexico|Cidade do México|Cita du Messicu|Citta del Messico|Città del Messico|Cità dû Messicu|Cità dû Mèssicu|Ciudad Mexico|Ciudad de Mejico
+hangzhou-cn,Hangzhou,CN,30.29365,120.16142,11936010,Asia/Shanghai,Chan'nktsoou|Chang-cou|Chang-čou|HGH|Hancheum|Hanchow-fu|Hanczou|Handzou|Handžou|Hang|Hang Chau|Hang-chiu-chhi
+karachi-pk,Karachi,PK,24.86080,67.01040,11624219,Asia/Karachi,Carachi|KHI|Karaaji|Karaces|Karachy|Karaci|Karacio|Karacis|Karacsi|Karaczi|Karanchi|Karasi
+delhi-in,Delhi,IN,28.65195,77.23149,11034555,Asia/Kolkata,DEL|Daehli|Dehli|Dehlī|Delchi|Delhio|Delhí|Delhî|Deli|Delis|Delkhi|Dellium
+moscow-ru,Moscow,RU,55.75204,37.61781,10381222,Europe/Moscow,MOW|Maeskuy|Maskav|Maskava|Maskva|Mat-xco-va|Matxcova|Matxcơva|Mosca|Moscfa|Moscha|Mosco
+dhaka-bd,Dhaka,BD,23.71040,90.40744,10356500,Asia/Dhaka,DAC|Daaka|Daca|Dacca|Daka|Dakah|Dakk|Dakka|Dakkae|Dakke|Dako|Dakʻa
+seoul-kr,Seoul,KR,37.56600,126.97840,10349312,Asia/Seoul,Hanyang|SEL|Seoel|Seol|Seoul-si|Seuel|Seul|Seula|Seulas|Seulo|Seulum|Seúl
+harbin-cn,Harbin,CN,45.75000,126.65000,10009854,Asia/Shanghai,Cap Nhi Tan|Charbin|Charbinas|Charmpin|Cáp Nhĩ Tân|HRB|Ha'erbin|Ha-erh-pin|Ha-erh-pin-shih|Harbin Shi|Harbin-chhi|Harbin-chhī
+tokyo-jp,Tokyo,JP,35.68950,139.69171,9733276,Asia/Tokyo,Edo|TYO|Tochiu|Tocio|Tokija|Tokijas|Tokio|Tokió|Toquio|Tòquio|Tókýó|Tóquio
+dongguan-cn,Dongguan,CN,23.01797,113.74866,9644871,Asia/Shanghai,Deng-uang|Dongguan City|Dongwen shehiri|Dunguan|Dunguan'|Dĕ̤ng-uāng|GJong Hoan|Ntonkouan|Tong-koan-chhi|Tong-kóan-chhī|Tung-kon-su|Tung-kuan
+cairo-eg,Cairo,EG,30.06263,31.24967,9606916,Africa/Cairo,Al Qahirah|Al Qāhirah|CAI|Caire|Cairu|Cairus|Caïro|El Caire|El Cairo|El Kahira|El Kahirah|El-Qahira
+hefei-cn,Hefei,CN,31.86389,117.28083,9465881,Asia/Shanghai,Che-fej|Chefei|HFE|Hak-bui|Hap-pui-chhi|Ha̍p-pûi-chhī|Hefei Shi|Hefej|Hefejo|Hefejus|Hefey|Hefėjus
+johannesburg-za,Johannesburg,ZA,-26.20227,28.04363,9418183,Africa/Johannesburg,EGoli|Giochanesmpournk|IGoli|IJohannesburg|Ioannesburgum|JNB|Jo'anna|Joanesburgo|Joburg|Jog'annesburg|Joganesburg|Jogannesburg
+weifang-cn,Weifang,CN,36.71000,119.10194,9386705,Asia/Shanghai,Duy Phuong|Duy Phường|I-hng-chhi|Vehjfan|Vejfan|Vejfang|WEF|Wei|Wei-fang-shih|Wei-hsien|Wej-fang|Wéifāng
+nanjing-cn,Nanjing,CN,32.06167,118.77778,9314685,Asia/Shanghai,Lâm-kiaⁿ-chhī|NKG|Nam Kinh|Nam-kin-su|Namkin|Nan'czin|Nan'zhin|Nan-ching|Nan-ching-shih|Nanchino|Nanchinum|Nandzing
+shenyang-cn,Shenyang,CN,41.79222,123.43278,9070093,Asia/Shanghai,Feng-t'ien|Feng-t’ien|Moukden|Mukden|SHE|Sen'gian'nk|Sen-jang|Senjana|Senjang|Senjangas|Senjango|Senyanq
+london-gb,London,GB,51.50853,-0.12574,8961989,Europe/London,ILondon|LON|Lakana|Landan|Landen|Ljondan|Llundain|Lodoni|Londain|Londan|Londar|Londe
+new-york-city-us,New York City,US,40.71427,-74.00597,8804190,America/New_York,Aebura|Bandar Raya New York|Big Apple|Cathair Nua-Eabhrac|City of New York|Eabhraig Nuadh|Efrog Newydd|Evrek Nowydh|Ga-no-no|Kanon:no|Kanono|Kanón:no
+jakarta-id,Jakarta,ID,-6.21462,106.84513,8540121,Asia/Jakarta,Batavia|Big Durian|Cakarta|Cakʻartʻa|D'akarta|Daerah Khusus Ibukota Jakarta|Djakarta|Djogkarta|Dki Jakarta|Dzakarta|Dzhakarta|Dzhakartae
+bengaluru-in,Bengaluru,IN,12.97194,77.59369,8495492,Asia/Kolkata,BLR|Ban'nkalor|Bangalor|Bangalore|Bangalore City|Bangalur|Bangaluri|Bangalúr|Bengalour|Bengaluras|Bengaluro|Bengalurus
+jinan-cn,Jinan,CN,36.66833,116.99722,8352574,Asia/Shanghai,Ca-nang|Che-lam-chhi|Chi-nam-su|Chi-nan|Chi-nan-shih|Chi-nàm-sṳ|Chè-lâm-chhī|Cijnanz|Cinanum|Csinan|Czinan'|Cá̤-nàng
+hanoi-vn,Hanoi,VN,21.02450,105.84117,8053663,Asia/Bangkok,Anoi|Anoy|Anòy|Ganoj|HAN|Ha Noi|Ha Nui|Hanoj|Hanoja|Hanojo|Hanojus|Hanoy
+taipei-tw,Taipei,TW,25.05306,121.52639,7871900,Asia/Taipei,GJai Bac|Kota Taipei|Pan Kiao|Pan-ch'iao|Pan-ch'iao-chen|Pan-ch'iao-chieh|Pan-ch’iao|Pan-ch’iao-chen|Pan-ch’iao-chieh|T'ai-pei|T'ai-pei Shih|T'ai-pei-hsien
+lima-pe,Lima,PE,-12.04318,-77.02824,7737002,America/Lima,LIM|Lim|Limae|Limaq|Lime|Limma|Limo|Lioma|Lungsod ng Lima|Lìmma|Líma|Líoma
+bogota-co,Bogotá,CO,4.60971,-74.08175,7674366,America/Bogota,BOG|Bagata|Bogot|Bogoto|Bogotà|Boqota|Buoguota|Bógóta|Mponkota|Santa-Fe-de-Bogota|Santafe de Bogota|Santafe de Bogotá
+dalian-cn,Dalian,CN,38.91222,121.60222,7450785,Asia/Shanghai,DLC|Dairen|Dal'niy|Dalian City|Dalian Shi|Daljan'|Dalny|Dal’niy|Lu-ta|Lu-ta-shih|Lueda|Lueta
+baghdad-iq,Baghdad,IQ,33.34058,44.40088,7216000,Asia/Baghdad,BGW|Bagda|Bagdad|Bagdadas|Bagdado|Bagdat|Bagdate|Bagdatum|Bagdod|Bagdá|Bagdád|Baghdād
+wuzhong-cn,Wuzhong,CN,37.98670,106.20100,7202654,Asia/Shanghai,Uchzhun|Uchzhunpu|Wu-chung|Wu-chung-p'u|Wu-chung-pao|Wu-chung-p’u|Wu-chung-shih|Wuzhong Xian|Wuzhong Zhen|wu zhong|wu zhong shi|wu zhong zhen
+qingdao-cn,Qingdao,CN,36.06488,120.38042,7172451,Asia/Shanghai,Cching-tao|Ch'ing-tao|Ch'ing-tao-shih|Chheng-to-chhi|Chheng-tó-chhī|Chindao|Ching-do|Chĭng-dō̤|Ch’ing-tao|Ch’ing-tao-shih|Cindao|Cingdao
+tehran-ir,Tehran,IR,35.69439,51.42151,7153309,Asia/Tehran,THR|Taekhran|Tahran|Techerane|Teera|Teerao|Teerã|Teerão|Tegeran|Teheran|Teherana|Teheranas
+yantai-cn,Yantai,CN,37.47649,121.44081,7102100,Asia/Shanghai,Chefoo|Chifu|Ian-tai-chhi|Ian-tâi-chhī|Ieng-dai|Iĕng-dài|Jan'taj|Jantai|Jantaj|Jen-tchaj|YNT|Yantái
+hyderabad-in,Hyderabad,IN,17.38405,78.45636,6993262,Asia/Kolkata,Bhaganagar|HYD|Haidarabadas|Haiderabad|Hajdarabad|Hajdarábád|Hajderabad|Hyderabad AP|Hyderābād|Khajdarabad|Khajderabad|hai de la ba
+rio-de-janeiro-br,Rio de Janeiro,BR,-22.90642,-43.18223,6747815,America/Sao_Paulo,Ciutat de Rio de Janeiro|RIO|Rio|Rio De Janeiro|Rio d Janeiro|Rio de Janeiru|Rio de Janero|Rio de Janeyro|Rio de Janèro|Rio de Janêro|Rio de Zaneiras|Rio de Zaneiros
+suzhou-cn,Suzhou,CN,31.30408,120.59538,6715559,Asia/Shanghai,SZV|So-chiu-chhi|Soochow|Soutsoou|So͘-chiu-chhī|Su-chou|Su-chu-su|Su-ciu|Su-cou|Su-čou|Suchjou|Suchzhou
+zhengzhou-cn,Zhengzhou,CN,34.75778,113.64861,6650532,Asia/Shanghai,CGO|Cencou|Ceng-cou|Cengcou|Cheng|Cheng-chou|Cheng-chou-shih|Cheng-hsien|Chengchow|Chhiang-chu-su|Chhiáng-chû-sṳ|Chzhehnchzhou
+ahmedabad-in,Ahmedabad,IN,23.02579,72.58727,6357693,Asia/Kolkata,AMD|Achmentampant|Ahmadabad|Ahmadabadas|Ahmadabado|Ahmadobod|Ahmadábád|Ahmadābād|Akhmadabad|Akhmadabad shaary|Akhmedabad|Amadavad
+abidjan-ci,Abidjan,CI,5.35444,-4.00167,6321017,Africa/Abidjan,ABJ|Abican|Abidzan|Abidzana|Abidzanas|Abidzans|Abidzhan|Abidzhan shaary|Abidżan|Abidžan|Abidžana|Abidžanas
+nanning-cn,Nanning,CN,22.81667,108.31667,5977185,Asia/Shanghai,Lam-leng-chhi|Lâm-lêng-chhī|NNG|Nam Ninh|Nam-nen-su|Namzningz|Nan'nin|Nan-ning|Nan-ning-shih|Nang-ning|Nanin|Naning
+kunming-cn,Kunming,CN,25.03889,102.71833,5950578,Asia/Shanghai,Con Minh|Côn Minh|Gvwnhmingz|K'un-ming-hsien|K'un-ming-shih|KMG|Kchun-ming|Khun-beng-chhi|Khun-bêng-chhī|Kong-ming|Kounmink|Kuenming
+shijiazhuang-cn,Shijiazhuang,CN,38.04139,114.47861,5758403,Asia/Shanghai,Chen-t'ou|Chen-t’ou|Chentow|Chioh-ka-chng-chhi|Chio̍h-ka-chng-chhī|S'-tia-cuang|SJW|Shicziyajuan|Shiczjachzhuan|Shih-chia-chuang|Shih-chia-chuang-shih|Shih-chuang-shih
+changchun-cn,Changchun,CN,43.88000,125.32278,5691024,Asia/Shanghai,CGQ|Cancun|Cancuna|Cangcun|Cangcunas|Cangcuno|Cangzcenh|Cchang-cchun|Ch'ang-ch'un-hsien|Ch'ang-ch'un-shih|Chanchun|Chanchun'
+sydney-au,Sydney,AU,-33.86785,151.20732,5638830,Australia/Sydney,SYD|Sanctus Dionysius|Sedniejos|Sek-na|Sidnef|Sidnei|Sidnej|Sidneja|Sidnejo|Sidnejus|Sidney|Sidneý
+singapore-sg,Singapore,SG,1.28967,103.85007,5638700,Asia/Singapore,Danmaxi|Dānmǎxī|Garden City|Little Red Dot|SG|SIN|Sin-ka-po|Singapore City|Singapour|Singapur|Singapura|Sinkapoure
+melbourne-au,Melbourne,AU,-37.81400,144.96332,5435590,Australia/Melbourne,Greater Melbourne|MEL|Mel'burn|Melben|Melborns|Melbourne City|Melbournum|Melburn|Melburna|Melburnas|Melburno|Melpurn
+dar-es-salaam-tz,Dar es Salaam,TZ,-6.82349,39.26951,5383728,Africa/Dar_es_Salaam,DAR|Dar Es Salaam|Dar Es Salam|Dar as-Salom|Dar es Salam|Dar es Salamas|Dar es Salams|Dar es Salám|Dar es-Salaam|Dar es-Salam|Dar əs Salam|Dar-ehs-Salam
+saint-petersburg-ru,Saint Petersburg,RU,59.93863,30.31413,5351935,Europe/Moscow,Agia Petroupole|Betuyrbukh|Cankt-Peterburg|LED|Leningrad|Leningrado|Lenjingrad|Lungsod ng Sankt-Peterburg|Peterburg|Peterburgo|Peterburi|Petersburg
+taiyuan-cn,Taiyuan,CN,37.86944,112.56028,5305061,Asia/Shanghai,Daiyienz|T'ai-yuan-shih|TYN|Tai-nguong|Taigiouan|Taijuan|Taijuana|Taijuaņa|Taiyuan Shi|Taiyuan-fu|Taiyuenum|Taiyüan-fu
+alexandria-eg,Alexandria,EG,31.20176,29.91582,5263542,Africa/Cairo,ALY|Agekʻsandria|Agekʻsantria|Al Iskandariyah|Al Iskandarīyah|Alegsandiri|Alegsàndiri|Alehandriya|Aleixandria|Aleixandría|Alejandria|Alejandría
+bangkok-th,Bangkok,TH,13.75398,100.50144,5104476,Asia/Bangkok,Amphoe Phra Nakhon|BKK|Ban'nkok|Bancac|Bancocum|Bancoque|Bancác|Banghok|Bangkok Metropolis|Bangkoka|Bangkòk|Banguecoque
+kano-ng,Kano,NG,12.00012,8.51672,4910000,Africa/Lagos,Byen Kano|Cano|KAN|Kanas|Kánò|ka nuo|kano|kanw|kanw  nyjryh|qnw|Кано|קנו
+santiago-cl,Santiago,CL,-33.45694,-70.64827,4837295,America/Santiago,Ciles Santjagas|CiudadSantiago|SCL|Sanctiacobi|Sant'jago|Santiago de Chile|Santiago de Xile|Santiago del Cile|Santiago do Chile|Santiago du Chili|Santiago du Ch·ili|Santianko
+cape-town-za,Cape Town,ZA,-33.92584,18.42322,4772846,Africa/Johannesburg,Altepetl In Cabo|Ar Chab|CPT|Cape Toun|Cidade do Cabo|Cita del Cap|Citati du Capu|Citati dû Capu|Citta del Capo|Cittae do Cavo|Città del Capo|Cità del Cap
+peshawar-pk,Peshawar,PK,34.00800,71.57849,4758762,Asia/Karachi,PEW|Pesabar|Pesavar|Pesavara|Pesavaras|Pesavaro|Pesaver|Peschawar|Peshavar|Peshovar|Peshāwar|Pesjawar
+zibo-cn,Zibo,CN,36.79056,118.06333,4704138,Asia/Shanghai,C-po|Chang-chou-shih|Chang-tien|Chang-tien-shih|Chu-phok-chhi|Chu-phok-chhī|Cu-bauk|Czybo|Cṳ̆-báuk|Dzubo|Truy Bac|Truy Bác
+jeddah-sa,Jeddah,SA,21.49012,39.18624,4697000,Asia/Riyadh,Chidda|Cidda|Ciddae|Cidde|Ciddä|Ciddə|Djedda|Djeddah|Djidda|Dschidda|Dzeda|Dzedda
+chennai-in,Chennai,IN,13.08784,80.27847,4681087,Asia/Kolkata,Cenaj|Cenajo|Cenajus|Cenay|Cennai|Cennaj|Chehnai|Chenaj|Chennai - cennai|Chennaj|Csennai|MAA
+kolkata-in,Kolkata,IN,22.56263,88.36304,4631392,Asia/Kolkata,CCU|Calcuta|Calcutta|Calcutá|Calcúta|Caligardamana|Kaelkuettae|Kal'kuta|Kal'kutta|Kal'kuttae|Kalikata|Kalikātā
+xiamen-cn,Xiamen,CN,24.47979,118.08187,4617251,Asia/Shanghai,A-muong|Amoy|E-mng-chhi|Ha Mon|Ha-mun-su|Ha-mùn-sṳ|Hiyamin|Hsia-men|Hsia-men-shih|Hsziamen|Hạ Môn|Shamen
+surat-in,Surat,IN,21.19594,72.83023,4591246,Asia/Kolkata,STV|Suratas|Surate|Surato|Sūrat|curat|su la te|surata|surato|Сурат|सुरत|सूरत
+yangzhou-cn,Yangzhou,CN,32.39722,119.43583,4559797,Asia/Shanghai,Chiang-tu|Chiang-tu-hsien|Duong Chau|Dương Châu|Han-chiang|Inciue|Iong-chiu-chhi|Iong-ciu|Iòng-ciŭ|Iông-chiu-chhī|Janchzhou|Jancjou
+huai-an-cn,Huai'an,CN,33.58861,119.01917,4556230,Asia/Shanghai,Ch'ing-chiang|Ch'ing-chiang-p'u|Ch'ing-chiang-shih|Chuaj-an|Ch’ing-chiang|Ch’ing-chiang-p’u|Ch’ing-chiang-shih|HIA|Huai-yin|Huai-yin-ch'eng|Huai-yin-ch’eng|Huai-yin-hsien
+guiyang-cn,Guiyang,CN,26.58333,106.71667,4506134,Asia/Shanghai,Goi-iong|Guejang|Guejjan|Guijang|Guijangas|Guijango|Guiyang Shi|Gujjan|Guyan|Guyyan|Gveiyangz|Gói-iòng
+yangon-mm,Yangon,MM,16.80528,96.15611,4477638,Asia/Yangon,Dagon|Gian'nkon|Jangon|Jangon khot|Jangona|Jangono|Jangun|Jangún|Ngiong-kong|Ngióng-kông|RGN|Rangon
+kabul-af,Kabul,AF,34.52813,69.17233,4434550,Asia/Kabul,Cabool|Caboul|Cabul|Cabura|Cabúl|Caubul|KBL|Kabil|Kaboel|Kabol|Kaboul|Kabula
+nairobi-ke,Nairobi,KE,-1.28333,36.81667,4397073,Africa/Nairobi,NBO|Nai-lok-pi|Nai-lo̍k-pí|Nairoba|Nairobia|Nairobis|Nairoby|Nairobî|Nairompi|Nairovi|Nairòbi|Nairóbi
+wuxi-cn,Wuxi,CN,31.56887,120.28857,4396835,Asia/Shanghai,Bu-sek-chhi|Bû-sek-chhī|U-sek|Usi|Usis|Vo Tich|Vuhszi|Vusi|Vusio|Vuzsiz|Vuŝio|Vuši
+lanzhou-cn,Lanzhou,CN,36.05701,103.83987,4359446,Asia/Shanghai,Kao-lan-hsien|Kaolan|LHW|Lan Chau|Lan Châu|Lan'chzhou|Lan'chzhou shaary|Lan'zhou|Lan-chiu-chhi|Lan-chou|Lan-chou-shih|Lan-cou
+bamako-ml,Bamako,ML,12.60915,-7.97522,4227569,Africa/Bamako,BKO|Bamaco|Bamaco - Bamako|Bamakas|Bamaku|Bamakó|Bamakɔ|Bammaco|Bammako|Bàmakɔ|Mpamako|ba ma ke
+riyadh-sa,Riyadh,SA,24.68773,46.72185,4205961,Asia/Riyadh,Al-Riad|Al-Riyad|Ar Riyadh|Ar Riyādh|Ar-Riaad|Ar-Rijad|Ar-Riyad|Ar-Riyod|Ar-Riyāḑ|Ehr-Rijad|Ehr-Ryjad|Er-Rijad
+fuzhou-cn,Fuzhou,CN,26.06139,119.30611,4094491,Asia/Shanghai,FOC|Focheum|Foochow|Foutsoou|Fouzhou|Fu-chou|Fu-chou-shih|Fu-cou|Fu-čou|Fuchau|Fucheu|Fuchzhou
+ueruemqi-cn,Ürümqi,CN,43.80096,87.60046,4054000,Asia/Urumqi,Dihua|Dikhua|O'rumchi|OEremce|Ouroumtchi|Ouroumtsi|Oʻrumchi|Ti-hua|Ti-hua-ch'eng|Ti-hua-ch’eng|Ti-hua-hsien|Ti-hua-shih
+chattogram-bd,Chattogram,BD,22.33840,91.83168,3920222,Asia/Dhaka,CGP|Cattagram|Caṭṭagrām|Cetagons|Chitagong|Chittagong|Chittagong Ghat|Chottogram|Chytagong|Chôţţogram|Citagaon|Citagong
+addis-ababa-et,Addis Ababa,ET,9.02497,38.74689,3860000,Africa/Addis_Ababa,ADD|Addis Abaeba|Addis Abbaba|Addis Abeba|Addis Abäba|Addis-Abeba|Addis-Abebae|Addisaaba|Addisz-Abeba|Adis Ababa|Adis Abeba|Adis-Abebo
+zaozhuang-cn,Zaozhuang,CN,34.86472,117.55417,3855601,Asia/Shanghai,Cao-cuang|Cao-čuang|Cho-chng-chhi|Chó-chng-chhī|Co-cong|Czaochzhuan|Cō̤-cŏng|I-hsien|Tao Trang|Tsao-chuang|Tsao-chuang-shih|Tsaochwang
+zhongshan-cn,Zhongshan,CN,22.52306,113.37912,3841873,Asia/Shanghai,Chung-san-su|Chzhunshan'|Chûng-sân-sṳ|Cung-san|Dzungshan|HHS|Jongshen shehiri|Trung Son|Trung Sơn|Xiangshan|Zhongshan Shi|Zongsan
+shantou-cn,Shantou,CN,23.35489,116.67876,3838900,Asia/Shanghai,Chaoshan|Ciu San|Laiwu|SWA|San GJau|San Tau|San-tchou|San-theu-su|Sang-tau|Santau|Santou|Santouo
+los-angeles-us,Los Angeles,US,34.05223,-118.24368,3820914,America/Los_Angeles,Angelopolis|Ciudad De los Angelos|Cuidad De Los Angelos|El Pueblo del Rio de Nuestra Senora|L.A.|LA|LAX|La Reina de Los Angeles de Porciuncula|Lok-chham-ki|Los Anceləs|Los And'eles|Los Andzelas
+faisalabad-pk,Faisalabad,PK,31.41554,73.08969,3800193,Asia/Karachi,Faisalabada|Faisalabado|Faisalābād|Faisalābāda|Fajsalabad|Feisalabadas|Fejsalabad|Feysəlabad|LYP|Lyallpur|Shah Faisalabad|faisarabado
+dubai-ae,Dubai,AE,25.07725,55.30927,3790000,Asia/Dubai,DXB|Dabei|Dibai|Dibay|Doubayi|Dubae|Dubai City|Dubai emiraat|Dubaija|Dubaj|Dubajo|Dubajus
+ningbo-cn,Ningbo,CN,29.87819,121.54945,3731203,Asia/Shanghai,Chiang-pei-an|Leng-pho-chhi|Lêng-pho-chhī|NGB|Nen-po-su|Ninbo|Ning-hsien|Ning-po|Ning-po-shih|Ningbo Shi|Ningbó|Ningpo
+casablanca-ma,Casablanca,MA,33.58831,-7.61138,3665954,Africa/Casablanca,Ad Dar al Bayda|Ad Dar al Bayda'|Ad Dār al Bayḑā’|Anafi|Anfa|CMN|Casa Branca|Casabranca|Dar-el-Beida|Dar-uel-Beyda|Darul Baidha|Dâr-ül-Beydâ
+ibadan-ng,Ibadan,NG,7.37756,3.90591,3649000,Africa/Lagos,IBA|Ibadan shaary|Ibadana|Ibadanas|Ibadano|Ibadán|Impantan|abadan|aybadan|ibadan|ibadana|yi ba dan
+puyang-cn,Puyang,CN,29.45679,119.88872,3590000,Asia/Shanghai,P'u-chiang|P'u-chiang-hsien-ch'eng|P'u-yang-chen|Pujan|Pujiang|Pukiang|Pukianghsien|Puyang Jiedao|P’u-chiang|P’u-chiang-hsien-ch’eng|P’u-yang-chen|pu yang
+ankara-tr,Ankara,TR,39.91987,32.85427,3517182,Europe/Istanbul,ANK|Anakara|Ancara|Ancyra|Ang-ka-la|Angara|Angkara|Angora|Anguriyah|Ankar|Ankara khot|Ankaro
+shiyan-cn,Shiyan,CN,32.64750,110.77806,3460000,Asia/Shanghai,Chap-ian-chhi|Cha̍p-ián-chhī|S-jen|Sek-ieng|Shih-yen|Shih-yen-chen|Shih-yen-shih|Shijan'|Shijen|Shiyan Shi|Shujen|Sĕk-iēng
+hohhot-cn,Hohhot,CN,40.81056,111.65222,3446100,Asia/Shanghai,Choech Chot|Choech chot|Chöch Chot|Chöch chot|HET|Hohhot Shi|Hohhot-chhi|Hohhot-chhī|Hohhot-su|Hohhot-sṳ|Hohotas|Hohoto
+berlin-de,Berlin,DE,52.52437,13.41053,3426354,Europe/Berlin,BER|Beirlin|Beirlín|Belin|Berleno|Berlien|Berliin|Berliini|Berlijn|Berlim|Berline|Berlini
+tangshan-cn,Tangshan,CN,39.64381,118.18319,3372102,Asia/Shanghai,GJuong Son|T'ang-shan-chen|T'ang-shan-shih|TVS|Tan'nksan|Tangsan|Tangsanas|Tangsano|Tangŝano|Tangšan|Tangšanas|Tanshan
+rawalpindi-pk,Rawalpindi,PK,33.59733,73.04790,3357612,Asia/Karachi,RWP|Ralalpindi|Ravalpindi|Ravalpindis|Ravalpindo|Ravalpindzi|Ravalpinti|Rawalpindî|Rávalpindí|Rāvalpindi|Rāwalpindi|iravalpinti
+lueliang-cn,Lüliang,CN,37.51920,111.14436,3346500,Asia/Shanghai,Ljujljan|lu liang shi|Люйлян|吕梁市
+durban-za,Durban,ZA,-29.85790,31.02920,3338026,Africa/Johannesburg,DUR|Durbana|Durbanas|Durbano|Durbanum|EThekwini|ITheku|Ntermpan|Port Natal|Thekong|daban|darabana
+anshan-cn,Anshan,CN,41.12361,122.99000,3325372,Asia/Shanghai,AOG|An Son|An Sơn|An'shan'|An-san|An-san-chhi|An-san-chhī|An-shan-shih|An-šan|Ang-sang|Ansanas|Ansano
+busan-kr,Busan,KR,35.10168,129.03004,3285147,Asia/Seoul,Bousan|Busan-si|Busán|Fousan|Fusan|Fuzan|PUS|Phu San|Phủ San|Pusan|Pusana|Pusano
+madrid-es,Madrid,ES,40.41650,-3.70256,3255944,Europe/Madrid,La Villa y Corte de Madrid|Los Madriles|Lungsod ng Madrid|MAD|Ma-daik-li|Ma-tet-li|Madrid osh|Madridas|Madride|Madridi|Madrido|Madrids
+pyongyang-kp,Pyongyang,KP,39.03385,125.75432,3222000,Asia/Pyongyang,Binh Nhuong|Bình Nhưỡng|FNJ|Heijo|Heijo-fu|Heijō|Heijō-fu|Heizyo|Heizyo Hu|Heizyō|Heizyō Hu|Hpyeng-yang
+pune-in,Pune,IN,18.51957,73.85535,3124458,Asia/Kolkata,PNQ|Poona|Poune|Pun|Puna|Punae|Puneo|Puni|Puno|Puné|Púne|bwnh
+datong-cn,Datong,CN,40.09361,113.29139,3105591,Asia/Shanghai,DAT|Dagu|Daido|Datong City|Datongas|Datongo|Datun|Datung|Dàtóng|GJai GJong|Ta-jen|Ta-jen-hsien
+bursa-tr,Bursa,TR,40.19559,29.06013,3101833,Europe/Istanbul,Boursa|Brossa|Broussa|Brousse|Brusa|Brussa|Burs|Bursae|Burso|Prousa|Prusa|Prusa ad Olympum
+changsha-cn,Changsha,CN,28.19874,112.97087,3093980,Asia/Shanghai,CSX|Cangsa|Cangzsah|Cansa|Cchang-sa|Ch'ang-sha-hsien|Ch'ang-sha-shih|Changsha City|Changsja|Chansha|Chhong-sa-su|Chhòng-sâ-sṳ
+quezon-city-ph,Quezon City,PH,14.64880,121.05090,3084270,Asia/Manila,Ciudad Quezon|Keson-Siti|Kezon Siti|Kezonurbo|Lungsod Quezon|Q.C|Quezon|Quezon-Stadt|kui song shi|Кезон Сити|Кесон-Сити|Кесон-Сіті
+jaipur-in,Jaipur,IN,26.91962,75.78781,3046163,Asia/Kolkata,Caypur|Dzaipur|Dzaipuras|Dzajpur|Dzajpura|Dzhajpur|Dzsaipur|Dźajpur|Džaipur|Džaipuras|Džajpur|Džajpura
+huainan-cn,Huainan,CN,32.62639,116.99694,3033528,Asia/Shanghai,Khuajnan'|huai nan shi|Хуайнань|淮南市
+surabaya-id,Surabaya,ID,-7.24917,112.75083,3018022,Asia/Jakarta,Kota Surabaya|Kutha Surabaya|SUB|Soerabaja|Soerabaya|Sourabaya|Sourampagia|Surabaia|Surabaja|Surabajo|si shui|sulabaya
+haikou-cn,Haikou,CN,20.03421,110.34651,3001600,Asia/Shanghai,Chaj-kchou|HAK|Ha k'uo-shih|Ha k’uo-shih|Hai Khau|Hai-k'ou-shih|Hai-k'ou-so-ch'eng|Hai-kau|Hai-khau-chhi|Hai-k’ou-shih|Hai-k’ou-so-ch’eng|Haijgouj
+caracas-ve,Caracas,VE,10.48801,-66.87919,3000000,America/Caracas,CCS|Caracae|Caraques|Karakas|Karakasa|Karakasas|Karakaso|Santiago de Leon de Caracas|Santiago de León de Caracas|ka la ka si|ka raka s|kalakaseu
+kyiv-ua,Kyiv,UA,50.45466,30.52380,2952301,Europe/Kyiv,Caenugeard|Chijv|Chiovia|Civ|Cænugeard|Cív|IEV|Kaenugardur|Keju|Ki ep|Ki ép|Kiebo
+izmir-tr,İzmir,TR,38.41273,27.13838,2938292,Europe/Istanbul,Azmir|Esmirna|IZM|Ismir|Izmira|Izmiras|Izmiro|Smirna|Smirne|Smyrna|Smyrne|Yazmir
+huizhou-cn,Huizhou,CN,23.11147,114.41523,2900113,Asia/Shanghai,Chuej-cou|Chuej-čou|Fi-chu-su|Fi-chû-sṳ|HUZ|Hie-ciu|Hiê-ciŭ|Hue Chau|Hui-chiu-chhi|Hui-chou|Hui-chou-ch'eng|Hui-chou-chen
+buenos-aires-ar,Buenos Aires,AR,-34.61315,-58.37723,2891082,America/Argentina/Buenos_Aires,BUE|Baires|Bonaero|Bonaeropolis|Bonaëropolis|Bos Aires|Bouenos Aires|Bouonezar|Bouonézâr|Buehnas-Ajrehs|Buehnos Ajres|Buehnos-Ajres
+yinchuan-cn,Yinchuan,CN,38.46806,106.27306,2859074,Asia/Shanghai,Gin-chhoan-chhi|Gîn-chhoan-chhī|Ho-lan|INC|In'chuan'|Inchuan|Incuanas|Inčuanas|Jin-cchuan|Jin-čchuan|Jinchuan|Jincuan
+taichung-tw,Taichung,TW,24.14690,120.68390,2850285,Asia/Taipei,GJai Trung|Kota Taichung|RMQ|Tai-tiong-chhi|Taicungas|Taizhong|Taizhong Shi|Taičungas|Tajchzhun|Tajcungo|Tajzhun|Tajĉungo
+kanpur-in,Kanpur,IN,26.46523,80.34975,2823249,Asia/Kolkata,Cawnpore|Cawnporne|KNU|Kanpour|Kanpuras|Kanpuro|Kanpwr|Kānpur|Kānpwr|kanapura|kanpur|kanpuru
+toronto-ca,Toronto,CA,43.65333,-79.38389,2794356,America/Toronto,Taronta|Torontas|Torontu|Torontum|Torontó|Tʻorontʻo|YTO|YYZ|duo lun duo|roranro|taronto|teareantea
+quito-ec,Quito,EC,-0.22985,-78.52495,2781641,America/Guayaquil,Kita|Kitas|Kito|Kitu|Kuito|Quitu|Quitum|San Francisco de Quito|UIO|ji duo|ki to|kito
+brisbane-au,Brisbane,AU,-27.46794,153.02809,2780063,Australia/Brisbane,BNE|Bresbens|Brisbane City|Brisbano|Brisbehn|Brisben|Brisbena|Brisbenas|Brisbin|Brismpein|Brizbejn|Brysben
+luanda-ao,Luanda,AO,-8.83682,13.23432,2776168,Africa/Luanda,LAD|Loanda|Louanda|Louanta|Luand|Luandae|Luando|Lwanda|Lúanda|Saint Paul de Loanda|Sao Paolo de Loanda|Sao Paulo da Assuncao de Luanda
+baotou-cn,Baotou,CN,40.65160,109.84389,2761700,Asia/Shanghai,BAV|Baatou|Bao GJau|Bao Đầu|Baotou shaary|Bau-tau|Bautouo|Baŭtoŭo|Bugat khot|Bāotóu|Bău-tàu|Pao-t'ou
+osaka-jp,Osaka,JP,34.69379,135.50107,2753862,Asia/Tokyo,OSA|Osaacke|Osaca|Osaca - da ban shi|Osaka-shi|Osako|Oszaka|awsaka|awzaka|da ban|da ban shi|oosakashi
+linyi-cn,Linyi,CN,35.06306,118.34278,2743843,Asia/Shanghai,I-chou|Ichow|Ichowfu|LYI|Lam Nghi|Lan-shan|Lim-ki-chhi|Lin'i|Lin-i|Lin-i-hsien|Lin-i-shih|Ling-gi
+baoding-cn,Baoding,CN,38.87288,115.46246,2739887,Asia/Shanghai,BVN|Bao GJinh|Baodin|Baodina|Baodingas|Bawding shehiri|Bo-deng|Báoding|Bō̤-dêng|Bǎodìng|Bảo Định|Ch'ing-yuan-hsien
+kaohsiung-tw,Kaohsiung,TW,22.61626,120.31333,2737660,Asia/Taipei,Cao Hung|Cao Hùng|Gaosjun|Gaosyongshih|Gaoxiong|Gaoxiongshi|KHH|Kao-hsiung|Kao-hsiung-shih|Kaohsiung City|Kaoshang|Kaosjun
+guayaquil-ec,Guayaquil,EC,-2.19616,-79.88621,2723665,America/Guayaquil,GYE|Gouagiakil|Guaiaquil|Guaiaquilum|Guajakil|Guajakil'|Gvajakil|Gvajakila|Gvajakilis|Gvajakilo|Santiago de Guayaquil|Wayakil
+belo-horizonte-br,Belo Horizonte,BR,-19.92083,-43.93778,2721564,America/Sao_Paulo,B.H.|BH|BHZ|Bel-Horizonto|Bello Horizonte|Belo Horizontė|Belo Hte|Belo Khorizonte|Belo Orizonte|Belo Orizonti|Belu Orizonti|Belu-Aryzonty
+bazhong-cn,Bazhong,CN,31.86940,106.74432,2712894,Asia/Shanghai,BZX|Bachzhun|Bāzhōng|ba zhong|ba zhong shi|bajungsi|batshwngh|bazhang|Бачжун|باتشونغ|باژانگ|巴中
+salvador-br,Salvador,BR,-12.97563,-38.49096,2711840,America/Bahia,Bahia|Baia|Baía|SSA|Sal'vador|Salvador da Bahia|Salvador de Bahia|Salvador de Bahio|Salvador de Bahía|Salvadora|Salvadoras|Salvadoro
+abuja-ng,Abuja,NG,9.05785,7.49508,2690000,Africa/Lagos,ABV|Abodza|Abodža|Abouja|Abuca|Abudz|Abudza|Abudzha|Abudża|Abudž|Abudža|Abugia
+chicago-us,Chicago,US,41.85003,-87.65005,2664452,America/Chicago,CHI|Cekaga|Chi-ka-ko|Chi-kâ-kô|Chicagu|Chikago|Chykaga|Cikaga|Cikago|Cikaqo|E-Chicago|Kikako
+wenzhou-cn,Wenzhou,CN,27.99942,120.66682,2650000,Asia/Shanghai,On Chau|Un-chiu-chhi|Un-chiu-chhī|Ung-ciu|Uundzhou|Vehn'chzhou|Ven'chzhou|Vencsou|Vendzou|Vendžou|Vengou|Venĝou
+dakar-sn,Dakar,SN,14.69370,-17.44406,2646503,Africa/Dakar,DKR|Dacar|Dacár|Dakaa|Dakara|Dakaras|Dakaro|Ndakaaru|Ntakar|da ka er|dakaleu|dakar
+haiphong-vn,Haiphong,VN,20.86481,106.68345,2625200,Asia/Bangkok,HPH|Hai Phong|Hajfong|Hajfongo|Hayfon|Hải Phòng|Khajfon|ha'ipham|ha'iphanga|ha'iphaunga|hai fang shi|haifon
+yunfu-cn,Yunfu,CN,22.92787,112.03809,2612800,Asia/Shanghai,Hun-phu-chhi|Hung-pu|Hùng-pù|Hûn-phû-chhī|Juen-fu|Jun'fu|Jün-fu|Tung-an|Van Phu|Vân Phù|Wanfow|Yun-ch'eng
+mogadishu-so,Mogadishu,SO,2.03711,45.34375,2587183,Africa/Mogadishu,MGQ|Magadiscio|Magadysha|Maqdishu|Mogaadisiyo|Mogadiisho|Mogadis|Mogadisas|Mogadischu|Mogadiscio|Mogadisciu|Mogadiscium
+kumasi-gh,Kumasi,GH,6.68848,-1.62443,2544530,Africa/Accra,Coomassie|KMS|Kumase|Kumasi shaary|Kumasis|Kumaso|Kumassi|Kumasy|ku ma xi|kumashi|kumasi|kwmasy
+bandung-id,Bandung,ID,-6.92222,107.60694,2528163,Asia/Jakarta,BDO|Bandoeng|Banduna|Bandungas|Bandungo|Bandunq|Bantoun'nk|Kota Bandung|Kuta Bandung|Kutha Bandhung|ban dung|bandon
+gujranwala-pk,Gujranwala,PK,32.15567,74.18705,2511118,Asia/Karachi,Gajranvala|Gudzhranvala|Gudzranvala|Gudzranwala|Gudźranwala|Gudžranvala|Gujranvala|Qucranvala|gu jie lan wa la|gujaranvala|gwg'rʼnwwʼlh|gwjranwalہ
+medan-id,Medan,ID,3.58333,98.66667,2486283,Asia/Jakarta,Kota Medan|Kuta Medan|Kuta Mèdan|Kutha Medan|MES|Medana|Medanas|Medano|Mentan|mdan|me dan|medan
+lucknow-in,Lucknow,IN,26.83928,80.92313,2472011,Asia/Kolkata,LKO|Lakhnau|Lakkhnau|Lakkhnau shaary|Laknaou|Laknau|Laknauo|Laknava|Laknaú|Laknaŭo|Lakʻhnau|Lucknow City
+xining-cn,Xining,CN,36.62554,101.75739,2467965,Asia/Shanghai,Hsi-ning|Hsi-ning-shih|Hszining|Sa-ning|Se-leng-chhi|Se-lêng-chhī|Shinin|Shining shehiri|Si-nen-su|Si-ning|Sihningz|Siniin
+ouagadougou-bf,Ouagadougou,BF,12.36566,-1.53388,2415266,Africa/Ouagadougou,Huagadugu|OUA|Ouagadouga|Ouankantounkou|Ougadougou|Owagadugu|Uagadougou|Uagadugu|Uagaduguo|Uagadugú|Uaqaduqu|Vagadugu
+nagpur-in,Nagpur,IN,21.14631,79.08491,2405665,Asia/Kolkata,Ajni|NAG|Nagpore|Nagpura|Nagpuras|Nagpuro|Nankpour|Nágpur|Nāgpur|Nāgpura|na ge pu er|nagapur
+fortaleza-br,Fortaleza,BR,-3.71722,-38.54306,2400000,America/Fortaleza,Ceara|Ceará|FOR|Fartaleza|Fortalaetia|Fortaleza Nova de Braganca|Fortaleza Nova de Bragança|Fortaleza de Nova Braganca|Fortaleza de Nova Bragança|Fortalezae|Fortalezo|f xr tale sa
+cali-co,Cali,CO,3.43054,-76.51990,2392877,America/Bogota,CLO|Calium|Cáli|Kali|Kalio|Kalis|Santiago de Cali|ka li|kali|kalli|kaly|santiago・de・kari
+perth-au,Perth,AU,-31.95224,115.86140,2384371,Australia/Perth,PER|Peairt|Pert|Perta|Pertas|Perth City|Perthia|Perto|Perþ|Pet|Pirth|Purt
+daegu-kr,Daegu,KR,35.87102,128.60121,2365523,Asia/Seoul,Daegu Kong-hek-chhi|Daegu Kóng-he̍k-chhī|Daegu-si|Daikyu|Daikyū|GJai Khau|Ntenkou|TAE|Taegu|Taikando|Taikandō|Taiku
+algiers-dz,Algiers,DZ,36.73225,3.08746,2364230,Africa/Algiers,ALG|Al Jazair|Al-jezair|Alcher|Alge|Algeirsborg|Alger|Algeri|Algero|Algier|Algir|Alg·èr
+nanchang-cn,Nanchang,CN,28.68396,115.85306,2357839,Asia/Shanghai,KHN|Lam-chhiong-chhi|Lâm-chhiong-chhī|Nam Xuong|Nam Xương|Nam-chhong-su|Nan'chan|Nan-cchang|Nan-ch'ang-hsien|Nan-ch'ang-shih|Nan-ch’ang-hsien|Nan-ch’ang-shih
+baku-az,Baku,AZ,40.37767,49.89201,2351300,Asia/Baku,BAK|Bacu|Bacú|Bagu|Baki|Bako|Bakoe|Bakou|Bakue|Bakuo|Bakuu|Baky
+nagoya-jp,Nagoya,JP,35.18147,136.90641,2332176,Asia/Tokyo,NGO|Nagoia|Nagoja|Nagojo|Nagoya City|Nagoya-shi|Naqoya|ming gu wu|ming gu wu shi|na ngoa ya|naghwya|nagoya si
+rome-it,Rome,IT,41.89193,12.51133,2318895,Europe/Rome,An Roimh|An Ròimh|An Róimh|Erroma|Hrom|Lungsod ng Roma|Mji wa Roma|ROM|Ramma|Rhufain|Rim|Roeme
+houston-us,Houston,US,29.76328,-95.36327,2314157,America/Chicago,Chiouston|HOU|Hiu-su-tun|Hiustonas|Hiû-sṳ̂-tûn|Hjuston|Hjustona|Hjūstona|Houston City|Hustonia|Hustono|Hyuston
+mashhad-ir,Mashhad,IR,36.29807,59.60567,2307177,Asia/Tehran,Alexandria|MHD|Masant|Masat|Maschhad|Mashad|Mashado|Mashkhad|Masyhad|Maxhad|Maŝhado|Maşat
+shaoxing-cn,Shaoxing,CN,30.00237,120.57864,2300000,Asia/Shanghai,RNX|Sao-sing|Saosing|Shao-hsing|Shaohing|Shaohingfu|Shaosin|Shaosing|Shaoxing City|Shawshin shehiri|Siau-heng-chhi|Sieu-hing
+nantong-cn,Nantong,CN,32.03028,120.87472,2273326,Asia/Shanghai,Lam-thong-chhi|Lâm-thong-chhī|NTG|Nam Thong|Nam Thông|Nan'tun|Nan-t'ung|Nan-t'ung-hsien|Nan-t'ung-shih|Nan-tchung|Nan-t’ung|Nan-t’ung-hsien
+gaziantep-tr,Gaziantep,TR,37.05944,37.38250,2222415,Europe/Istanbul,Aintab|Antep|Antʻep|Ayintap|Ayntʻap|Ayıntap|Dilok|Dîlok|GZT|Gazi-Ayintap|Gaziantepa|Gaziantepas
+lubumbashi-cd,Lubumbashi,CD,-11.66089,27.47938,2221925,Africa/Lubumbashi,E'ville|Elisabethville|Elizabethstad|Elizabethville|E’ville|FBM|Lubumbashi shaary|Lubumbashy|Lubumbasi|Lubumbasis|Lubumbaši|Lubumbašis
+manaus-br,Manaus,BR,-3.10194,-60.02500,2219580,America/Manaus,Barra do Rio Negro|MAO|Manaos|Manauso|Manaŭso|Manos|Manáos|ma nao si|mana'usa|manausu|manaws|manaውsi
+lusaka-zm,Lusaka,ZM,-15.40669,28.28713,2212301,Africa/Lusaka,LUN|Lousaka|Louzaka|Lusaca|Lusak|Lusako|Lúsaka|Lûsaka|lu sa ka|lu sha ka|lucakka|lusaka
+brasilia-br,Brasília,BR,-15.77972,-47.92972,2207718,America/Sao_Paulo,BSB|Bahsihleihya|Brasiliopolis|Brasilía|Braxilia|Braxiłia|Braxìlia|Brazileje|Brazilia|Braziliavaros|Brazilija|Brazilija shaary
+santo-domingo-do,Santo Domingo,DO,18.47186,-69.89232,2201941,America/Santo_Domingo,Ciudad Trujillo|SDQ|Saint Domingue|Santa-Daminga|Santo Domingo City|Santo Domingo de Guzman|Santo Domingo de Guzmán|Santo Ntomin'nko|Santo-Domingo|Santo-Dominqo|santodoming-go|sheng duo ming ge
+lome-tg,Lomé,TG,6.12874,1.22154,2188376,Africa/Lome,LFW|Lameh|Lomee|Lomeo|Lomė|lome|luo mei|lwm|lwmh|lwmy|lwmyh|rome
+multan-pk,Multan,PK,30.19679,71.47824,2169915,Asia/Karachi,MUX|Moultan|Multanas|Multano|mu er tan|multan|multana|murutan|mwltʼn|Μultan|Μουλτάν|Мултан
+havana-cu,Havana,CU,23.13302,-82.38304,2163824,America/Havana,A Habana|Abana|Gavana|Gavanae|Gavane|HAV|Habana|Hafana|Hahvaxnaz|Havan|Havanna|Havano
+ordos-cn,Ordos,CN,39.60860,109.78157,2153638,Asia/Shanghai,DSN|Erdos|Ordos khot|e er duo si shi|eoeoldwosseu si|orudosu shi|Ордос|Ордос хот|オルドス市|鄂尔多斯市|어얼둬쓰 시
+paris-fr,Paris,FR,48.85341,2.34880,2138551,Europe/Paris,Baariis|Bahliz|Baris|Bariz|Lungsod ng Paris|Lutece|Lutetia|Lutetia Parisorum|Lutèce|PAR|Pa-ri|Paarys
+coimbatore-in,Coimbatore,IN,11.00555,76.96612,2136916,Asia/Kolkata,CJB|Koimbator|Koimbatore|Koimbatur|Kojambuttur|Kojambuttúr|Kovai|Koyambattur|Koyambattūr|Koyamuttur|Koyamuttūr|ge yin bai tuo
+qingyang-cn,Qingyang,CN,35.70976,107.64455,2125400,Asia/Shanghai,Cinujan|qing yang|qing yang shi|Цинъян|庆阳|庆阳市
+port-harcourt-ng,Port Harcourt,NG,4.77742,7.01340,2120000,Africa/Lagos,PHC|Port Harkortas|Port Harkurt|Port Kharkurt|Port Xarcourt|Port-Kharkort|Ugwu Ocha|Ugwu Ọcha|bwrt harkwrt|ha ke te gang|porata harakorata|porta harakorta
+pretoria-za,Pretoria,ZA,-25.74486,28.18783,2112693,Africa/Johannesburg,E-Pitoli|IPitoli|PRY|Piritoria|Piritōria|Pitori|Praetoria|Prehtoryja|Pretooriyaa|Pretori|Pretoria/Pole tou Akroteriou|Pretoriae
+cordoba-ar,Córdoba,AR,-31.40648,-64.18853,2106734,America/Argentina/Cordoba,COR|Ciudad de Cordoba|Ciudad de Córdoba|Cordoba i Argentina|Cordova|Corduba|Còrdoba|Córdoba i Argentina|Córdova|Kordava|Kordoba|Kordobo
+mbuji-mayi-cd,Mbuji-Mayi,CD,-6.13603,23.58979,2101332,Africa/Lubumbashi,Bakwanga|Boutzi-Magi|MJM|Mbudzi Maji|Mbuzhi-Mai|Mbuzhi-Maji|Mbuzhy-Mai|emabuji-mayi|mabuji-ma'i|mbuji-mayi|mbwg'y-mʼyy|mbwjy may
+aleppo-sy,Aleppo,SY,36.20124,37.16117,2098210,Asia/Damascus,ALP|Alep|Alepas|Alepo|Aleppe|Aleppu|Aleppó|Alèp|Berea|Beria|Beroea|Chalepi
+al-mawsil-al-jadidah-iq,Al Mawşil al Jadīdah,IQ,36.33271,43.10555,2065597,Asia/Baghdad,Al Mavsil Al Dzhadidakh|almwsl aljdydt|Ал Мавсил Ал Джадидах|الموصل الجديدة
+zunyi-cn,Zunyi,CN,27.68667,106.90722,2037775,Asia/Shanghai,Chun-gi-chhi|Chun-gī-chhī|Cong-ngie|Cuenji|Cun-i|Cunji|Czun'i|Cŏng-ngiê|Dzuni|Gunji|Tsun-i|Tsun-i-ch'eng
+la-paz-bo,La Paz,BO,-16.50000,-68.15000,2004652,America/La_Paz,A Paz|Chukiyawu|Chuqi Yapu|Chuqiyapu|Ciudad La Paz|LPB|La Pas|La Pasas|La-Pas|La-Pas shaary|La-Pazo|Lapasa
+lianyungang-cn,Lianyungang,CN,34.59845,119.21556,2001009,Asia/Shanghai,LYG|Liányúngǎng|Ljan'jun'gan|lian yun gang|lian yun gang shi|lyen-wingang si|Ляньюньган|连云港|连云港市|連雲港|롄윈강 시
+medellin-co,Medellín,CO,6.24500,-75.57151,1999979,America/Bogota,MDE|Medegin|Medehl'in|Medel'in|Medelim|Medelin|Medeljina|Medeljinas|Medeljino|mai de lin|mdlyn|mdyyn
+puning-cn,Puning,CN,23.31072,116.16869,1998619,Asia/Shanghai,Liu-sha-chen|Liu-sha-hsu|Liu-sha-hsü|Liusha|OPQ|P'u-ning-hsien|Pho Ninh|Phổ Ninh|Punin|P’u-ning-hsien|pu ning|pu ning shi
+indore-in,Indore,IN,22.71792,75.83330,1994397,Asia/Kolkata,IDR|Indaur|Indhur|Indor|Indore Madhya Pradesh|Induras|Induro|andwr|ayndwr|idaura|indaura|indoleu
+tashkent-uz,Tashkent,UZ,41.26465,69.21627,1978028,Asia/Tashkent,Daskent|Daşkent|Daşkənd|Lithopolis|TAS|Tachkent|Tachkènt|Taixkent|Taschkent|Tashken|Tashkend|Tashkent osh
+ganzhou-cn,Ganzhou,CN,25.84664,114.93260,1977253,Asia/Shanghai,Cam Chau|Cám Châu|Gan'chzhou|Gandzou|Gandzov|Gandžov|Gang-ciu|Gantsjou|Ganzhou Shi|Gànzhōu|Gáng-ciŭ|KOW
+khartoum-sd,Khartoum,SD,15.55177,32.53241,1974647,Africa/Khartoum,Al Khartum|Al Kharţūm|Al Khurtum|Al Khurţūm|Cartum|Cartúm|Chartoum|Chartum|Chartumas|Chartúm|Hartum|Hartumo
+accra-gh,Accra,GH,5.55602,-0.19690,1963264,Africa/Accra,ACC|Aakra|Aakrá|Acra|Akara|Akkr|Akkra|Akkrae|Akra|Akrao|Akʻra|Nkran
+sanaa-ye,Sanaa,YE,15.35452,44.20646,1937451,Asia/Aden,SAH|Sano|San'a|San'ah|San`a'|Sana|Sana'a|Sana'a'|Sanao|Sanaà|Sanaá|San’ah
+conakry-gn,Conakry,GN,9.53795,-13.67729,1928389,Africa/Conakry,CKY|Conacri|Konakri|Konakrio|Konakris|Konakry|ke na ke li|konakeuli|konakuri|Κόνακρι|Конакри|קונאקרי
+beirut-lb,Beirut,LB,33.89332,35.50157,1916100,Asia/Beirut,BEY|Baeyrut|Bairut|Bayrut|Bayrūt|Beiriut|Beiroet|Beirot|Beirots|Beirout|Beiroūt|Beiruta
+bucharest-ro,Bucharest,RO,44.43225,26.10626,1877155,Europe/Bucharest,BUH|Boekarest|Boukouresti|Bucarest|Bucaresta|Bucareste|Bucarèst|Bucuresti|Bucureşti|București|Buekres|Bukarest
+abu-dhabi-ae,Abu Dhabi,AE,24.45118,54.39696,1807000,Asia/Dubai,A-pu-that-pi|AEbu Saby|AUH|Aboe Dhabi|Abou Dabi|Abu Dabi|Abu Dabis|Abu Daby|Abu Daibi|Abu Dhabi emiraat|Abu Zabi|Abu Zaby
+minsk-by,Minsk,BY,53.90019,27.56653,1742124,Europe/Minsk,MSQ|Mensk|Miensk|Mins'k|Minsc|Minscum|Minsk osh|Minska|Minskaj|Minskas|Minsko|Minszk
+budapest-hu,Budapest,HU,47.49835,19.04045,1741041,Europe/Budapest,BUD|Boedapes|Boedapest|Boudapes|Boudapeste|Boudapès|Budaipeist|Budapescht|Budapeshha|Budapesht|Budapesht osh|Budapesta
+warsaw-pl,Warsaw,PL,52.22977,21.01178,1702139,Europe/Warsaw,Barsobia|Paris of the North|Phoenix City|Varsa|Varsava|Varsavia|Varsavja|Varsawa|Varshava|Varshavae|Varsja|Varsjá
+vienna-at,Vienna,AT,48.20849,16.37208,1691468,Europe/Vienna,Bec|Bech|Becs|Beç|Beč|Bienne|Bécs|Dunaj|Fiena|VIE|Veen|Vena
+kampala-ug,Kampala,UG,0.31628,32.58219,1680600,Africa/Kampala,Campala|IKampala|KLA|Kaempaala|Kambaala|Kampal|Kampalo|Kanpala|kam pa la|kambala|kampala|kampalla
+rabat-ma,Rabat,MA,34.01325,-6.83255,1655753,Africa/Casablanca,RBA|Raba|Rabata|Rabatas|Rabato|Rabatum|Rabot|Rabāt|Rabāta|Rampat|Rbat|Rbaṭ
+phnom-penh-kh,Phnom Penh,KH,11.56245,104.91601,1573544,Asia/Phnom_Penh,Krong Chaktomuk|Nam Van|Nam-Vang|Nom Pen|PNH|Phnom Pen|Phnom Pénh|Phnom-Penh|Phnompen|Phnompenh|Phnum Penh|Phnum Peny
+damascus-sy,Damascus,SY,33.51020,36.29128,1569394,Asia/Damascus,Al-Sham|Al-Shām|An Damaisc|Cham|DAM|Damas|Damasc|Damasch|Damasco|Damascu|Damasek|Damashq
+astana-kz,Astana,KZ,51.18010,71.44598,1544142,Asia/Almaty,Ak-Mola|Akmola|Akmolins'k|Akmolinsk|Aqmola|Astano|Astanà|Astaná|Asztana|Aστάνα|Bozok|Cilinograd
+harare-zw,Harare,ZW,-17.82772,31.05337,1542813,Africa/Harare,Arare|Charare|HRE|Hararensis Urbs|Harareo|Hararė|Kharare|Kharareh|Salisbury|ha la lei|halale|harare
+monrovia-lr,Monrovia,LR,6.30054,-10.79690,1542549,Africa/Monrovia,MLW|Manrovija|Monrobia|Monrofia|Monrovi|Monrovii|Monrovija|Monrovio|Monroviya|Monrowia|Monròvia|Monróvia
+stockholm-se,Stockholm,SE,59.32938,18.06871,1515017,Europe/Stockholm,Estocolm|Estocolme|Estocolmo|Estocolmu|Estocòlme|Estokolma|Estokolmo|Holmia|STO|Stakgol'm|Stjokolna|Stoccholm
+asuncion-py,Asunción,PY,-25.28646,-57.64700,1482200,America/Asuncion,ASU|Asounsion|Asounsyon|Asounsyòn|Asounthion|Assumptio|Assuncao|Assuncion|Assunção|Asunciono|Asuns'jon|Asuns'on
+kuala-lumpur-my,Kuala Lumpur,MY,3.14120,101.68653,1453975,Asia/Kuala_Lumpur,Federal Territory of Kuala Lumpur|Gizlungzpoh|KL|KUL|Kouala Loumpou|Kouala Loumpour|Kuala Lumpor|Kuala-Lumpur|Kuala-Lumpuro|Kualae-Lumpur|Kualalumpura|Kualalumpūra
+kathmandu-np,Kathmandu,NP,27.70169,85.32060,1442271,Asia/Kathmandu,Catmandu|Catmandum|KTM|Kantipur|Kantipura|Katemandu|Kathmandau|Kathmandou|Katmando|Katmandoe|Katmandou|Katmandu
+n-djamena-td,N'Djamena,TD,12.10672,15.04440,1359526,Africa/Ndjamena,Fort-Lamy|Indschamina|Ingamina|Injamina|Injamīnā|Inǧamīnā|Lamy|NDJ|Ndjamena|Ndjemena|Ndzamena|Ndzhamena
+antananarivo-mg,Antananarivo,MG,-18.91368,47.53613,1349501,Indian/Antananarivo,Antananarifo|Antananarivu|Antananariwo|Antananaryvas|Antananaryvu|Antananarywa|Antananarívó|Antenenerivo|TNR|Tana|Tananaribe|Tananarive
+tbilisi-ge,Tbilisi,GE,41.69143,44.83412,1331485,Asia/Tbilisi,TBS|Tbilis|Tbilisi osh|Tbilisis|Tbiliso|Tbilissi|Tbilisy|Tbiliszi|Tbilsi|Tblisi|Thbilisi|Tibilisi
+niamey-ne,Niamey,NE,13.51366,2.10980,1323691,Africa/Niamey,NIM|Niame|Niamei|Niamej|Niameja|Niamejus|Niameo|Niamè|Niamėjus|Nijamej|Níamey|ni ya mei
+tripoli-ly,Tripoli,LY,32.88743,13.18733,1302947,Africa/Tripoli,Aea|Ea|Oea|TIP|Tarables|Tarabulus|Tarabulus al Gharb|Tarabulus el Gharb|Taràbles|Trables|Trablus|Trablûs
+yaounde-cm,Yaoundé,CM,3.86667,11.51667,1299369,Africa/Douala,Giaounte|Jande|Jaunde|Jaundeh|Jaundeo|Jaundė|Jaúnde|Jánde|YAO|Yaunde|Yaundé|Yawunde
+amman-jo,Amman,JO,31.95522,35.94503,1275857,Asia/Amman,'Amman|AMM|Ama|Aman|Amanas|Amani|Amano|Amans|Ammana|Ammon|Ammán|Ammān
+belgrade-rs,Belgrade,RS,44.80401,20.46513,1273651,Europe/Belgrade,BEG|Belehrad|Belgrad|Belgrada|Belgradas|Belgrado|Belgradu|Belgrau|Belgrað|Belgrád|Belgráu|Beligradi
+montevideo-uy,Montevideo,UY,-34.90328,-56.18816,1270737,America/Montevideo,Ciudad de Montevideo|MVD|Mantehvideha|Montebideo|Montevidejas|Montevideu|Montevidiejos|Montevidéu|Montevidėjas|Montevídeó|Montʻeviteo|Muntivideu
+maputo-mz,Maputo,MZ,-25.96553,32.58322,1254837,Africa/Maputo,Can Pfumo|Kapfumo|Lourenco Marques|Lourenço Marques|MPM|Mabuto|Mabutu|Mapouto|Maputu|Mapútó|ma pu to|ma pu tuo
+port-au-prince-ht,Port-au-Prince,HT,18.54349,-72.33881,1234742,America/Port-au-Prince,PAP|Port au Prince|Port o Prens|Port o Prensas|Port-o-Prehns|Port-o-Prens|Port-o-Prins|Porto Principe|Porto Príncipe|Portoprensa|Portoprinco|Portus Principis
+nouakchott-mr,Nouakchott,MR,18.08581,-15.97850,1184530,Africa/Nouakchott,NKC|Naevakjut|Nawakshot|Nawakszut|Nouakchat|Nouakchot|Nouaksot|Nouaxot|Nuakchot|Nuakshot|Nuaksjott|Nuaksot
+prague-cz,Prague,CZ,50.08804,14.42076,1165581,Europe/Prague,PRG|Praag|Prag|Praga|Pragae|Prago|Praha|Pràg|Prág|Prága|Prâg|Prāga
+copenhagen-dk,Copenhagen,DK,55.67594,12.56553,1153615,Europe/Copenhagen,CPH|Cobanhavan|Copenaga|Copenaghen|Copenaguen|Copenhaga|Copenhague|Copenhaguen|Cóbanhávan|Hafnia|Kapehngagen|Kaupmannahoefn
+sofia-bg,Sofia,BG,42.69751,23.32415,1152556,Europe/Sofia,SOF|Safija|Serdica|Sofi|Sofiae|Sofie|Sofii|Sofij|Sofija|Sofija osh|Sofijo|Sofio
+yerevan-am,Yerevan,AM,40.17765,44.51260,1144700,Asia/Yerevan,Ayrivan|Djerevan|EVN|Ehrivan'|Eireavan|Eireaván|Ereban|Erebuni|Erehvan|Ereun|Erevan|Erevan osh
+kigali-rw,Kigali,RW,-1.94995,30.05885,1132686,Africa/Kigali,KGL|Kigale|Kigalis|Kigalo|Kigaly|Kinkali|Kiqali|Kígalí|ji jia li|khikali|kigali|kigalli
+lilongwe-mw,Lilongwe,MW,-13.96692,33.78725,1115815,Africa/Blantyre,LLW|Lilon'nkoue|Lilonguee|Lilongve|Lilongveh|Lilongvo|Lilongvė|Lilongüe|Lilonhue|Lilonqve|Lílongve|li lang wei
+oslo-no,Oslo,NO,59.91273,10.74609,1082575,Europe/Oslo,Asloa|Christiania|Kristiania|OSL|Ohoro|Osla|Oslas|Oslo osh|Oslu|Osló|ajalo|ao si lu
+ashgabat-tm,Ashgabat,TM,37.95000,58.38333,1030063,Asia/Ashgabat,ASB|Achgabat|Achkhabad|Aschabad|Aschabadas|Aschchabad|Aschgabat|Asgabat|Asgabata|Asgabate|Asgabato|Ashabad
+dublin-ie,Dublin,IE,53.33306,-6.24889,1024027,Europe/Dublin,Baile Atha Cliath|Baile Átha Cliath|Ciuda de Dublin|Ciudá de Dublín|DUB|Dablin|Diblin|Difelin|Divlyn|Doublino|Dublin city|Dublina
+brussels-be,Brussels,BE,50.85045,4.34878,1019022,Europe/Brussels,An Bhruiseil|An Bhruiséil|BRU|Brasels|Breissel|Brisel|Brisele|Briuselis|Brjuksel|Brjusel'|Brjussel'|Brueksel
+ottawa-ca,Ottawa,CA,45.41117,-75.69812,1017449,America/Toronto,Atava|Otava|Otavo|Otawa|Ottaba|Ottahua|Ottava|Ottavae|YOW|atawa|atoya|attava
+guatemala-city-gt,Guatemala City,GT,14.64072,-90.51327,994938,America/Guatemala,Cidade da Guatemala|Citta del Guatemala|Città del Guatemala|Ciudad Guatemala|Ciudad de Guatemala|Ciutat de Guatemala|GUA|Guate|Guatemala|Guatemala Hiria|Guatemala by|Guatemala la Nueva
+managua-ni,Managua,NI,12.13282,-86.25040,973087,America/Managua,MGA|Managoua|Managuae|Managva|Managvo|Managûa|Manahuac|Manankoua|Manaqua|Manawa|Manágua|Mānāhuac
+kingston-jm,Kingston,JM,17.99702,-76.79358,937700,America/Jamaica,KIN|Kin'nkston|Kingstono|jing si dui|kingseuteon|kingusuton|kyngstwn|Κίνγκστον|Кингстон|کینگستون|キングストン|京斯敦
+nay-pyi-taw-mm,Nay Pyi Taw,MM,19.74500,96.12972,925000,Asia/Yangon,Kyatpyay|Kyetpyay|NYT|Naipidau|Najp'ido|Naypyidaw|Naypyitaw|Ne Pyi Daw|Nejp'ido|Nejpjido|Nepjido|Pyinmana
+bishkek-kg,Bishkek,KG,42.87000,74.59000,900000,Asia/Bishkek,Bichkek|Biscecum|Bischkek|Bishkek osh|Bisjkek|Biskek|Biskeka|Biskekas|Biskeko|Biskekʻ|Bisqeq|Bisqueque
+tegucigalpa-hn,Tegucigalpa,HN,14.08180,-87.20681,850848,America/Tegucigalpa,TGU|Tegousigalpa|Tegousigoualpa|Tegucigalpo|Tegucigucigalpa|Tegusigal'pa|Tegusigalp|Tegusigalpa|Teguzigalpa|Tehgusigal'pa|Tenkousinkalpa|Tequsiqalpa
+libreville-ga,Libreville,GA,0.39241,9.45356,846090,Africa/Libreville,LBV|Libarwil|Liberopolis|Librefille|Librehvil'|Librevil|Librevil'|Librevila|Librevilis|Librevilo|Librvil|Libvil
+ulan-bator-mn,Ulan Bator,MN,47.90771,106.88324,844818,Asia/Ulaanbaatar,Da Hueryee|Da Hüryee|Da Khure|Da-Kure|K'u-lun|Orgoo|Oulan Mpator|Oulan-Bator|Ourga|ULN|Ula Bator|Ulaan Baatar
+vientiane-la,Vientiane,LA,17.96667,102.60000,840940,Asia/Vientiane,Bientian|Fanhyiengh|Nakhon Viangchan|V'ent'jan|VTE|Venc'jan|Vent'jan|Ventjan|Ventyan|Vianchan|Viang chan|Viangchan
+bangui-cf,Bangui,CF,4.36122,18.55496,812407,Africa/Bangui,BGF|Bangi|Bangis|Mpan'nkoui|ban ji|bang-gi|bangi|bangwyy|Μπανγκουί|Банги|Бангі|בנגואי
+freetown-sl,Freetown,SL,8.48714,-13.23560,802639,Africa/Freetown,FNA|Frijtaun|Fritaun|Fritauna|Fritaunas|Fritauno|Fritaŭno|Fritonn|Frytaun|Frītauna|Phritaoun|Saint George
+muscat-om,Muscat,OM,23.58413,58.40778,797000,Asia/Muscat,MCT|Maeskat|Mascat|Mascate|Maskat|Maskata|Maskatas|Maskate|Maskato|Maskˌat|Masqat|Masqaţ
+dodoma-tz,Dodoma,TZ,-6.17221,35.73947,765179,Africa/Dar_es_Salaam,DOD|Dadoma|Dodom|Dodomao|Dódóma|Idodoma|Ntontoma|do do ma|dodoma|du du ma|duo duo ma|dwdwma
+riga-lv,Riga,LV,56.94600,24.10589,742572,Europe/Riga,RIX|Reiga|Rigae|Rige|Rigg-a|Rigo|Riia|Riigaa|Riika|Rija|Riqa|Ryga
+amsterdam-nl,Amsterdam,NL,52.37403,4.88969,741636,Europe/Amsterdam,AMS|Aemstelredamme|Aemsterdam|Amestelledamme|Amesterda|Amesterdam|Amesterdao|Amesterdã|Amesterdão|Amistardam|Amseutereudam|Amstadem
+sarajevo-ba,Sarajevo,BA,43.84864,18.35644,696731,Europe/Sarajevo,Bosna-Sarai|SJJ|Saarayego|Saireavo|Sairéavó|Saraeva|Saraevo|Saraevo osh|Saragebo|Saragiebo|Saragievo|Sarajeva
+tunis-tn,Tunis,TN,36.81897,10.16579,693210,Africa/Tunis,TUN|Tinis|Tiwnis|Tuenis|Tuinis|Tunes|Tunes tamaneɣt|Tunez|Tunis khot|Tunis shaary|Tunis-Ville|Tunisa
+washington-us,Washington,US,38.89511,-77.03637,689545,America/New_York,D.C.|District of Columbia|Federal Capital|Federal City|Federal Town|Ouasinkton|Ranatakariahshne|Ranatakariáhshne|Territory of Columbia|Vashington|Vasingtonas|Vasingtonia
+dushanbe-tj,Dushanbe,TJ,38.53575,68.77905,679400,Asia/Dushanbe,DYU|Djuschambe|Doesjanbe|Douchanbe|Douchanbé|Dusanbe|Dusanbeo|Duschanbe|Dushambe|Dusjanbe|Duszanbe|Duŝanbeo
+athens-gr,Athens,GR,37.98376,23.72784,664046,Europe/Athens,ATH|Afina|Afini|Afiny|An Aithin|Ateena|Atehny|Aten|Atena|Atenai|Atenas|Atene
+zagreb-hr,Zagreb,HR,45.81444,15.97798,663592,Europe/Zagreb,Agram|Andautonia|Lungsod ng Zagreb|Sagrab|Sagreb|Sagwzlwgbouh|Sakreb|Ságrab|ZAG|Zabrag|Zabreg|Zagabbria
+helsinki-fi,Helsinki,FI,60.16952,24.93545,658864,Europe/Helsinki,Elsin'ki|Elsinki|Elzinki|Gel'sinki|HEL|Heilsinci|Heilsincí|Hel'sinki|Helsenkis|Helsingfors|Helsingi|Helsingia
+colombo-lk,Colombo,LK,6.93548,79.84868,648034,Asia/Colombo,CMB|Columbo|Columbum|Kalomba|Kolombas|Kolombo|Kolompo|Kolonbo|ge lin bao|kalambo|kalombo|ke lun po
+chisinau-md,Chisinau,MD,47.00902,28.85938,635994,Europe/Chisinau,Chişinău|Chișinău|KIV|Kischinew|Kiscinev|Kishinef|Kishinehu|Kishinev|Kishiniv|Kishinjov|Kishinëv|Kisinaou
+djibouti-dj,Djibouti,DJ,11.58901,43.14503,626512,Africa/Djibouti,Byen Djibouti|Cibuti|Dinas Jibwti|Diobuiti|Diobúití|Djiboeti|Djibouti Chhi|Djibouti Chhī|Djibuti|Dschibuti|Dzhibuti|Dzhybuci
+asmara-er,Asmara,ER,15.33805,38.93184,563930,Africa/Asmara,ASM|Asmar|Asmaro|Asmehra|Asmera|Aszmara|a si ma la|asamara|aseumala|asmara|asmera|asmrh
+pristina-xk,Pristina,XK,42.67272,21.16688,550000,Europe/Belgrade,PRN|Prestena|Prishhina|Prishtina|Prishtinae|Prishtine|Prishtinë|Prisjtina|Pristin|Pristine|Pristino|Pristína
+vilnius-lt,Vilnius,LT,54.68916,25.27980,542366,Europe/Vilnius,IVilnyusi|VNO|Vil'njus|Vil'no|Vil'nyus|Viln'|Vilna|Vilnia|Vilnias|Vilniaus miestas|Vilnious|Vilnis
+san-salvador-sv,San Salvador,SV,13.68935,-89.18718,525990,America/El_Salvador,SAL|Salvador|San Salbador|San Salvado|San Salvadoras|San Salvadori|San Salvadò|San Salwador|San-Sal'vador|San-Salvador|San-Salvadoro|Sansalvadora
+lisbon-pt,Lisbon,PT,38.72509,-9.14980,517802,Europe/Lisbon,Felicitas Julia|Felicitas Julia Olissipo|LIS|Liospoin|Liospóin|Lisabon|Lisabona|Lisboa|Lisbona|Lisbonne|Lisbono|Lisbonum
+skopje-mk,Skopje,MK,41.99646,21.43141,474889,Europe/Skopje,Escopia|Escópia|Iwskʻiwp|SKP|Scopia|Scupi|Shkup|Shkupi|Skop'e|Skope|Skopeia|Skopia
+juba-ss,Juba,SS,4.85165,31.58247,450000,Africa/Juba,Djouba|Dschuba|Dzhuba|Goba|JUB|Uula|g'wbh|juba|jwba|Джуба|ג'ובה|جوبا
+bissau-gw,Bissau,GW,11.86357,-15.59767,439704,Africa/Bissau,Bisao|Bisau|Bisau - Bissau|Bisauo|Bisava|Bisaŭo|Biso|Bissa|Bissao|Bissá|Bisáu|Mpissaou
+bratislava-sk,Bratislava,SK,48.14816,17.10674,423737,Europe/Bratislava,An Bhrataslaiv|An Bhratasláiv|BTS|Baratislawa|Bracislava|Bratislav|Bratislava osh|Bratislavae|Bratislavo|Bratislawa|Bratisllava|Bratisława
+tirana-al,Tirana,AL,41.32744,19.81866,418495,Europe/Tirane,TIA|Terana|Theranda|Tiorana|Tiorána|Tiran|Tiran khot|Tiran-a|Tiranae|Tirane|Tirano|Tiranë
+san-juan-pr,San Juan,PR,18.46633,-66.10572,418140,America/Puerto_Rico,Caparra|Ciudad de Puerto Rico|Portorico|Prico|Puerto Rico|SJU|Saint Iuan|Saint John de Porto Rico|Sainte Jean de Porto-rico|San Chouan|San Chuanas|San Huan
+panama-city-pa,Panama City,PA,8.99360,-79.51973,408168,America/Panama,Ciudad de Panama|Ciudad de Panamá|Ciutat de Panama|Ciutat de Panamà|PTY|Panama|Panama Hiria|Panama by|Panama-Stadt|Panama-Urbo|Panama-stad|Panamurbo

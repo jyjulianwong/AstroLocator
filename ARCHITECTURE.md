@@ -10,7 +10,7 @@ flowchart LR
     BIRTH["astro.birth<br/>BirthInput -> UTC"] --> CHART
     EPH["astro.ephemeris<br/>Skyfield / DE440s"] --> CHART["astro.chart<br/>compute_chart"]
     LINES["astro.lines<br/>MC IC AC DC geometry"] --> CHART
-    CHART --> GEO["geo (next)"] --> REC["recommend (next)"] --> AGENT["agent (later)"]
+    CHART --> GEO["geo<br/>proximity, cities, geocoder"] --> REC["recommend<br/>framework, scoring, engine"] --> AGENT["agent (later)"]
 ```
 
 Import direction is one-way (`astro` <- `geo` <- `recommend` <- `agent`/`server`); the
@@ -42,7 +42,30 @@ Conventions: geocentric (no parallax; Moon up to ~1 degree), geometric horizon (
 refraction or semi-diameter), spherical-Earth latitude, Mars-Pluto via system barycenters.
 Bump `ENGINE_VERSION` whenever output can change.
 
-## 3. Validation
+## 3. Geography and recommendations
+
+- **Proximity** (`geo/proximity.py`): distance from a place to a line is measured to the
+  nearest point *on the line geometry*, on the WGS84 ellipsoid. Coarse nearest vertex via 3-D
+  unit vectors (no antimeridian or pole special cases), refinement on the adjacent
+  great-circle arcs, final distance by `geographiclib`. Brute force agrees within 0.1 km.
+  All 278 cities x 40 lines take ~0.25 s.
+- **Cities** (`geo/cities.py`, `data/cities.csv`): ~280 major cities from GeoNames
+  (CC BY 4.0), deduplicated, with alternate names; accent-insensitive search. Any other
+  place goes through `geo/geocode.py` (Open-Meteo) or raw coordinates.
+- **Framework** (`recommend/framework.py`, `data/interpretation/v0.1.0.yaml`): every
+  astrological assumption is data: objectives, `(body, angle, valence, weight, theme)`
+  rules, decay lambda, tiers. It has a version and a content hash and is labelled
+  `draft-unvalidated` until reviewed.
+- **Scoring** (`recommend/scoring.py`): per rule `x = weight * exp(-d / lambda)`; lines of the
+  same valence combine as noisy-OR (`1 - prod(1 - x)`); *affinity* and *friction* are
+  reported separately, `net = affinity - friction_weight * friction` only ranks. Every
+  contribution is kept with an `evidence_id`.
+- **Engine** (`recommend/engine.py`): reference scores for all cities per chart (cached),
+  mid-rank percentiles and tiers, then `best_fit`, `custom` (weighted percentiles),
+  `balanced` (maximise the weakest objective), `pareto` (non-dominated set), `compare`,
+  arbitrary `analyse_place`, and `stability` (does the top-N survive +/- N minutes?).
+
+## 4. Validation
 
 | Check | Reference | Result |
 |---|---|---|
@@ -53,16 +76,16 @@ Bump `ENGINE_VERSION` whenever output can change.
 
 Predicted Delta-T makes sidereal time (not positions) drift after ~2030; irrelevant to birth charts.
 
-## 4. Where to find things
+## 5. Where to find things
 
 ```
 src/astrolocator/
 ├── common/    settings (ASTRO_ prefix), JSON logging
 ├── astro/     bodies, birth, ephemeris, lines, chart
-├── geo/       (next) proximity, cities, geocoding
-├── recommend/ (next) interpretation framework, scoring
+├── geo/       proximity, cities, geocode
+├── recommend/ framework, scoring, engine
 ├── server/    FastAPI app + Mangum handler
-└── data/      ephemeris/ (kernel git-ignored, SHA-256 committed)
+└── data/      cities.csv, interpretation/, ephemeris/ (kernel git-ignored, SHA-256 committed)
 scripts/       fetch_ephemeris.py, fetch_horizons_fixtures.py
 tests/         unit/, validation/ (+ fixtures/), integration/
 ```
