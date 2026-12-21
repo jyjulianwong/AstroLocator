@@ -59,7 +59,6 @@ calc = [
 server = [
     { name = "fastapi" },
     { name = "mangum" },
-    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.dev-dependencies]
@@ -72,6 +71,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "types-pyyaml" },
+    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.metadata]
@@ -87,7 +87,6 @@ requires-dist = [
     { name = "skyfield", marker = "extra == 'calc'", specifier = ">=1.49,<2.0" },
     { name = "timezonefinder", marker = "extra == 'calc'", specifier = ">=6.5,<9.0" },
     { name = "tzdata", marker = "extra == 'calc'", specifier = ">=2024.2" },
-    { name = "uvicorn", extras = ["standard"], marker = "extra == 'server'", specifier = ">=0.32,<1.0" },
 ]
 provides-extras = ["calc", "server"]
 
@@ -101,6 +100,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=6.0,<7.0" },
     { name = "ruff", specifier = ">=0.15,<1.0" },
     { name = "types-pyyaml", specifier = ">=6.0,<7.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32,<1.0" },
 ]
 
 [[package]]
