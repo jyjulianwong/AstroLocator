@@ -226,7 +226,7 @@ implementations `SkyfieldEphemeris` (default) and `SwissEphemeris` (dev/test onl
   in the 3-D unit-vector domain.
 - **Arbitrary cities**: any (lat, lon) works. Dataset cities are just a convenient set.
 - **City dataset**: GeoNames `cities15000` subset (CC BY 4.0, attribution required) pared to ~300 by population
-  plus capitals, committed as `data/cities.csv` with alt names; arbitrary-city search uses Open-Meteo geocoding
+  plus capitals, committed as `src/astrolocator/data/cities.csv` with alt names; arbitrary-city search uses Open-Meteo geocoding
   (free, keyless; the pattern in Alaska's `context/geo.py`). Nominatim's usage policy is unfit for a public app.
 - **Map**: MapLibre GL JS; free keyless vector tiles (OpenFreeMap is the candidate; **verify terms and
   availability at implementation**). OSM's own tile servers prohibit this use.
@@ -297,7 +297,7 @@ deterministic API is cheap and needs only throttling.
 
 ## 4. Recommendation methodology
 
-Interpretation framework **v0.1.0**, shipped as `data/interpretation/v0.1.0.yaml`, validated by Pydantic,
+Interpretation framework **v0.1.0**, shipped as `src/astrolocator/data/interpretation/v0.1.0.yaml`, validated by Pydantic,
 content-hashed; the hash and version are returned on every result. Changing it never touches `chart_id`.
 
 ```yaml
@@ -379,7 +379,7 @@ Repo layout (your template):
 
 ```
 src/astrolocator/{common,astro,geo,recommend,agent,server}/
-data/{cities.csv, interpretation/v0.1.0.yaml}
+src/astrolocator/data/{cities.csv, interpretation/v0.1.0.yaml, ephemeris/}
 client/  terraform/{,bootstrap}  docker/agent-lambda.Dockerfile  scripts/package_lambda.sh
 tests/{unit,integration,validation/fixtures}  evaluation/golden.jsonl
 .github/workflows/{ci.yml (gitleaks), deploy-terraform.yml, deploy-client.yml}

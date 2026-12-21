@@ -42,5 +42,12 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --locked --all-extras
+      - name: Restore ephemeris kernel
+        uses: actions/cache@v4
+        with:
+          path: src/astrolocator/data/ephemeris/de440s.bsp
+          key: de440s-${{ hashFiles('src/astrolocator/data/ephemeris/de440s.bsp.sha256') }}
+      - name: Fetch ephemeris kernel
+        run: uv run --all-extras python scripts/fetch_ephemeris.py
       - name: Run tests
         run: uv run --all-extras pytest

@@ -7,3 +7,4 @@ Dated entries, newest first. No release versioning.
 - Repository scaffold: uv/ruff/mypy/pytest, settings, JSON logging, health endpoint, CI (gitleaks + pytest matrix).
 - Added MIT licence.
 - P1-2: birth input validation and local-to-UTC resolution (coordinate-derived tz, DST gap/fold handling, historical offsets, LMT/pre-1970 warnings, offset override).
+- P1-3: `Ephemeris` protocol and Skyfield/DE440s implementation (apparent geocentric RA/Dec, ecliptic, GAST). Validated against JPL Horizons for 10 bodies x 14 dates (planets within ~2", Moon and sidereal time within 0.0002 degrees to 2012). Found and fixed: pre-1972 civil time must be treated as UT1, not UTC (was 0.18 degrees of longitude off in 1900). Kernel is fetched by `scripts/fetch_ephemeris.py` (git-ignored, SHA-256 committed).
