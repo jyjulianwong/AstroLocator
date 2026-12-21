@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from astrolocator.common.logging import configure_logging
 from astrolocator.common.settings import get_settings
+from astrolocator.server.routes import router
 
 _settings = get_settings()
 configure_logging(_settings.log_level)
@@ -20,6 +21,4 @@ app.add_middleware(
 )
 
 
-@app.get("/v1/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+app.include_router(router)
