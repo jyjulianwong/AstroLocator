@@ -76,7 +76,25 @@ Bump `ENGINE_VERSION` whenever output can change.
 
 Predicted Delta-T makes sidereal time (not positions) drift after ~2030; irrelevant to birth charts.
 
-## 5. Where to find things
+## 5. Client
+
+`client/` is a Vite + React + TypeScript + Tailwind single page app on GitHub Pages
+(`HashRouter`, since Pages has no SPA fallback). The screen is split 50/50: the **guide** on
+the left (it starts as the birth-details conversation; the assistant lands here in Phase 4)
+and the **chart** on the right (overview, map, rankings, compare, how it works), all driven by
+the deterministic API and usable without the assistant.
+
+- Birth details live only in `localStorage` (`lib/storage.ts`); every request carries them.
+- `lib/AstroContext.tsx` computes the chart and the top places per goal once; switching goal
+  does not recalculate. Panels fetch their own detail (city, compare, rankings).
+- The map (`components/MapView.tsx`, MapLibre GL, OpenFreeMap tiles) is lazy-loaded; planetary
+  lines are GeoJSON layers per planet and angle, city waypoints are real buttons.
+- Visual direction: a pilot chart. Pale chart paper, ink navy, lagoon teal for supportive
+  influences and madder for friction; Bricolage Grotesque for UI, Source Serif 4 for reading.
+- Tests: Vitest for formatting, Playwright end to end against the real backend with only the
+  geocoder mocked (`client/e2e/`).
+
+## 6. Where to find things
 
 ```
 src/astrolocator/
@@ -84,8 +102,10 @@ src/astrolocator/
 ├── astro/     bodies, birth, ephemeris, lines, chart
 ├── geo/       proximity, cities, geocode
 ├── recommend/ framework, scoring, engine
-├── server/    FastAPI app + Mangum handler
+├── server/    FastAPI app + Mangum handler, schemas, routes
 └── data/      cities.csv, interpretation/, ephemeris/ (kernel git-ignored, SHA-256 committed)
-scripts/       fetch_ephemeris.py, fetch_horizons_fixtures.py
+client/        Vite + React app (src/, e2e/)
+terraform/     bootstrap/ (state, OIDC role) and the main stack
+scripts/       fetch_ephemeris.py, fetch_horizons_fixtures.py, build_cities.py, package_lambda.sh, bootstrap.sh
 tests/         unit/, validation/ (+ fixtures/), integration/
 ```

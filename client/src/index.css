@@ -1,0 +1,77 @@
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/source-serif-4/index.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-sm text-ink antialiased;
+    font-variation-settings: "wdth" 96;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-sans font-semibold tracking-tight;
+    font-variation-settings: "wdth" 88;
+  }
+  /* Keyboard focus is always visible. */
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-lagoon;
+  }
+  .prose-reading {
+    @apply font-serif text-base text-ink;
+    max-width: 62ch;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-medium transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-sheet hover:bg-lagoon-deep disabled:bg-ink-soft/40;
+  }
+  .btn-quiet {
+    @apply btn border border-rule bg-sheet text-ink hover:border-ink;
+  }
+  .field {
+    @apply w-full rounded-md border border-rule bg-sheet px-3 py-2 text-ink placeholder:text-ink-soft/70;
+  }
+  .rule-list > * + * {
+    @apply border-t border-rule;
+  }
+}
+
+/* One orchestrated moment: waypoints settle onto the chart when results arrive. */
+/* Opacity and an inner offset only: the marker element's own transform positions it on the map. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.waypoint-in {
+  animation: settle 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .waypoint-in {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
