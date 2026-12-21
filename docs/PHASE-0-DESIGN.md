@@ -1,5 +1,19 @@
 # AstroLocator: Phase 0 design
 
+> **Status, 2026-12-21.** Phases 1 to 4 are implemented (see ARCHITECTURE.md for what exists).
+> Where the build departs from this proposal:
+> - `chart_id` hashes the UTC instant and versions only. The birthplace doesn't affect line
+>   positions, so it is not part of the chart or its id.
+> - Skyfield with JPL DE440s is the runtime ephemeris; Swiss Ephemeris is a test-only oracle.
+> - Pre-1972 civil time is treated as UT1, not UTC (found by the Horizons comparison).
+> - The agent Lambda is a container image and the calc Lambda a zip deployed through S3 (the
+>   kernel pushes the zip past Lambda's 50 MB direct-upload limit).
+> - A2A is not used; the A2A seam wasn't needed with a single agent.
+> - Added beyond the proposal: an evidence ledger and deterministic grounding guard on every
+>   reply, and a stability check for approximate birth times.
+> - The deploy workflows are written but inert until `AWS_DEPLOY_ENABLED` and
+>   `PAGES_DEPLOY_ENABLED` are set; nothing has been applied.
+
 Status: proposal for review, 2026-12-20. No production code exists yet.
 Stack: Google ADK + A2A seam + A2UI, FastAPI/Mangum on AWS Lambda, React on GitHub Pages.
 
