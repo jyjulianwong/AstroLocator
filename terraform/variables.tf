@@ -55,3 +55,57 @@ variable "api_throttle_burst" {
   type        = number
   default     = 20
 }
+
+# ---------------------------------------------------------------------------
+# Assistant (agent Lambda)
+# ---------------------------------------------------------------------------
+
+variable "agent_model" {
+  description = "Model for the assistant: <provider>/<model id>, with provider gemini or openrouter"
+  type        = string
+  default     = "gemini/gemini-2.5-flash"
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key (stored as an SSM SecureString). Leave empty if using OpenRouter."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "openrouter_api_key" {
+  description = "OpenRouter API key (stored as an SSM SecureString). Leave empty if using Gemini."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "turnstile_secret" {
+  description = "Cloudflare Turnstile secret key for /v1/chat. Empty disables the check."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "agent_lambda_memory_mb" {
+  type    = number
+  default = 1024
+}
+
+variable "agent_reserved_concurrency" {
+  description = "Cap on simultaneous assistant invocations, a hard ceiling on LLM spend. -1 leaves it unreserved: a new AWS account's total limit of 10 cannot reserve any."
+  type        = number
+  default     = -1
+}
+
+variable "chat_throttle_rate" {
+  description = "Steady-state /v1/chat requests per second across all visitors"
+  type        = number
+  default     = 2
+}
+
+variable "chat_throttle_burst" {
+  description = "Burst /v1/chat requests across all visitors"
+  type        = number
+  default     = 5
+}

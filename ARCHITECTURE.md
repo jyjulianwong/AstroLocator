@@ -76,7 +76,52 @@ Bump `ENGINE_VERSION` whenever output can change.
 
 Predicted Delta-T makes sidereal time (not positions) drift after ~2030; irrelevant to birth charts.
 
-## 5. Client
+## 5. Assistant
+
+One ADK `LlmAgent` (the guide) over read-only tools that wrap the deterministic engine. It
+explains and compares results; it never calculates. `POST /v1/chat` is stateless: the
+request carries the birth details and the earlier messages (text only); a fresh in-memory
+ADK session is seeded from them, so history can't forge tool results.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as Agent Lambda
+    participant L as LLM (Gemini or OpenRouter)
+    B->>A: birth, history (text), message
+    A->>A: compute chart (ms); AgentContext (chart, engine, ledger)
+    A->>L: system prompt, history, tool schemas (no birth data)
+    L-->>A: tool calls (goal, city names, planet and angle)
+    A->>A: run tools; record every fact in the evidence ledger
+    L-->>A: reply with [ev:id] citations
+    A->>A: grounding guard (ids, km, %, lines, places, promises)
+    Note over A,L: on a violation: one retry with the reasons, then a safe fallback
+    A-->>B: reply with [n] markers, evidence list, A2UI messages
+```
+
+- **Tools** (`agent/tools.py`): chart summary, planetary lines, nearest cities, line
+  explanations, city analysis and score breakdown, recommendations (best, balanced, custom,
+  Pareto), comparison, plus UI tools. Flat parameters; errors come back as data.
+- **Evidence ledger** (`agent/ledger.py`): ids, distances, percentiles, lines and place names
+  the tools returned this turn. **Grounding guard** (`agent/grounding.py`) checks every reply
+  against it: no unknown citation, no distance or percentage a tool didn't return, no
+  planetary line or reference city that wasn't returned, no promises or probabilities of
+  success. Prompts alone aren't trusted.
+- **A2UI** (`agent/a2ui_messages.py`): `show_recommendations`, `show_comparison` and
+  `offer_choices` build A2UI v1.0 surfaces *from engine results by code*. The model chooses
+  that a card appears; it never writes the UI or the numbers on it. Clicks return as `open_city`,
+  `open_compare` and `choose` actions, which the client turns into panel navigation or the
+  next message (`client/src/lib/useChat.ts`).
+- **A2A**: not used. The typed-contract seam from LasagnaStack-Agent isn't needed until a
+  second agent exists; the guide's tools are the boundary.
+- **Providers** (`agent/providers.py`): `gemini/...` natively, `openrouter/...` via LiteLLM.
+  Keys come from SSM at runtime in AWS.
+- **Limits**: at most 8 model calls, 1200 output tokens, 1000-character messages, 24 s, and
+  API Gateway throttling (2 requests/s on the chat route), optional Cloudflare Turnstile.
+- **Evaluation**: `evaluation/golden.jsonl` and `scripts/run_agent_eval.py` (real model,
+  needs a key); the machinery is unit-tested offline with a scripted model.
+
+## 6. Client
 
 `client/` is a Vite + React + TypeScript + Tailwind single page app on GitHub Pages
 (`HashRouter`, since Pages has no SPA fallback). The screen is split 50/50: the **guide** on
@@ -94,7 +139,7 @@ the deterministic API and usable without the assistant.
 - Tests: Vitest for formatting, Playwright end to end against the real backend with only the
   geocoder mocked (`client/e2e/`).
 
-## 6. Where to find things
+## 7. Where to find things
 
 ```
 src/astrolocator/
@@ -102,6 +147,7 @@ src/astrolocator/
 ├── astro/     bodies, birth, ephemeris, lines, chart
 ├── geo/       proximity, cities, geocode
 ├── recommend/ framework, scoring, engine
+├── agent/     guide, tools, ledger, grounding, A2UI, providers, evaluation
 ├── server/    FastAPI app + Mangum handler, schemas, routes
 └── data/      cities.csv, interpretation/, ephemeris/ (kernel git-ignored, SHA-256 committed)
 client/        Vite + React app (src/, e2e/)

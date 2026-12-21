@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
-// End-to-end against the real backend (uvicorn on :8000) and the Vite dev server (:5173,
-// which proxies /v1). Only the geocoder is mocked in the tests, so they run offline.
+// End-to-end against the real backend (tests/e2e_server.py on :8000: everything real except a
+// rule-based stand-in for the language model) and the Vite dev server (:5173, which proxies
+// /v1). Only the geocoder is mocked in the tests, so they run offline.
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
@@ -11,7 +12,7 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:5173", viewport: { width: 1440, height: 900 } },
   webServer: [
     {
-      command: "uv run --all-extras uvicorn astrolocator.server.app:app --port 8000",
+      command: "uv run --all-extras python -m tests.e2e_server",
       cwd: "..",
       url: "http://127.0.0.1:8000/v1/health",
       reuseExistingServer: true,

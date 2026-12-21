@@ -1,9 +1,14 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useAstro } from "../lib/AstroContext";
 import { api } from "../lib/api";
 import { OBJECTIVE_NAMES, formatDate } from "../lib/format";
 import type { StabilityReport } from "../lib/types";
+import { useChat } from "../lib/useChat";
+import { suggestionsFor } from "../lib/suggestions";
 import { BirthForm } from "./BirthForm";
+import { ChatThread } from "./ChatThread";
+import { Composer } from "./Composer";
 
 function Bubble({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
@@ -76,6 +81,9 @@ function StabilityCheck() {
 export function Guide() {
   const { profile, status, error, chart, submit, clear } = useAstro();
   const [editing, setEditing] = useState(false);
+  const chat = useChat();
+  const location = useLocation();
+  const canChat = status === "ready" && !editing;
   const showForm = status === "empty" || status === "loading" || editing || (status === "error" && editing);
 
   return (
@@ -166,17 +174,31 @@ export function Guide() {
             </Bubble>
           </>
         )}
+
+        {canChat && <ChatThread entries={chat.entries} surfaces={chat.surfaces} busy={chat.busy} />}
       </div>
 
-      <footer className="border-t border-rule px-5 py-3">
-        <label className="sr-only" htmlFor="chat-input">
-          Ask about your results
-        </label>
-        <input
-          id="chat-input"
-          className="field"
-          disabled
-          placeholder="The assistant arrives in the next release"
+      <footer className="space-y-2 border-t border-rule px-5 py-3">
+        {canChat && chat.entries.length === 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Suggested questions">
+            {suggestionsFor(location.pathname).map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  className="rounded-full border border-rule bg-sheet px-3 py-1 text-left hover:border-ink"
+                  onClick={() => void chat.send(question)}
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Composer
+          disabled={!canChat}
+          busy={chat.busy}
+          placeholder={canChat ? "Ask about your results" : "Enter your birth details to start"}
+          onSend={(text) => void chat.send(text)}
         />
       </footer>
     </div>

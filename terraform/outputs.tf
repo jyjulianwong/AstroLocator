@@ -12,3 +12,13 @@ output "artifacts_bucket_name" {
   description = "Bucket CI uploads the calc Lambda zip to"
   value       = aws_s3_bucket.artifacts.bucket
 }
+
+output "agent_lambda_function_name" {
+  description = "Assistant Lambda function name, for CI update-function-code"
+  value       = aws_lambda_function.agent.function_name
+}
+
+output "agent_ecr_repository_url" {
+  description = "ECR repository the assistant image is pushed to"
+  value       = aws_ecr_repository.agent.repository_url
+}

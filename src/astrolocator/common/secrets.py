@@ -16,4 +16,6 @@ def resolve_secret(value: str, ssm_parameter: str, region: str) -> str:
     """`value` wins (local development); otherwise read `ssm_parameter` (cached per container)."""
     if value or not ssm_parameter:
         return value
-    return _ssm_value(ssm_parameter, region)
+    fetched = _ssm_value(ssm_parameter, region)
+    # Terraform stores "unset" for a provider that has no key (SecureStrings can't be empty).
+    return "" if fetched == "unset" else fetched

@@ -1,6 +1,7 @@
 import type {
   BirthInput,
   ChartResponse,
+  ChatResponse,
   City,
   Framework,
   GeocodedPlace,
@@ -83,5 +84,17 @@ export const api = {
     post<{ report: StabilityReport }>("/v1/stability", { birth, objective, top_n: topN }).then(
       (r) => r.report,
     ),
+  chat: (
+    birth: BirthInput,
+    message: string,
+    history: { role: "user" | "assistant"; text: string }[],
+    turnstileToken?: string,
+  ) =>
+    post<ChatResponse>("/v1/chat", {
+      birth,
+      message,
+      history,
+      ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
+    }),
   framework: () => request<Framework>("/v1/framework"),
 };

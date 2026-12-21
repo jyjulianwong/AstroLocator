@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Guide } from "./components/Guide";
 import { PanelNav } from "./components/PanelNav";
 import { useAstro } from "./lib/AstroContext";
+import { useLayout } from "./lib/LayoutContext";
 import { CityPanel } from "./panels/CityPanel";
 import { ComparePanel } from "./panels/ComparePanel";
 import { MapPanel } from "./panels/MapPanel";
@@ -36,7 +36,7 @@ function EmptyChart() {
 
 export function App() {
   const { status } = useAstro();
-  const [mobileView, setMobileView] = useState<"guide" | "chart">("guide");
+  const { mobileView, setMobileView } = useLayout();
   const ready = status === "ready";
 
   return (

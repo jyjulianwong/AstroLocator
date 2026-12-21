@@ -208,3 +208,17 @@ export interface StabilityReport {
     worst_rank: number;
   }[];
 }
+
+export interface EvidenceItem {
+  n: number;
+  id: string;
+  label: string;
+  detail: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  evidence: EvidenceItem[];
+  a2ui: Record<string, unknown>[];
+  grounded: boolean;
+}

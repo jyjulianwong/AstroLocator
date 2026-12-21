@@ -21,11 +21,17 @@ PROJECT="jyjulianwong-astro" # terraform/bootstrap's var.project default
 # The account-wide GitHub Actions OIDC provider is owned by
 # jyjulianwong/Infrastructure-GitHub's bootstrap, which must run first.
 OWNS_OIDC_PROVIDER=false
+# Secrets that may stay empty: the assistant needs a key for one provider, not both. Press Enter
+# to skip; an empty secret is stored as an empty value.
+OPTIONAL_SECRETS=(
+  GEMINI_API_KEY
+  OPENROUTER_API_KEY
+  TURNSTILE_SECRET # leave empty to skip the bot check
+)
 # Secrets the deploy workflow needs besides AWS_ACCOUNT_ID / AWS_ROLE_ARN. You're
 # prompted for any the repo doesn't have yet; export one to overwrite it.
 EXTRA_SECRETS=(
   ALERT_EMAIL # alarm and budget alerts; a secret because this repository is public
-  # Phase 4 adds GEMINI_API_KEY / OPENROUTER_API_KEY here.
 )
 NEXT_STEPS="Next: set the repository variable AWS_DEPLOY_ENABLED=true (Settings, Secrets and
 variables, Actions, Variables), then push to main. The deploy workflow applies the main stack,
@@ -189,6 +195,20 @@ echo "  Set AWS_ACCOUNT_ID and AWS_ROLE_ARN"
 
 EXISTING_SECRETS="$(gh secret list --repo "$GITHUB_REPOSITORY" --json name --jq '.[].name')"
 # ${arr[@]+...} keeps empty arrays safe under `set -u` on macOS's bash 3.2.
+for name in ${OPTIONAL_SECRETS[@]+"${OPTIONAL_SECRETS[@]}"}; do
+  if [[ -n ${!name:-} ]]; then
+    set_secret "$name" "${!name}"
+    echo "  Set $name (from your environment)"
+  elif grep -qx "$name" <<<"$EXISTING_SECRETS"; then
+    echo "  $name already set: export $name to overwrite it"
+  else
+    value=""
+    read -r -s -p "  $name (optional, Enter to skip): " value || true
+    echo
+    set_secret "$name" "$value"
+    echo "  Set $name"
+  fi
+done
 for name in ${EXTRA_SECRETS[@]+"${EXTRA_SECRETS[@]}"}; do
   if [[ -n ${!name:-} ]]; then
     set_secret "$name" "${!name}"

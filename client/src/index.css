@@ -75,3 +75,67 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Assistant replies. */
+.prose-chat p + p,
+.prose-chat ul + p,
+.prose-chat p + ul {
+  margin-top: 0.75rem;
+}
+.prose-chat ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-chat strong {
+  font-weight: 600;
+}
+.prose-chat .cite {
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: theme("colors.lagoon.wash");
+  color: theme("colors.lagoon.deep");
+  font-family: theme("fontFamily.sans");
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 1.1;
+}
+.prose-chat .cite:hover {
+  background: theme("colors.lagoon.DEFAULT");
+  color: theme("colors.sheet");
+}
+.thinking::after {
+  content: "…";
+  animation: blink 1.2s steps(4, end) infinite;
+}
+@keyframes blink {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking::after {
+    animation: none;
+  }
+}
+
+/* The A2UI basic catalog reads these. */
+:root {
+  --a2ui-color-primary: #16253b;
+  --a2ui-color-on-primary: #f6f9f9;
+  --a2ui-color-surface: #f6f9f9;
+  --a2ui-color-on-surface: #16253b;
+  --a2ui-color-background: #f6f9f9;
+  --a2ui-color-on-background: #16253b;
+  --a2ui-color-border: #c3ced5;
+  --a2ui-color-input: #e8edef;
+  --a2ui-color-on-input: #16253b;
+  --a2ui-text-color-text: #16253b;
+  --a2ui-text-caption-color: #4b5b70;
+  --a2ui-textfield-color-border-focus: #0b8793;
+  --default-font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+}

@@ -138,6 +138,119 @@ resource "aws_cloudwatch_log_group" "calc" {
 }
 
 # ---------------------------------------------------------------------------
+# Assistant: container Lambda (ADK and LiteLLM are far over the zip limit), model keys in SSM.
+# The image must exist in ECR before the function can be created, so the deploy workflow
+# applies the repository first, pushes the image, then applies everything.
+# ---------------------------------------------------------------------------
+
+resource "aws_ecr_repository" "agent" {
+  name                 = "${local.scoped_prefix}-lambda-agent"
+  image_tag_mutability = "MUTABLE"
+  force_delete         = true
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "agent" {
+  repository = aws_ecr_repository.agent.name
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep only the latest few images"
+      selection    = { tagStatus = "any", countType = "imageCountMoreThan", countNumber = 3 }
+      action       = { type = "expire" }
+    }]
+  })
+}
+
+# SecureString parameters cannot be empty, so an unused provider holds a placeholder.
+resource "aws_ssm_parameter" "gemini_api_key" {
+  name        = "/${local.scoped_prefix}/gemini_api_key"
+  type        = "SecureString"
+  value       = var.gemini_api_key == "" ? "unset" : var.gemini_api_key
+  description = "Gemini API key for the assistant"
+}
+
+resource "aws_ssm_parameter" "openrouter_api_key" {
+  name        = "/${local.scoped_prefix}/openrouter_api_key"
+  type        = "SecureString"
+  value       = var.openrouter_api_key == "" ? "unset" : var.openrouter_api_key
+  description = "OpenRouter API key for the assistant"
+}
+
+resource "aws_iam_role" "agent_lambda" {
+  name               = "${local.scoped_prefix}-agent-lambda-role"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "agent_lambda_basic" {
+  role       = aws_iam_role.agent_lambda.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+data "aws_iam_policy_document" "agent_lambda_permissions" {
+  statement {
+    sid       = "ReadModelKeys"
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
+    resources = [aws_ssm_parameter.gemini_api_key.arn, aws_ssm_parameter.openrouter_api_key.arn]
+  }
+
+  statement {
+    sid       = "DecryptModelKeys"
+    effect    = "Allow"
+    actions   = ["kms:Decrypt"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${var.aws_region}.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "agent_lambda_permissions" {
+  name   = "${local.scoped_prefix}-agent-lambda-permissions"
+  role   = aws_iam_role.agent_lambda.id
+  policy = data.aws_iam_policy_document.agent_lambda_permissions.json
+}
+
+resource "aws_lambda_function" "agent" {
+  function_name                  = "${local.scoped_prefix}-agent"
+  role                           = aws_iam_role.agent_lambda.arn
+  package_type                   = "Image"
+  image_uri                      = "${aws_ecr_repository.agent.repository_url}:latest"
+  architectures                  = ["x86_64"]
+  timeout                        = var.calc_lambda_timeout_seconds
+  memory_size                    = var.agent_lambda_memory_mb
+  reserved_concurrent_executions = var.agent_reserved_concurrency
+
+  environment {
+    variables = {
+      ASTRO_AWS_REGION           = var.aws_region
+      ASTRO_CORS_ALLOWED_ORIGINS = var.cors_allowed_origins
+      ASTRO_LOG_LEVEL            = "INFO"
+      ASTRO_AGENT_MODEL          = var.agent_model
+      ASTRO_SSM_GEMINI_PARAM     = aws_ssm_parameter.gemini_api_key.name
+      ASTRO_SSM_OPENROUTER_PARAM = aws_ssm_parameter.openrouter_api_key.name
+      ASTRO_TURNSTILE_SECRET     = var.turnstile_secret
+    }
+  }
+
+  lifecycle {
+    # CI updates the image with update-function-code.
+    ignore_changes = [image_uri]
+  }
+}
+
+resource "aws_cloudwatch_log_group" "agent" {
+  name              = "/aws/lambda/${aws_lambda_function.agent.function_name}"
+  retention_in_days = 30
+}
+
+# ---------------------------------------------------------------------------
 # API Gateway: public HTTP API. Not a Lambda Function URL, because the AWS
 # Organization's SCP denies anonymous lambda:InvokeFunctionUrl (found in
 # Market-Regime-Detector). Throttling here is the first line of cost protection.
@@ -153,6 +266,21 @@ resource "aws_apigatewayv2_integration" "calc" {
   integration_type       = "AWS_PROXY"
   integration_uri        = aws_lambda_function.calc.invoke_arn
   payload_format_version = "2.0"
+}
+
+resource "aws_apigatewayv2_integration" "agent" {
+  api_id                 = aws_apigatewayv2_api.api.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.agent.invoke_arn
+  payload_format_version = "2.0"
+}
+
+# The only route that spends money, so it gets its own, much tighter throttle below.
+resource "aws_apigatewayv2_route" "chat" {
+  api_id             = aws_apigatewayv2_api.api.id
+  route_key          = "POST /v1/chat"
+  target             = "integrations/${aws_apigatewayv2_integration.agent.id}"
+  authorization_type = "NONE"
 }
 
 resource "aws_apigatewayv2_route" "default" {
@@ -171,6 +299,20 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit  = var.api_throttle_rate
     throttling_burst_limit = var.api_throttle_burst
   }
+
+  route_settings {
+    route_key              = aws_apigatewayv2_route.chat.route_key
+    throttling_rate_limit  = var.chat_throttle_rate
+    throttling_burst_limit = var.chat_throttle_burst
+  }
+}
+
+resource "aws_lambda_permission" "apigateway_agent" {
+  statement_id  = "AllowAPIGatewayInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.agent.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/*"
 }
 
 resource "aws_lambda_permission" "apigateway_calc" {
@@ -211,6 +353,25 @@ resource "aws_cloudwatch_metric_alarm" "calc_errors" {
 
   dimensions = {
     FunctionName = aws_lambda_function.calc.function_name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "agent_errors" {
+  alarm_name          = "${local.scoped_prefix}-agent-errors"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "Errors"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 5
+  treat_missing_data  = "notBreaching"
+  alarm_description   = "Five or more assistant Lambda errors in 5 minutes"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    FunctionName = aws_lambda_function.agent.function_name
   }
 }
 

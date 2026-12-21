@@ -41,3 +41,4 @@ src/astrolocator/data/ephemeris/*.part
 e2e-results/
 test-results/
 playwright-report/
+*.tsbuildinfo

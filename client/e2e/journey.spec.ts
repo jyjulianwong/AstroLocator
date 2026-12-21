@@ -132,3 +132,70 @@ test("an approximate time offers a stability check", async ({ page }) => {
   await page.getByRole("button", { name: /Check how stable/ }).click();
   await expect(page.getByTestId("stability")).toBeVisible({ timeout: 60_000 });
 });
+
+async function readyChart(page: Page) {
+  await page.goto("/");
+  await enterBirth(page, "2000-11-04", "17:03", "Singapore", "Singapore, Singapore");
+  await page.getByRole("button", { name: "Show my chart" }).click();
+  await expect(page.getByText("Your chart is ready.")).toBeVisible({ timeout: 30_000 });
+}
+
+test("the assistant answers with a card whose button opens the place in the chart", async ({ page }) => {
+  await readyChart(page);
+  await expect(page.getByRole("list", { name: "Suggested questions" })).toBeVisible();
+
+  await page.getByLabel("Ask about your results").fill("What are the best places for career?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByTestId("user-message")).toContainText("best places for career");
+  await expect(page.getByTestId("assistant-message")).toContainText("top places for career", { timeout: 30_000 });
+
+  // The A2UI card is rendered by the stock renderer, from messages the server built.
+  const card = page.getByTestId("a2ui-surface");
+  await expect(card).toContainText("Best places for career");
+  await expect(card.getByRole("button", { name: /Open / }).first()).toBeVisible();
+  await page.screenshot({ path: "e2e-results/7-chat-card.png" });
+
+  const firstName = (await card.getByRole("button", { name: /Open / }).first().innerText()).replace("Open ", "");
+  await card.getByRole("button", { name: /Open / }).first().click();
+  await expect(page).toHaveURL(/#\/city\//);
+  await expect(page.getByTestId("city-detail")).toContainText(firstName);
+});
+
+test("a cited answer shows where each figure comes from", async ({ page }) => {
+  await readyChart(page);
+  await page.getByLabel("Ask about your results").fill("Tell me about Paris");
+  await page.getByRole("button", { name: "Send" }).click();
+  const reply = page.getByTestId("assistant-message");
+  await expect(reply).toContainText("Paris shows a clear set of influences", { timeout: 30_000 });
+  await reply.getByRole("button", { name: "Show evidence 1" }).click();
+  await expect(reply.getByText(/Where this comes from/)).toBeVisible();
+  await expect(reply.getByRole("listitem").first()).toContainText(/km from Paris/);
+  await page.screenshot({ path: "e2e-results/8-chat-evidence.png" });
+});
+
+test("an answer with invented figures never reaches the person", async ({ page }) => {
+  await readyChart(page);
+  await page.getByLabel("Ask about your results").fill("Please invent something");
+  await page.getByRole("button", { name: "Send" }).click();
+  const reply = page.getByTestId("assistant-message");
+  await expect(reply).toContainText("I can't back that up", { timeout: 30_000 });
+  await expect(reply).not.toContainText("88%");
+  await expect(reply).not.toContainText("3 km");
+});
+
+test("the comparison card opens the full comparison", async ({ page }) => {
+  await readyChart(page);
+  await page.getByLabel("Ask about your results").fill("Compare two places for me");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByTestId("a2ui-surface").getByRole("button", { name: "Open the full comparison" }).click({ timeout: 30_000 });
+  await expect(page.getByTestId("compare-table")).toBeVisible({ timeout: 15_000 });
+});
+
+test("asking the assistant to offer choices uses A2UI buttons", async ({ page }) => {
+  await readyChart(page);
+  await page.getByLabel("Ask about your results").fill("Please offer me a choice, which next?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByTestId("a2ui-surface").getByRole("button", { name: "Love" }).click({ timeout: 30_000 });
+  // The pick comes back as the person's next message.
+  await expect(page.getByTestId("user-message").last()).toHaveText("Love");
+});
