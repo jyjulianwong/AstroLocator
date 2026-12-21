@@ -28,7 +28,8 @@ cp -R src/astrolocator build/package/astrolocator
 find build/package/astrolocator -name __pycache__ -type d -prune -exec rm -rf {} +
 
 cd build/package
-zip -r -q ../lambda.zip . -x '*.pyc' -x '*/__pycache__/*' -x '*.dist-info/*'
+# Keep *.dist-info: importlib.metadata reads it at import time (timezonefinder, skyfield).
+zip -r -q ../lambda.zip . -x '*.pyc' -x '*/__pycache__/*'
 cd ../..
 
 echo "wrote build/lambda.zip ($(du -h build/lambda.zip | cut -f1) zipped, $(du -sh build/package | cut -f1) unzipped)"

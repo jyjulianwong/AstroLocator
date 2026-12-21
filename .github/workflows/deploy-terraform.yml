@@ -183,6 +183,11 @@ jobs:
       - name: Package calc Lambda
         run: ./scripts/package_lambda.sh
 
+      # Import and call the handler from the unpacked build with a bare Python: catches
+      # missing package metadata, data files or wrong-platform wheels before they ship.
+      - name: Smoke test the calc package
+        run: uv run --no-project --python 3.12 python -I scripts/smoke_lambda_package.py build/package
+
       # The zip is over Lambda's 50 MB direct-upload limit, so go through S3.
       - name: Upload and deploy calc Lambda
         env:
