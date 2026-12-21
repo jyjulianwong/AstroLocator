@@ -219,7 +219,6 @@ data "aws_iam_policy_document" "github_actions" {
       "kms:List*",
       "logs:*",
       "apigateway:*", # the public HTTP API in front of both Lambdas
-      "budgets:*",    # monthly cost budget and alert
     ]
     resources = ["*"]
     condition {

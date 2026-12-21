@@ -11,6 +11,8 @@
 > - A2A is not used; the A2A seam wasn't needed with a single agent.
 > - Added beyond the proposal: an evidence ledger and deterministic grounding guard on every
 >   reply, and a stability check for approximate birth times.
+> - No AWS budget or cost alert was built (decided 2026-12-21: personal project with a handful
+>   of users, and the model spend is with the model provider, not AWS). Throttling remains.
 > - The deploy workflows are written but inert until `AWS_DEPLOY_ENABLED` and
 >   `PAGES_DEPLOY_ENABLED` are set; nothing has been applied.
 

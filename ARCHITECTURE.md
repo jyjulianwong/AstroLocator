@@ -630,7 +630,6 @@ flowchart TB
         SSM[("SSM SecureStrings<br/>model keys")]
         CW[("CloudWatch logs and alarms")]
         SNS["SNS email alerts"]
-        BUD["Budget alert"]
         STATE[("S3 + DynamoDB<br/>Terraform state and lock")]
     end
 
@@ -652,7 +651,6 @@ flowchart TB
     CALC --> CW
     AGENT --> CW
     CW --> SNS
-    BUD --> SNS
 ```
 
 | Where | What | Notes |

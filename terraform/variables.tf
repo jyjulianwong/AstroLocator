@@ -22,14 +22,8 @@ variable "cors_allowed_origins" {
 }
 
 variable "alert_email" {
-  description = "Email subscribed to the SNS topic for Lambda error alarms and budget alerts. Required and deliberately without a default: this repository is public, so the address comes from the ALERT_EMAIL GitHub secret."
+  description = "Email subscribed to the SNS topic for Lambda error alarms. Required and deliberately without a default: this repository is public, so the address comes from the ALERT_EMAIL GitHub secret."
   type        = string
-}
-
-variable "monthly_budget_usd" {
-  description = "Monthly AWS cost budget; an email alert fires at 80% forecast and 100% actual"
-  type        = number
-  default     = 10
 }
 
 # Lambda sizing: the calc Lambda does numpy work on ~40 lines x ~300 cities per request.

@@ -31,7 +31,7 @@ OPTIONAL_SECRETS=(
 # Secrets the deploy workflow needs besides AWS_ACCOUNT_ID / AWS_ROLE_ARN. You're
 # prompted for any the repo doesn't have yet; export one to overwrite it.
 EXTRA_SECRETS=(
-  ALERT_EMAIL # alarm and budget alerts; a secret because this repository is public
+  ALERT_EMAIL # Lambda error alarms; a secret because this repository is public
 )
 NEXT_STEPS="Next: set the repository variable AWS_DEPLOY_ENABLED=true (Settings, Secrets and
 variables, Actions, Variables), then push to main. The deploy workflow applies the main stack,
