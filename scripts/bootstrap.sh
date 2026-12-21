@@ -21,8 +21,8 @@ PROJECT="jyjulianwong-astro" # terraform/bootstrap's var.project default
 # The account-wide GitHub Actions OIDC provider is owned by
 # jyjulianwong/Infrastructure-GitHub's bootstrap, which must run first.
 OWNS_OIDC_PROVIDER=false
-# Secrets that may stay empty: the assistant needs a key for one provider, not both. Press Enter
-# to skip; an empty secret is stored as an empty value.
+# Secrets that may be skipped: the assistant needs a key for one provider, not both. Press Enter
+# to skip; a skipped secret is simply not set (the workflow reads it as empty).
 OPTIONAL_SECRETS=(
   GEMINI_API_KEY
   OPENROUTER_API_KEY
@@ -205,8 +205,13 @@ for name in ${OPTIONAL_SECRETS[@]+"${OPTIONAL_SECRETS[@]}"}; do
     value=""
     read -r -s -p "  $name (optional, Enter to skip): " value || true
     echo
-    set_secret "$name" "$value"
-    echo "  Set $name"
+    # GitHub rejects empty secrets, and the workflow treats an unset one as empty.
+    if [[ -n $value ]]; then
+      set_secret "$name" "$value"
+      echo "  Set $name"
+    else
+      echo "  Skipped $name"
+    fi
   fi
 done
 for name in ${EXTRA_SECRETS[@]+"${EXTRA_SECRETS[@]}"}; do

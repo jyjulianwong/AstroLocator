@@ -2,8 +2,8 @@ name: Deploy Client to GitHub Pages
 
 # Inert until the repository variable PAGES_DEPLOY_ENABLED is "true". Before enabling:
 # set Settings > Pages > Source to "GitHub Actions", set the repository variable
-# API_BASE_URL to the API URL (terraform output api_url), and merge the DNS change for
-# astrolocator.jyjwong.com in jyjulianwong/Infrastructure-GitHub.
+# API_BASE_URL to the API URL (terraform output api_url), and (optional) TURNSTILE_SITE_KEY.
+# The DNS record for astrolocator.jyjwong.com is already managed by Infrastructure-GitHub.
 
 on:
   push:
@@ -52,6 +52,7 @@ jobs:
         working-directory: client
         env:
           VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: client/dist
