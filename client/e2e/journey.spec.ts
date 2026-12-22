@@ -208,7 +208,7 @@ test("the favicon and app icons are served and declared for every platform", asy
   for (const expected of ["favicon.ico", "favicon-32x32.png", "favicon-16x16.png", "apple-touch-icon.png", "site.webmanifest"]) {
     expect(hrefs.some((h) => h?.endsWith(expected))).toBe(true);
   }
-  await expect(page.locator("meta[name='theme-color']")).toHaveAttribute("content", "#E8EDEF");
+  await expect(page.locator("meta[name='theme-color']")).toHaveAttribute("content", "#090A1C");
 
   // Every referenced file resolves, with an image content type for the icons.
   for (const href of hrefs) {

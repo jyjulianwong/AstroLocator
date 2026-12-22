@@ -36,24 +36,25 @@ export function Overview() {
   );
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <div className="h-[44%] min-h-[240px] shrink-0 border-b border-rule">
+    <div className="flex h-full flex-col overflow-y-auto short:landscape:flex-row short:landscape:overflow-hidden">
+      <div className="h-[38%] min-h-[200px] shrink-0 border-b border-rule split:h-[44%] split:min-h-[240px] short:landscape:h-full short:landscape:w-1/2 short:landscape:border-r">
         <LazyMap
           label={`World map showing the best places for ${OBJECTIVE_NAMES[goal]}`}
           geojson={chart?.geojson ?? null}
           visible={relevant ?? undefined}
           waypoints={waypoints}
           selectedKey={hover}
+          cooperative
           onSelect={(key) => navigate(`/city/${key}`)}
         />
       </div>
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-4 short:landscape:w-1/2 short:landscape:overflow-y-auto">
         <div>
           <h2 className="text-xl">Where your chart points for {OBJECTIVE_NAMES[goal].toLowerCase()}</h2>
           <p className="font-serif text-ink-soft">{OBJECTIVE_BLURBS[goal]}.</p>
         </div>
         <GoalTabs value={goal} onChange={(g) => setParams({ goal: g })} />
-        <ol className="rule-list" aria-label={`Top places for ${OBJECTIVE_NAMES[goal]}`}>
+        <ol key={goal} className="rule-list rise-list" aria-label={`Top places for ${OBJECTIVE_NAMES[goal]}`}>
           {shown.map((r) => (
             <CityRow
               key={r.analysis.place.key}

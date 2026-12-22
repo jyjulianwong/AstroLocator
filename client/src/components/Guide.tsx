@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAstro } from "../lib/AstroContext";
+import { useLayout } from "../lib/LayoutContext";
 import { api } from "../lib/api";
 import { OBJECTIVE_NAMES, formatDate } from "../lib/format";
 import type { StabilityReport } from "../lib/types";
@@ -14,7 +15,7 @@ function Bubble({ children, label }: { children: React.ReactNode; label?: string
   return (
     <section
       aria-label={label}
-      className="max-w-[40rem] rounded-lg rounded-tl-sm bg-sheet p-4 shadow-[0_1px_0_rgba(22,37,59,0.08)]"
+      className="glass rise max-w-[40rem] rounded-2xl rounded-tl-sm p-4"
     >
       {children}
     </section>
@@ -83,19 +84,22 @@ export function Guide() {
   const [editing, setEditing] = useState(false);
   const chat = useChat();
   const location = useLocation();
+  const { setMobileView } = useLayout();
   const canChat = status === "ready" && !editing;
   const showForm = status === "empty" || status === "loading" || editing || (status === "error" && editing);
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-rule px-5 py-4">
-        <h1 className="text-xl">AstroLocator</h1>
-        <p className="font-serif text-ink-soft">
+      <header className="shrink-0 border-b border-rule px-4 py-3 sm:px-5 short:py-1">
+        <h1 className="title-glow text-xl text-gold">
+          <span aria-hidden="true">✦ </span>AstroLocator
+        </h1>
+        <p className="font-serif text-ink-soft [@media(max-height:600px)]:hidden">
           Find the places your birth chart favours, and see exactly why.
         </p>
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5 short:py-2" aria-live="polite">
         {!profile && (
           <Bubble label="Welcome">
             <p className="prose-reading">
@@ -150,7 +154,10 @@ export function Guide() {
                 </p>
               ))}
               {profile.time_accuracy === "approximate" && <StabilityCheck />}
-              <div className="mt-3 flex gap-2">
+              <button type="button" className="btn-primary mt-3 w-full split:hidden" onClick={() => setMobileView("chart")}>
+                See my chart
+              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn-quiet" onClick={() => setEditing(true)}>
                   Edit details
                 </button>
@@ -167,7 +174,7 @@ export function Guide() {
             </Bubble>
             <Bubble label="Where to start">
               <p className="prose-reading">
-                The chart on the right ranks places for each goal. Open any place to see which lines
+                Your chart ranks places for each goal. Open any place to see which lines
                 pass near it, how far away they are, and what each one traditionally means. Compare
                 places side by side, or open the map to see the lines themselves.
               </p>
@@ -178,14 +185,18 @@ export function Guide() {
         {canChat && <ChatThread entries={chat.entries} surfaces={chat.surfaces} busy={chat.busy} />}
       </div>
 
-      <footer className="space-y-2 border-t border-rule px-5 py-3">
+      <footer className="shrink-0 space-y-2 border-t border-rule px-4 py-3 sm:px-5 short:py-1.5">
         {canChat && chat.entries.length === 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Suggested questions">
+          <ul
+            className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] split:flex-wrap"
+            data-scroll-x
+            aria-label="Suggested questions"
+          >
             {suggestionsFor(location.pathname).map((question) => (
-              <li key={question}>
+              <li key={question} className="shrink-0 split:shrink">
                 <button
                   type="button"
-                  className="rounded-full border border-rule bg-sheet px-3 py-1 text-left hover:border-ink"
+                  className="chip chip-off text-left"
                   onClick={() => void chat.send(question)}
                 >
                   {question}

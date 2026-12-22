@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Guide } from "./components/Guide";
+import { Orrery } from "./components/Orrery";
 import { PanelNav } from "./components/PanelNav";
 import { useAstro } from "./lib/AstroContext";
 import { useLayout } from "./lib/LayoutContext";
@@ -14,16 +15,17 @@ function EmptyChart() {
   const { status, error } = useAstro();
   return (
     <div className="flex h-full items-center justify-center p-8 text-center">
-      <div className="max-w-sm">
+      <div className="rise max-w-sm">
+        {status !== "error" && <Orrery fast={status === "loading"} />}
         {status === "loading" ? (
-          <p className="text-lg">Calculating your chart</p>
+          <p className="mt-4 font-display text-xl">Calculating your chart</p>
         ) : status === "error" ? (
           <p className="text-madder-deep" role="alert">
             {error}
           </p>
         ) : (
           <>
-            <h2 className="text-xl">Your chart appears here</h2>
+            <h2 className="mt-4 text-xl">Your chart appears here</h2>
             <p className="mt-2 font-serif text-ink-soft">
               Enter your birth details to see the places your chart favours.
             </p>
@@ -38,32 +40,20 @@ export function App() {
   const { status } = useAstro();
   const { mobileView, setMobileView } = useLayout();
   const ready = status === "ready";
+  const { pathname } = useLocation();
 
   return (
-    <div className="flex h-full flex-col md:flex-row">
-      <div className="flex gap-1 border-b border-rule bg-sheet p-2 md:hidden" role="tablist" aria-label="View">
-        {(["guide", "chart"] as const).map((view) => (
-          <button
-            key={view}
-            role="tab"
-            aria-selected={mobileView === view}
-            className={`flex-1 rounded-md py-2 font-medium ${mobileView === view ? "bg-ink text-sheet" : ""}`}
-            onClick={() => setMobileView(view)}
-          >
-            {view === "guide" ? "Guide" : "Chart"}
-          </button>
-        ))}
-      </div>
+    <div className="relative z-10 flex h-full flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] split:flex-row">
       <aside
-        className={`min-h-0 flex-1 border-rule bg-paper md:block md:w-1/2 md:flex-none md:border-r ${
-          mobileView === "guide" ? "block" : "hidden"
+        className={`min-h-0 flex-1 border-rule bg-paper/40 split:order-none split:block split:w-1/2 split:flex-none split:border-r ${
+          mobileView === "guide" ? "rise block" : "hidden"
         }`}
         aria-label="Guide"
       >
         <Guide />
       </aside>
       <main
-        className={`min-h-0 flex-1 flex-col bg-paper md:flex md:w-1/2 md:flex-none ${
+        className={`min-h-0 flex-1 flex-col bg-paper/55 split:flex split:w-1/2 split:flex-none ${
           mobileView === "chart" ? "flex" : "hidden"
         }`}
         aria-label="Chart"
@@ -71,7 +61,7 @@ export function App() {
         {ready ? (
           <>
             <PanelNav />
-            <div className="min-h-0 flex-1">
+            <div key={pathname} className="rise min-h-0 flex-1">
               <Routes>
                 <Route path="/" element={<Overview />} />
                 <Route path="/map" element={<MapPanel />} />
@@ -88,6 +78,25 @@ export function App() {
           <EmptyChart />
         )}
       </main>
+      {/* Thumb-reachable switch between the two halves on narrow or short screens. */}
+      <div
+        className="flex shrink-0 gap-2 border-t border-rule bg-sheet/95 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 split:hidden short:pt-1"
+        role="tablist"
+        aria-label="View"
+      >
+        {(["guide", "chart"] as const).map((view) => (
+          <button
+            key={view}
+            role="tab"
+            aria-selected={mobileView === view}
+            className={`chip flex-1 short:min-h-[2.25rem] short:py-1 ${mobileView === view ? "chip-on" : "border-transparent text-ink-soft"}`}
+            onClick={() => setMobileView(view)}
+          >
+            <span aria-hidden="true">{view === "guide" ? "☾ " : "✦ "}</span>
+            {view === "guide" ? "Guide" : "Chart"}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

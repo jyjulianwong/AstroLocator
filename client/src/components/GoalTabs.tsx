@@ -15,11 +15,7 @@ export function GoalTabs({ value, onChange }: Props) {
           role="tab"
           type="button"
           aria-selected={value === objective}
-          className={`rounded-full border px-4 py-1.5 font-medium ${
-            value === objective
-              ? "border-ink bg-ink text-sheet"
-              : "border-rule bg-sheet text-ink hover:border-ink"
-          }`}
+          className={`chip ${value === objective ? "chip-on" : "chip-off"}`}
           onClick={() => onChange(objective)}
         >
           {OBJECTIVE_NAMES[objective]}

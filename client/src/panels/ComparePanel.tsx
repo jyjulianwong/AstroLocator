@@ -90,7 +90,7 @@ export function ComparePanel() {
       {tokens.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Places being compared">
           {tokens.map((t, i) => (
-            <li key={t} className="flex items-center gap-2 rounded-full border border-rule bg-sheet px-3 py-1">
+            <li key={t} className="chip chip-off flex items-center gap-2">
               {names.get(t) ?? (t.startsWith("@") ? decodeURIComponent(t.split(",").slice(2).join(",")) : t)}
               <button
                 type="button"
@@ -114,15 +114,15 @@ export function ComparePanel() {
 
       {analyses.length >= 2 && (
         <>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" data-scroll-x>
             <table className="w-full border-collapse text-left" data-testid="compare-table">
               <thead>
                 <tr className="border-b border-ink">
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="sticky left-0 z-10 bg-paper/90 backdrop-blur-sm py-2 pr-3 font-medium">
                     Goal
                   </th>
                   {analyses.map((a) => (
-                    <th key={a.place.key} scope="col" className="py-2 pr-4 font-semibold">
+                    <th key={a.place.key} scope="col" className="min-w-[7.5rem] py-2 pr-4 font-semibold">
                       <Link to={placeLink(a)} className="hover:text-lagoon-deep">
                         {a.place.name}
                       </Link>
@@ -133,7 +133,7 @@ export function ComparePanel() {
               <tbody>
                 {OBJECTIVES.map((o) => (
                   <tr key={o} className="border-b border-rule align-top">
-                    <th scope="row" className="py-3 pr-4 font-medium">
+                    <th scope="row" className="sticky left-0 z-10 w-24 bg-paper/90 backdrop-blur-sm py-3 pr-3 font-medium">
                       {OBJECTIVE_NAMES[o]}
                     </th>
                     {analyses.map((a) => {

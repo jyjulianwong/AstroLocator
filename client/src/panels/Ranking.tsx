@@ -97,9 +97,7 @@ export function Ranking() {
             role="tab"
             type="button"
             aria-selected={mode === m.mode}
-            className={`rounded-md border px-3 py-1.5 font-medium ${
-              mode === m.mode ? "border-ink bg-ink text-sheet" : "border-rule bg-sheet hover:border-ink"
-            }`}
+            className={`chip ${mode === m.mode ? "chip-on" : "chip-off"}`}
             onClick={() => setMode(m.mode)}
           >
             {m.label}
@@ -135,7 +133,7 @@ export function Ranking() {
                 min={0}
                 max={100}
                 step={5}
-                className="w-full accent-[#0B8793]"
+                className="h-8 w-full"
                 value={weights[o]}
                 onChange={(e) => setWeights({ ...weights, [o]: Number(e.target.value) })}
               />
@@ -155,13 +153,13 @@ export function Ranking() {
       )}
 
       {mode === "best" ? (
-        <ol className="rule-list">
+        <ol className="rule-list rise-list">
           {rows.map((r) => (
             <CityRow key={r.analysis.place.key} rank={r.rank} analysis={r.analysis} objective={goal} />
           ))}
         </ol>
       ) : (
-        <ol className="rule-list">
+        <ol className="rule-list rise-list">
           {rows.map((r) => (
             <li key={r.analysis.place.key} className="grid grid-cols-[2rem_1fr] gap-3 py-3">
               <span className="tabular pt-0.5 text-lg font-semibold text-ink-soft">{r.rank}</span>

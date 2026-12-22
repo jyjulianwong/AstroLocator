@@ -8,7 +8,7 @@ export function TierMeter({ result }: { result: ObjectiveResult }) {
     <div className="min-w-[9rem]">
       <p className="font-medium">{TIER_NAMES[result.tier] ?? result.tier}</p>
       <div className="mt-1 h-1.5 w-full rounded-full bg-rule" aria-hidden="true">
-        <div className="h-1.5 rounded-full bg-lagoon" style={{ width: `${pct}%` }} />
+        <div className="meter-fill h-1.5 rounded-full" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-1 text-xs text-ink-soft">{percentileSentence(result.affinity_percentile)}</p>
     </div>

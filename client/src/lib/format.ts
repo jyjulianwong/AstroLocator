@@ -74,10 +74,10 @@ export const WINDOW_OPTIONS = [
   { minutes: 120, label: "Within two hours" },
 ];
 
-// One hue per planet; chosen to stay distinguishable on the pale base map.
+// One hue per planet; chosen to stay distinguishable on the dark base map.
 export const BODY_COLOURS: Record<Body, string> = {
-  sun: "#D99A00", moon: "#7C8AA0", mercury: "#8B6B3D", venus: "#D9487D", mars: "#D2342A",
-  jupiter: "#6B4FBB", saturn: "#3E4A5B", uranus: "#0E9DC4", neptune: "#2A5BD7", pluto: "#7B2D26",
+  sun: "#FFC633", moon: "#D5DCEB", mercury: "#C9A06A", venus: "#FF7AB0", mars: "#FF5A48",
+  jupiter: "#A98BFF", saturn: "#8FA8A0", uranus: "#3FD9F5", neptune: "#5C8CFF", pluto: "#D06A5C",
 };
 
 /** How far the Earth turns in the given number of minutes of birth time, in degrees of longitude. */

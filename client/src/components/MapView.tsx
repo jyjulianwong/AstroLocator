@@ -19,14 +19,16 @@ interface Props {
   onSelect?: (key: string) => void;
   className?: string;
   label: string;
+  /** On touch screens, one finger scrolls the page and two move the map. */
+  cooperative?: boolean;
 }
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const STYLE_URL = "https://tiles.openfreemap.org/styles/fiord";
 // Used when the tile service can't be reached: lines and cities still render on a blank chart.
 const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": "#DDE6EA" } }],
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#14163A" } }],
 };
 
 const DASH: Record<Angle, number[] | undefined> = {
@@ -36,7 +38,7 @@ const DASH: Record<Angle, number[] | undefined> = {
   DC: [2, 2],
 };
 
-export default function MapView({ geojson, visible, waypoints = [], selectedKey, onSelect, className, label }: Props) {
+export default function MapView({ geojson, visible, waypoints = [], selectedKey, onSelect, className, label, cooperative }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
@@ -51,7 +53,10 @@ export default function MapView({ geojson, visible, waypoints = [], selectedKey,
       // The whole inhabited world, whatever the panel size.
       bounds: [[-180, -58], [180, 78]],
       fitBoundsOptions: { padding: 0 },
-      minZoom: 0.4,
+      minZoom: 0,
+      // The owner wants motion on for everyone, whatever the system setting says.
+      reduceMotion: false,
+      cooperativeGestures: cooperative && window.matchMedia("(pointer: coarse)").matches,
       attributionControl: { compact: true },
       renderWorldCopies: true,
     });
@@ -66,7 +71,17 @@ export default function MapView({ geojson, visible, waypoints = [], selectedKey,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     mapRef.current = map;
+    // A map built while its half of the screen is hidden has no size: frame the world once it does.
+    let framed = container.current.clientWidth > 0;
+    const observer = new ResizeObserver(() => {
+      if (framed || !container.current?.clientWidth) return;
+      framed = true;
+      map.resize();
+      map.fitBounds([[-180, -58], [180, 78]], { padding: 0, animate: false });
+    });
+    observer.observe(container.current);
     return () => {
+      observer.disconnect();
       markers.current.forEach((m) => m.remove());
       map.remove();
       mapRef.current = null;
@@ -125,7 +140,7 @@ export default function MapView({ geojson, visible, waypoints = [], selectedKey,
       const selected = w.key === selectedKey;
       button.className = "flex flex-col items-center";
       // The inner wrapper carries the one-time entrance; the button itself stays put.
-      button.innerHTML = `<span class="waypoint-in flex flex-col items-center" style="animation-delay:${index * 60}ms"><span style="width:${selected ? 16 : 12}px;height:${selected ? 16 : 12}px" class="block rounded-full border-2 border-sheet ${selected ? "bg-lagoon" : "bg-ink"} shadow"></span><span class="mt-0.5 rounded bg-sheet/90 px-1 text-xs font-medium text-ink">${escapeHtml(w.name)}</span></span>`;
+      button.innerHTML = `<span class="waypoint-in flex flex-col items-center" style="animation-delay:${index * 60}ms"><span style="width:${selected ? 16 : 12}px;height:${selected ? 16 : 12}px" class="waypoint-dot block rounded-full border-2 border-sheet ${selected ? "bg-lagoon" : "bg-gold"}"></span><span class="mt-0.5 rounded bg-sheet/90 px-1 text-xs font-medium text-ink">${escapeHtml(w.name)}</span></span>`;
       button.addEventListener("click", (e) => {
         e.stopPropagation();
         onSelect?.(w.key);

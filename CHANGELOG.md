@@ -2,6 +2,12 @@
 
 Dated entries, newest first. No release versioning.
 
+## 2026-12-22
+
+- Client redesign, night-sky theme: animated background (WebGL nebula, twinkling stars, constellations, shooting stars, zodiac wheel), entrance and loading animations, dark base map. Motion is deliberately on for everyone, including under "reduce motion" (owner's decision).
+- Mobile fixes: bottom Guide/Chart switch, section tabs that fit, map filters behind a button, one-finger page scrolling over the overview map, place rows that wrap, and a single-view layout for phones held sideways.
+- Added the `ui-ux-pro-max` Claude Code skill (`.claude/skills/`).
+
 ## 2026-12-21
 
 - Repository scaffold: uv/ruff/mypy/pytest, settings, JSON logging, health endpoint, CI (gitleaks + pytest matrix).

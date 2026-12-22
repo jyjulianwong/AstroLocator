@@ -41,7 +41,7 @@ function AssistantMessage({ entry }: { entry: Extract<ChatEntry, { type: "assist
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<number | null>(null);
   return (
-    <div className="max-w-[40rem] rounded-lg rounded-tl-sm bg-sheet p-4" data-testid="assistant-message">
+    <div className="glass rise max-w-[40rem] break-words rounded-2xl rounded-tl-sm p-4" data-testid="assistant-message">
       <div className="prose-reading">
         <Markdown
           text={entry.text}
@@ -71,7 +71,7 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
   const end = useRef<HTMLDivElement>(null);
   // Keep the newest message, card or error in view.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    if (entries.length > 0) end.current?.scrollIntoView({ block: "end" });
   }, [entries.length, busy]);
   return (
     <div className="space-y-4" aria-live="polite" aria-label="Conversation">
@@ -81,7 +81,7 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
             case "user":
               return (
                 <div key={i} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-lg rounded-tr-sm bg-ink px-4 py-2 text-sheet" data-testid="user-message">
+                  <p className="rise max-w-[85%] break-words rounded-2xl rounded-tr-sm bg-gradient-to-br from-violet to-[#6B5BD6] px-4 py-2 text-paper" data-testid="user-message">
                     {entry.text}
                   </p>
                 </div>
@@ -91,7 +91,7 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
             case "surface": {
               const surface = surfaces.get(entry.surfaceId);
               return surface ? (
-                <div key={i} className="a2ui-card max-w-[40rem] rounded-lg border border-rule bg-sheet p-4" data-testid="a2ui-surface">
+                <div key={i} className="a2ui-card glass rise max-w-[40rem] overflow-x-auto rounded-2xl p-4" data-testid="a2ui-surface">
                   <A2uiSurface surface={surface} />
                 </div>
               ) : null;

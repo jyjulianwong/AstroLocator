@@ -1,29 +1,42 @@
 @import "@fontsource-variable/bricolage-grotesque/index.css";
 @import "@fontsource-variable/source-serif-4/index.css";
+@import "@fontsource-variable/cormorant-garamond/index.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
   html,
   body,
   #root {
     height: 100%;
   }
   body {
-    @apply bg-paper font-sans text-sm text-ink antialiased;
+    @apply overflow-hidden bg-paper font-sans text-sm text-ink antialiased;
     font-variation-settings: "wdth" 96;
   }
   h1,
   h2,
   h3 {
-    @apply font-sans font-semibold tracking-tight;
-    font-variation-settings: "wdth" 88;
+    @apply font-display font-semibold;
+    letter-spacing: 0.005em;
+  }
+  h1.text-xl,
+  h2.text-xl {
+    @apply text-[2rem] leading-9;
   }
   /* Keyboard focus is always visible. */
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-lagoon;
+    @apply outline outline-2 outline-offset-2 outline-gold;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: theme("colors.violet");
   }
   .prose-reading {
     @apply font-serif text-base text-ink;
@@ -36,24 +49,104 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-medium transition-colors;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center rounded-full px-5 py-2 font-medium transition duration-200 active:scale-95;
   }
   .btn-primary {
-    @apply btn bg-ink text-sheet hover:bg-lagoon-deep disabled:bg-ink-soft/40;
+    @apply btn text-paper disabled:opacity-40;
+    background: linear-gradient(110deg, #e9c97f, #c3a6ff, #7fe3dc, #e9c97f);
+    background-size: 300% 100%;
+    animation: shimmer 7s linear infinite;
   }
   .btn-quiet {
-    @apply btn border border-rule bg-sheet text-ink hover:border-ink;
+    @apply btn border border-rule bg-sheet/70 text-ink hover:border-gold hover:shadow-[0_0_18px_rgba(233,201,127,0.25)];
   }
+  .chip {
+    @apply min-h-[2.5rem] rounded-full border px-4 py-1.5 font-medium transition duration-200 active:scale-95;
+  }
+  .chip-on {
+    @apply border-violet bg-violet/30 text-ink shadow-[0_0_16px_rgba(157,140,255,0.45)];
+  }
+  .chip-off {
+    @apply border-rule bg-sheet/60 text-ink-soft hover:border-violet hover:text-ink;
+  }
+  /* 16px or more stops iOS zooming the page on focus. */
   .field {
-    @apply w-full rounded-md border border-rule bg-sheet px-3 py-2 text-ink placeholder:text-ink-soft/70;
+    @apply min-h-[2.75rem] w-full min-w-0 rounded-xl border border-rule bg-paper/70 px-3 py-2 text-base text-ink transition placeholder:text-ink-soft/60 focus:border-violet;
   }
   .rule-list > * + * {
-    @apply border-t border-rule;
+    @apply border-t border-rule/70;
+  }
+  .glass {
+    @apply border border-rule/80 bg-sheet/75 shadow-[0_8px_30px_rgba(3,3,15,0.45)];
   }
 }
 
-/* One orchestrated moment: waypoints settle onto the chart when results arrive. */
-/* Opacity and an inner offset only: the marker element's own transform positions it on the map. */
+/* Motion. The owner wants it on for everyone, so none of it is gated on
+   prefers-reduced-motion. */
+@keyframes shimmer {
+  to {
+    background-position: -300% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes glow {
+  50% {
+    text-shadow: 0 0 22px rgba(233, 201, 127, 0.75);
+  }
+}
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(233, 201, 127, 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgba(233, 201, 127, 0);
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+/* "backwards" so no transform or opacity lingers to trap dropdowns in a stacking context. */
+.rise {
+  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.rise-list > * {
+  animation: rise 0.5s ease-out backwards;
+}
+.rise-list > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.rise-list > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.rise-list > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.rise-list > :nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+.title-glow {
+  animation: glow 5s ease-in-out infinite;
+}
+.meter-fill {
+  transform-origin: left;
+  animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  background: linear-gradient(90deg, theme("colors.violet"), theme("colors.lagoon.DEFAULT"));
+}
+
+/* Waypoints settle onto the chart, then keep twinkling. Opacity and an inner offset only: the
+   marker element's own transform positions it on the map. */
 @keyframes settle {
   from {
     opacity: 0;
@@ -67,13 +160,49 @@
 .waypoint-in {
   animation: settle 0.5s ease-out both;
 }
-@media (prefers-reduced-motion: reduce) {
-  .waypoint-in {
-    animation: none;
-  }
-  * {
-    scroll-behavior: auto !important;
-  }
+.waypoint-dot {
+  animation: pulse-ring 2.2s ease-out infinite;
+}
+
+/* The sky behind everything. */
+.sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(at 20% 10%, #2a1b5e, transparent 55%),
+    radial-gradient(at 85% 80%, #0d3b55, transparent 55%), #090a1c;
+}
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.zodiac {
+  position: absolute;
+  width: 120vmin;
+  height: 120vmin;
+  right: -45vmin;
+  top: -40vmin;
+  opacity: 0.2;
+  color: theme("colors.gold");
+  animation: spin 160s linear infinite;
+}
+.orbit {
+  transform-origin: 60px 60px;
+  animation: spin linear infinite;
+}
+
+/* Base map chrome. */
+.maplibregl-ctrl-group,
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background-color: rgba(238, 235, 255, 0.85) !important;
+  color: #14163a;
+}
+.maplibregl-ctrl-attrib a {
+  color: #14163a;
 }
 
 /* Assistant replies. */
@@ -117,25 +246,19 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .thinking::after {
-    animation: none;
-  }
-}
-
 /* The A2UI basic catalog reads these. */
 :root {
-  --a2ui-color-primary: #16253b;
-  --a2ui-color-on-primary: #f6f9f9;
-  --a2ui-color-surface: #f6f9f9;
-  --a2ui-color-on-surface: #16253b;
-  --a2ui-color-background: #f6f9f9;
-  --a2ui-color-on-background: #16253b;
-  --a2ui-color-border: #c3ced5;
-  --a2ui-color-input: #e8edef;
-  --a2ui-color-on-input: #16253b;
-  --a2ui-text-color-text: #16253b;
-  --a2ui-text-caption-color: #4b5b70;
-  --a2ui-textfield-color-border-focus: #0b8793;
+  --a2ui-color-primary: #c3a6ff;
+  --a2ui-color-on-primary: #090a1c;
+  --a2ui-color-surface: #14163a;
+  --a2ui-color-on-surface: #eeebff;
+  --a2ui-color-background: #14163a;
+  --a2ui-color-on-background: #eeebff;
+  --a2ui-color-border: #34366b;
+  --a2ui-color-input: #090a1c;
+  --a2ui-color-on-input: #eeebff;
+  --a2ui-text-color-text: #eeebff;
+  --a2ui-text-caption-color: #aba8d0;
+  --a2ui-textfield-color-border-focus: #9d8cff;
   --default-font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
 }

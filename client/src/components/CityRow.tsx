@@ -24,13 +24,13 @@ export function CityRow({ rank, analysis, objective, selected, onHover, onToggle
   const watch = friction(result.score.contributions);
   return (
     <li
-      className={`grid grid-cols-[2rem_1fr_auto] items-start gap-3 py-3 ${selected ? "bg-lagoon-wash/50" : ""}`}
+      className={`flex flex-wrap items-start gap-x-3 gap-y-2 py-3 transition-colors ${selected ? "bg-lagoon-wash/50" : ""}`}
       onMouseEnter={() => onHover?.(analysis.place.key)}
       onMouseLeave={() => onHover?.(null)}
       data-testid="city-row"
     >
-      <span className="tabular pt-0.5 text-lg font-semibold text-ink-soft">{rank}</span>
-      <div>
+      <span className="tabular w-8 shrink-0 pt-0.5 text-lg font-semibold text-ink-soft">{rank}</span>
+      <div className="min-w-0 flex-1 basis-[12rem]">
         <Link to={placeLink(analysis)} className="text-lg font-semibold hover:text-lagoon-deep">
           {analysis.place.name}
           {analysis.place.country_code && (
@@ -46,14 +46,16 @@ export function CityRow({ rank, analysis, objective, selected, onHover, onToggle
         {onToggleCompare && (
           <button
             type="button"
-            className="mt-1 text-ink-soft underline decoration-rule underline-offset-2 hover:text-ink"
+            className="mt-1 py-1 text-left text-ink-soft underline decoration-rule underline-offset-2 hover:text-ink"
             onClick={() => onToggleCompare(analysis)}
           >
             Add {analysis.place.name} to comparison
           </button>
         )}
       </div>
-      <TierMeter result={result} />
+      <div className="ml-11">
+        <TierMeter result={result} />
+      </div>
       <span className="sr-only">{OBJECTIVE_NAMES[objective]} ranking</span>
     </li>
   );

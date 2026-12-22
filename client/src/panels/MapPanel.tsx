@@ -14,6 +14,7 @@ export function MapPanel() {
   const goal = goalFromParams(params);
   const navigate = useNavigate();
   const [onlyGoal, setOnlyGoal] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
   const [bodies, setBodies] = useState<Set<Body>>(new Set(BODIES));
   const [angles, setAngles] = useState<Set<Angle>>(new Set(ANGLES));
 
@@ -49,9 +50,30 @@ export function MapPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="space-y-3 border-b border-rule p-4">
-        <GoalTabs value={goal} onChange={(g) => setParams({ goal: g })} />
+    <div className="relative flex h-full flex-col">
+      {/* On small screens the map gets the room: the line filters open over it on demand. */}
+      <div className="shrink-0 space-y-3 border-b border-rule p-3 split:p-4 short:flex short:items-center short:gap-2 short:space-y-0 short:p-2">
+        <div
+          data-scroll-x
+          className="overflow-x-auto [scrollbar-width:none] short:min-w-0 short:flex-1 [&>div]:w-max [&>div]:flex-nowrap split:[&>div]:w-auto split:[&>div]:flex-wrap"
+        >
+          <GoalTabs value={goal} onChange={(g) => setParams({ goal: g })} />
+        </div>
+        <button
+          type="button"
+          className="btn-quiet w-full shrink-0 split:hidden short:w-auto"
+          aria-expanded={showFilters}
+          aria-controls="line-filters"
+          onClick={() => setShowFilters((open) => !open)}
+        >
+          {showFilters ? "Hide line filters" : "Line filters"}
+        </button>
+        <div
+          id="line-filters"
+          className={`short:absolute short:inset-x-0 short:z-20 short:top-[3.75rem] short:bg-sheet short:p-3 max-h-[34dvh] space-y-3 overflow-y-auto split:block split:max-h-none short:max-h-[55dvh] ${
+            showFilters ? "rise block" : "hidden"
+          }`}
+        >
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={onlyGoal} onChange={(e) => setOnlyGoal(e.target.checked)} />
           Only show lines that matter for {OBJECTIVE_NAMES[goal].toLowerCase()}
@@ -65,8 +87,8 @@ export function MapPanel() {
                 type="button"
                 aria-pressed={bodies.has(body)}
                 onClick={() => toggle(bodies, body, setBodies)}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-                  bodies.has(body) ? "border-ink bg-sheet" : "border-rule text-ink-soft line-through"
+                className={`chip flex items-center gap-1.5 ${
+                  bodies.has(body) ? "border-ink/60 bg-sheet" : "border-rule text-ink-soft line-through"
                 }`}
               >
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: BODY_COLOURS[body] }} />
@@ -84,8 +106,8 @@ export function MapPanel() {
                 type="button"
                 aria-pressed={angles.has(angle)}
                 onClick={() => toggle(angles, angle, setAngles)}
-                className={`rounded-full border px-2.5 py-1 ${
-                  angles.has(angle) ? "border-ink bg-sheet" : "border-rule text-ink-soft line-through"
+                className={`chip ${
+                  angles.has(angle) ? "border-ink/60 bg-sheet" : "border-rule text-ink-soft line-through"
                 }`}
               >
                 {ANGLE_NAMES[angle]}
@@ -97,6 +119,7 @@ export function MapPanel() {
             short dashes for setting.
           </p>
         </fieldset>
+        </div>
       </div>
       <div className="min-h-0 flex-1">
         <LazyMap
