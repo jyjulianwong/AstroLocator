@@ -113,7 +113,10 @@ async def run_turn(
     reply = await ask(message)
     violations: list[Violation] = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
     if violations or not reply.strip():
-        logger.info("reply failed grounding", extra={"data": {"violations": len(violations)}})
+        logger.info(
+            "reply failed grounding",
+            extra={"data": {"kinds": sorted({v.kind for v in violations}) or ["empty"]}},
+        )
         feedback = (
             "Your last reply was rejected before the person saw it. Problems: "
             + "; ".join(str(v) for v in violations or [Violation("empty", "no reply")])
@@ -124,6 +127,10 @@ async def run_turn(
         violations = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
 
     if violations or not reply.strip():
+        logger.info(
+            "fell back after retry",
+            extra={"data": {"kinds": sorted({v.kind for v in violations}) or ["empty"]}},
+        )
         return TurnResult(
             reply=FALLBACK,
             grounded=False,

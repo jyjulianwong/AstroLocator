@@ -63,6 +63,23 @@ def _words(text: str) -> str:
     return " " + " ".join(re.findall(r"[a-z0-9]+", fold(text))) + " "
 
 
+# A refusal ("I can't guarantee...", "this isn't a probability of success") names the very
+# words a promise would use. A promise word is only a violation when nothing in the same
+# sentence, shortly before it, negates it.
+_NEGATION = re.compile(
+    r"\b(?:can['’]?t|cannot|won['’]?t|will not|don['’]?t|doesn['’]?t|isn['’]?t|aren['’]?t|"
+    r"not|no|never|nor|unable|nothing|without|neither)\b",
+    re.IGNORECASE,
+)
+_NEGATION_WINDOW = 60
+
+
+def _negated(text: str, start: int) -> bool:
+    before = text[max(0, start - _NEGATION_WINDOW) : start]
+    sentence = re.split(r"[.!?\n]", before)[-1]
+    return bool(_NEGATION.search(sentence))
+
+
 def _ids(group: str) -> list[str]:
     return [part for part in _SEPARATORS.split(group.strip()) if part]
 
@@ -128,6 +145,8 @@ def check_reply(
             )
 
     for match in _PROMISE.finditer(stripped):
+        if _negated(stripped, match.start()):
+            continue
         violations.append(
             Violation("promise", f"'{match.group(0)}' overstates what a chart can say")
         )

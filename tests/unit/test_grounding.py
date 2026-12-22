@@ -106,3 +106,18 @@ def test_an_unknown_id_inside_a_group_is_still_caught() -> None:
 
 def test_grouped_citations_are_stripped_from_history() -> None:
     assert strip_citations("Both [ev:a, ev:b] apply [2].") == "Both apply."
+
+
+def test_refusing_to_promise_is_not_a_promise() -> None:
+    for refusal in [
+        "I can't guarantee success in Paris.",
+        "No place can guarantee love, and this isn't a probability of anything.",
+        "I won't say it is scientifically proven.",
+        "Nothing here is proven, and I can't promise a probability of success.",
+    ]:
+        assert kinds(refusal) == [], refusal
+
+
+def test_a_promise_in_the_next_sentence_is_still_caught() -> None:
+    assert kinds("I can't be sure. Still, Paris guarantees success.") == ["promise"]
+    assert kinds("Paris guarantees success, not a maybe.") == ["promise"]
