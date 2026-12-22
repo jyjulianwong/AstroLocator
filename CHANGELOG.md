@@ -4,6 +4,7 @@ Dated entries, newest first. No release versioning.
 
 ## 2026-12-22
 
+- Shareable PDF report: a summary page, then one page per goal with its own map, top five places and why, with Share and Download buttons. Made entirely in the browser; birth date, time and place are left out unless ticked.
 - Access restrictions, in one module (`server/restrictions.py`): UK IP addresses only, as a placeholder. Everyone else gets a 403 (a page in a browser, JSON otherwise), and the client replaces the app with an error page showing the server's wording, so new rules need no client change. `/v1/health` stays open for the deploy check. Country lookup is offline (`geoip2fast`, IPv4 only, GeoLite2 data from June 2024); it has no wheel, so the calc package script builds it from source.
 - Client redesign, night-sky theme: animated background (WebGL nebula, twinkling stars, constellations, shooting stars, zodiac wheel), entrance and loading animations, dark base map. Motion is deliberately on for everyone, including under "reduce motion" (owner's decision).
 - Mobile fixes: bottom Guide/Chart switch, section tabs that fit, map filters behind a button, one-finger page scrolling over the overview map, place rows that wrap, and a single-view layout for phones held sideways.

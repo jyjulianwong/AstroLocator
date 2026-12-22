@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
 
 const SINGAPORE = {
@@ -268,4 +269,19 @@ test("a restriction from the API replaces the app with the error page", async ({
   await expect(page.getByLabel("Date of birth")).toHaveCount(0);
   await page.waitForTimeout(800); // let the entrance animation finish
   await page.screenshot({ path: "e2e-results/restricted.png" });
+});
+
+test("the report downloads as a PDF, with birth details only if asked for", async ({ page }) => {
+  await readyChart(page);
+  await expect(page.getByLabel("Include my birth date, time and place")).not.toBeChecked();
+  await page.getByRole("button", { name: "Create PDF report" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PDF" }).click({ timeout: 30_000 });
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("astrolocator-report.pdf");
+  await download.saveAs("e2e-results/report.pdf");
+  expect(readFileSync("e2e-results/report.pdf").subarray(0, 5).toString()).toBe("%PDF-");
+  // Changing what goes in the file discards the old one.
+  await page.getByLabel("Include my birth date, time and place").check();
+  await expect(page.getByRole("button", { name: "Create PDF report" })).toBeVisible();
 });

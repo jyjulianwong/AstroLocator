@@ -10,6 +10,7 @@ import { suggestionsFor } from "../lib/suggestions";
 import { BirthForm } from "./BirthForm";
 import { ChatThread } from "./ChatThread";
 import { Composer } from "./Composer";
+import { ReportExport } from "./ReportExport";
 
 function Bubble({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
@@ -154,6 +155,7 @@ export function Guide() {
                 </p>
               ))}
               {profile.time_accuracy === "approximate" && <StabilityCheck />}
+              <ReportExport />
               <button type="button" className="btn-primary mt-3 w-full split:hidden" onClick={() => setMobileView("chart")}>
                 See my chart
               </button>
