@@ -1,0 +1,22 @@
+# AstroLocator
+
+> Astrocartography web app: enter your birth details and see which places your chart favours for career, love, home and personal growth, with every reason shown.
+
+- Each reason names the planetary line, how far it passes from the place, and what it is traditionally said to mean.
+- The calculations are astronomy and geometry. The readings come from an editable, versioned interpretation framework that is currently a draft and unvalidated. They describe astrological tradition, not proven effects or guaranteed outcomes.
+- The AI assistant only explains what the calculation produced.
+- Birth details are kept in the browser and sent to the API to calculate results. They are not stored or logged on the server, and the model never sees them.
+- The service is currently only available from UK IP addresses.
+- The app needs JavaScript, and results depend on the birth details entered in the browser, so there are no public result pages to read.
+
+## Links
+
+- [App](https://astrolocator.jyjwong.com/): the web app
+- [README](https://raw.githubusercontent.com/jyjulianwong/AstroLocator/main/README.md): overview, status and development setup
+- [Architecture](https://raw.githubusercontent.com/jyjulianwong/AstroLocator/main/ARCHITECTURE.md): how it is built
+- [Design and decisions](https://raw.githubusercontent.com/jyjulianwong/AstroLocator/main/docs/PHASE-0-DESIGN.md): scope, method and trade-offs
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/jyjulianwong/AstroLocator/main/CHANGELOG.md): what changed and when
+- [Data credits](https://raw.githubusercontent.com/jyjulianwong/AstroLocator/main/src/astrolocator/data/ATTRIBUTION.md): ephemeris, place, geocoding and map sources
