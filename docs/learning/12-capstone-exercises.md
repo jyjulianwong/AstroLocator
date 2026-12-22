@@ -97,7 +97,7 @@ Without re-reading the chapters, starting from `client/src/lib/useChat.ts`'s `se
 each handoff out loud or in writing:
 
 1. Client → which HTTP call, with what payload shape (Chapter 2/4's history-is-text-only rule)?
-2. `server/chat.py` → what gets checked before the agent even runs (Chapter 10/11's bounds and
+2. `servers/agent/routes.py` → what gets checked before the agent even runs (Chapter 10/11's bounds and
    Turnstile)?
 3. `AgentContext` construction → what's fixed before the model is ever invoked, and why
    (Chapter 4)?

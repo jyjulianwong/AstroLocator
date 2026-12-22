@@ -21,7 +21,7 @@ const LONDON = {
 };
 
 async function mockGeocoder(page: Page) {
-  await page.route("**/v1/geocode", async (route) => {
+  await page.route("**/astrocartography/v1/geocode", async (route) => {
     const body = route.request().postDataJSON() as { query: string };
     const place = /lon/i.test(body.query) ? LONDON : SINGAPORE;
     await route.fulfill({ json: { places: [place] } });
@@ -232,7 +232,7 @@ test("the favicon and app icons are served and declared for every platform", asy
 test("a gateway timeout from a cold start is explained, and the next try works", async ({ page }) => {
   await readyChart(page);
   let calls = 0;
-  await page.route("**/v1/chat", async (route) => {
+  await page.route("**/agent/v1/chat", async (route) => {
     calls += 1;
     if (calls === 1) {
       await route.fulfill({ status: 503, contentType: "application/json", body: '{"message":"Service Unavailable"}' });
@@ -249,8 +249,8 @@ test("a gateway timeout from a cold start is explained, and the next try works",
 });
 
 test("a restriction from the API replaces the app with the error page", async ({ page }) => {
-  // The body the server sends (src/astrolocator/server/restrictions.py); locally it never refuses.
-  await page.route("**/v1/framework", (route) =>
+  // The body the server sends (src/astrolocator/servers/common/restrictions.py); locally it never refuses.
+  await page.route("**/astrocartography/v1/framework", (route) =>
     route.fulfill({
       status: 403,
       json: {

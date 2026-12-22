@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from astrolocator.server.services import warm_up
+from astrolocator.servers.common.services import warm_up
 
 logger = logging.getLogger(__name__)
 

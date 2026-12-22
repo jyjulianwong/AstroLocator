@@ -71,25 +71,25 @@ const post = <T>(path: string, body: unknown): Promise<T> =>
 export type PlaceInput = { city_id: string } | { latitude: number; longitude: number; name?: string };
 
 export const api = {
-  chart: (birth: BirthInput) => post<ChartResponse>("/v1/chart", { birth }),
+  chart: (birth: BirthInput) => post<ChartResponse>("/astrocartography/v1/chart", { birth }),
   recommend: (
     birth: BirthInput,
     mode: "best" | "custom" | "balanced" | "pareto",
     objectives: Objective[],
     options: { weights?: Record<string, number>; limit?: number } = {},
-  ) => post<RecommendResponse>("/v1/recommend", { birth, mode, objectives, ...options }),
+  ) => post<RecommendResponse>("/astrocartography/v1/recommend", { birth, mode, objectives, ...options }),
   analyse: (birth: BirthInput, place: PlaceInput) =>
-    post<{ analysis: PlaceAnalysis }>("/v1/cities/analyse", { birth, place }).then((r) => r.analysis),
+    post<{ analysis: PlaceAnalysis }>("/astrocartography/v1/cities/analyse", { birth, place }).then((r) => r.analysis),
   compare: (birth: BirthInput, places: PlaceInput[]) =>
-    post<{ analyses: PlaceAnalysis[] }>("/v1/compare", { birth, places }).then((r) => r.analyses),
+    post<{ analyses: PlaceAnalysis[] }>("/astrocartography/v1/compare", { birth, places }).then((r) => r.analyses),
   geocode: (query: string) =>
-    post<{ places: GeocodedPlace[] }>("/v1/geocode", { query }).then((r) => r.places),
+    post<{ places: GeocodedPlace[] }>("/astrocartography/v1/geocode", { query }).then((r) => r.places),
   cities: (q: string, limit = 8) =>
-    request<{ cities: City[] }>(`/v1/cities?q=${encodeURIComponent(q)}&limit=${limit}`).then(
+    request<{ cities: City[] }>(`/astrocartography/v1/cities?q=${encodeURIComponent(q)}&limit=${limit}`).then(
       (r) => r.cities,
     ),
   stability: (birth: BirthInput, objective: Objective, topN = 10) =>
-    post<{ report: StabilityReport }>("/v1/stability", { birth, objective, top_n: topN }).then(
+    post<{ report: StabilityReport }>("/astrocartography/v1/stability", { birth, objective, top_n: topN }).then(
       (r) => r.report,
     ),
   chat: (
@@ -98,11 +98,11 @@ export const api = {
     history: { role: "user" | "assistant"; text: string }[],
     turnstileToken?: string,
   ) =>
-    post<ChatResponse>("/v1/chat", {
+    post<ChatResponse>("/agent/v1/chat", {
       birth,
       message,
       history,
       ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
     }),
-  framework: () => request<Framework>("/v1/framework"),
+  framework: () => request<Framework>("/astrocartography/v1/framework"),
 };

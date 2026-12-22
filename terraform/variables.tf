@@ -77,7 +77,7 @@ variable "openrouter_api_key" {
 }
 
 variable "turnstile_secret" {
-  description = "Cloudflare Turnstile secret key for /v1/chat. Empty disables the check."
+  description = "Cloudflare Turnstile secret key for /agent/v1/chat. Empty disables the check."
   type        = string
   default     = ""
   sensitive   = true
@@ -101,13 +101,13 @@ variable "agent_reserved_concurrency" {
 }
 
 variable "chat_throttle_rate" {
-  description = "Steady-state /v1/chat requests per second across all visitors"
+  description = "Steady-state /agent/v1/chat requests per second across all visitors"
   type        = number
   default     = 2
 }
 
 variable "chat_throttle_burst" {
-  description = "Burst /v1/chat requests across all visitors"
+  description = "Burst /agent/v1/chat requests across all visitors"
   type        = number
   default     = 5
 }

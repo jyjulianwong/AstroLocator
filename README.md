@@ -14,8 +14,8 @@ interpretation framework; the assistant only explains what the calculation produ
  browser (GitHub Pages)            AWS (eu-west-2)
 ┌──────────────────────┐   HTTPS   ┌────────────────────────────────────────────┐
 │ guide + chat (left)  │──────────▶│ API Gateway (throttled)                    │
-│ chart panel (right)  │           │   ├─ /v1/*       → calc Lambda (zip)       │
-│ MapLibre, A2UI cards │◀──────────│   └─ POST /v1/chat → agent Lambda (image)  │
+│ chart panel (right)  │           │   ├─ /astrocartography/* → calc Lambda     │
+│ MapLibre, A2UI cards │◀──────────│   └─ /agent/*           → agent Lambda    │
 └──────────────────────┘           └────────────────────────────────────────────┘
  birth details stay in               no database; birth details are never stored
  localStorage                        or logged; the model never sees them
@@ -33,10 +33,19 @@ Live at <https://astrolocator.jyjwong.com> (eu-west-2 on AWS, GitHub Pages for t
 | Interpretation rules (v0.1.0) | Draft, unvalidated: awaiting the owner's review |
 | Not enabled | Cloudflare Turnstile (chat is open to anyone with the link, limited to 2 requests per second); no AWS budget alert (by design) |
 
+Two services sit behind one API Gateway, each with its own docs and health check:
+
+| Service | Prefix | Code | Docs |
+|---|---|---|---|
+| Astrocartography API | `/astrocartography/v1` | `servers/astrocartography/` | `/astrocartography/v1/docs` |
+| Agent API | `/agent/v1` | `servers/agent/` | `/agent/v1/docs` |
+
+They share `servers/common/` and the calculation code, and deploy together.
+
 ## Restrictions
 
 The API is limited to UK IP addresses. Who is refused, and what they are told, is all in
-[src/astrolocator/server/restrictions.py](src/astrolocator/server/restrictions.py); the client
+[src/astrolocator/servers/common/restrictions.py](src/astrolocator/servers/common/restrictions.py); the client
 shows whatever that sends. Loopback and private addresses are let through for local development.
 
 ## Develop
@@ -44,8 +53,8 @@ shows whatever that sends. Loopback and private addresses are let through for lo
 ```bash
 uv sync --all-extras                                   # always pass --all-extras to uv run too
 uv run --all-extras python scripts/fetch_ephemeris.py  # 32 MB JPL kernel (git-ignored)
-uv run --all-extras uvicorn astrolocator.server.agent_app:app --reload   # API on :8000
-cd client && npm ci && npm run dev                     # client on :5173, proxies /v1
+uv run --all-extras uvicorn astrolocator.servers.dev:app --reload   # both APIs on :8000
+cd client && npm ci && npm run dev                     # client on :5173, proxies the API
 ```
 
 Chat needs a model key: set `ASTRO_GEMINI_API_KEY` (or `ASTRO_OPENROUTER_API_KEY` with

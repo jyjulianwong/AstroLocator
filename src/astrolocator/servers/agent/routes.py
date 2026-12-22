@@ -1,4 +1,4 @@
-"""POST /v1/chat: one grounded assistant turn. Stateless; birth details arrive per request
+"""POST /agent/v1/chat: one grounded assistant turn. Stateless; birth details arrive per request
 (as everywhere) and the model never sees them: it only calls tools that return results."""
 
 import asyncio
@@ -13,13 +13,13 @@ from astrolocator.agent import providers
 from astrolocator.agent.chat import HistoryMessage, run_turn
 from astrolocator.agent.context import AgentContext
 from astrolocator.common.settings import Settings, get_settings
-from astrolocator.server import turnstile
-from astrolocator.server.routes import _chart_for, _fail
-from astrolocator.server.schemas import BirthRequest
-from astrolocator.server.services import Services, get_services
+from astrolocator.servers.agent import turnstile
+from astrolocator.servers.common.errors import chart_for, fail
+from astrolocator.servers.common.schemas import BirthRequest
+from astrolocator.servers.common.services import Services, get_services
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/v1")
+router = APIRouter(prefix="/agent/v1")
 
 
 class ChatMessage(BaseModel):
@@ -57,7 +57,7 @@ def get_chat_model(settings: Annotated[Settings, Depends(get_settings)]) -> str 
     try:
         return providers.build(settings)
     except providers.MissingKeyError:
-        _fail(503, "assistant_not_configured", "The assistant isn't available right now.")
+        fail(503, "assistant_not_configured", "The assistant isn't available right now.")
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -68,15 +68,15 @@ async def chat(
     model: Annotated[str | BaseLlm, Depends(get_chat_model)],
 ) -> ChatResponse:
     if not await turnstile.verify(request.turnstile_token, settings.turnstile_secret):
-        _fail(403, "verification_failed", "Verification failed. Reload the page and try again.")
+        fail(403, "verification_failed", "Verification failed. Reload the page and try again.")
     if len(request.message) > settings.chat_max_message_chars:
-        _fail(
+        fail(
             422,
             "message_too_long",
             f"Keep messages under {settings.chat_max_message_chars} characters.",
         )
 
-    _, chart = _chart_for(request.birth, services)
+    _, chart = chart_for(request.birth, services)
     ctx = AgentContext(
         chart=chart,
         engine=services.engine,
@@ -94,14 +94,14 @@ async def chat(
             timeout=settings.chat_timeout_seconds,
         )
     except TimeoutError:
-        _fail(504, "assistant_timeout", "That took too long. Try a simpler question.")
+        fail(504, "assistant_timeout", "That took too long. Try a simpler question.")
     except HTTPException:
         raise
     except Exception:
         # Provider errors (rate limits, outages). Details stay out of the response and logs
         # carry no message content.
         logger.exception("assistant turn failed")
-        _fail(502, "assistant_unavailable", "The assistant hit a problem. Try again in a moment.")
+        fail(502, "assistant_unavailable", "The assistant hit a problem. Try again in a moment.")
 
     logger.info(
         "chat turn",

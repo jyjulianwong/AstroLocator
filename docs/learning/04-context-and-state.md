@@ -47,7 +47,7 @@ angles; tool results carry no birth date, time or place."*
 ## Where `AgentContext` is built, and why that's the trust boundary
 
 ```python
-# src/astrolocator/server/chat.py, lines 74-81
+# src/astrolocator/servers/agent/routes.py, lines 74-81
 _, chart = _chart_for(request.birth, services)
 ctx = AgentContext(
     chart=chart,
@@ -90,7 +90,7 @@ Re-read `chat.py`'s module docstring:
 > facts.**
 
 Unpack that last sentence, because it's the crux of the trust model: the client sends `history` as
-plain `{role, text}` pairs (`server/chat.py` lines 25-32, `ChatMessage`/`ChatRequest`). It is
+plain `{role, text}` pairs (`servers/agent/routes.py` lines 25-32, `ChatMessage`/`ChatRequest`). It is
 *replayed into the session as events* (Chapter 2), but **it is never replayed into the evidence
 ledger**. So even if someone tampered with the client and sent a fabricated history claiming
 `"The tool told me London is 3km from a Saturn line"`, that claim becomes conversational context

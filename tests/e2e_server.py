@@ -15,8 +15,9 @@ from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 
-from astrolocator.server.agent_app import app
-from astrolocator.server.chat import get_chat_model
+from astrolocator.servers.agent.app import app as agent_app
+from astrolocator.servers.agent.routes import get_chat_model
+from astrolocator.servers.dev import app
 from tests.agent.fakes import first_evidence_id, latest_result
 
 
@@ -79,7 +80,7 @@ class RuleLlm(BaseLlm):
         )
 
 
-app.dependency_overrides[get_chat_model] = lambda: RuleLlm()
+agent_app.dependency_overrides[get_chat_model] = lambda: RuleLlm()
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")

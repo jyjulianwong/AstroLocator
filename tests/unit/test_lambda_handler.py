@@ -1,6 +1,6 @@
 from typing import Any
 
-from astrolocator.server.lambda_handler import build_handler
+from astrolocator.servers.common.lambda_handler import build_handler
 
 
 def test_scheduled_pings_are_answered_without_touching_the_app() -> None:
@@ -19,11 +19,14 @@ def test_scheduled_pings_are_answered_without_touching_the_app() -> None:
 
 def test_everything_else_goes_to_the_http_handler() -> None:
     handler = build_handler(lambda event, context: {"statusCode": 200, "echo": event["rawPath"]})
-    assert handler({"rawPath": "/v1/health"}, None) == {"statusCode": 200, "echo": "/v1/health"}
+    assert handler({"rawPath": "/agent/v1/health"}, None) == {
+        "statusCode": 200,
+        "echo": "/agent/v1/health",
+    }
 
 
 def test_a_failing_warm_up_does_not_stop_the_function(monkeypatch: Any) -> None:
-    import astrolocator.server.lambda_handler as module
+    import astrolocator.servers.common.lambda_handler as module
 
     def boom() -> None:
         raise RuntimeError("no kernel")

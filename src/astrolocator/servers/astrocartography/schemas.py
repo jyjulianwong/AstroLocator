@@ -8,18 +8,15 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from astrolocator.astro.birth import BirthInput, ResolvedBirth, UtcCandidate
+from astrolocator.astro.birth import ResolvedBirth
 from astrolocator.astro.chart import Chart
 from astrolocator.geo.cities import City
 from astrolocator.geo.geocode import GeocodedPlace
 from astrolocator.recommend.engine import ParetoPoint, PlaceAnalysis, RankedCity, StabilityReport
+from astrolocator.servers.common.schemas import BirthRequest
 
 MAX_PLACES = 10
 MAX_LIMIT = 50
-
-
-class BirthRequest(BaseModel):
-    birth: BirthInput
 
 
 class ResolvedBirthOut(BaseModel):
@@ -118,9 +115,3 @@ class GeocodeResponse(BaseModel):
 
 class CitiesResponse(BaseModel):
     cities: list[City]
-
-
-class ErrorBody(BaseModel):
-    code: str
-    message: str
-    candidates: list[UtcCandidate] | None = None

@@ -1,4 +1,4 @@
-// Mirrors the backend's response models (src/astrolocator/server/schemas.py and friends).
+// Mirrors the backend's response models (src/astrolocator/servers/astrocartography/schemas.py and friends).
 
 export type Objective = "career" | "love" | "home" | "growth";
 export const OBJECTIVES: Objective[] = ["career", "love", "home", "growth"];

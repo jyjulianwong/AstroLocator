@@ -14,11 +14,11 @@ unbounded bill." These are harness-engineering concerns just as much as groundin
 
 `ARCHITECTURE.md`'s rule table (line 85):
 
-> `server/routes.py` and `server/main.py` never import `agent/` or ADK | ADK and LiteLLM are over
+> `servers/astrocartography/routes.py` and `servers/astrocartography/main.py` never import `agent/` or ADK | ADK and LiteLLM are over
 > Lambda's 250 MB zip limit, so they exist only in the container image.
 
-Concretely, this repo ships **two Lambdas from one codebase**: `server/main.py` (a small zip,
-everything except chat) and `server/agent_main.py` (a container image, chat only), chosen via
+Concretely, this repo ships **two Lambdas from one codebase**: `servers/astrocartography/main.py` (a small zip,
+everything except chat) and `servers/agent/main.py` (a container image, chat only), chosen via
 `pyproject.toml` optional-dependency extras (`calc` vs `calc`+`server`+`agent`). The reasons,
 from `docs/PHASE-0-DESIGN.md` §0 and §5 decision #2:
 
@@ -26,7 +26,7 @@ from `docs/PHASE-0-DESIGN.md` §0 and §5 decision #2:
    sibling project's venv) — too big for Lambda's 250 MB unzipped zip limit, but fine as a
    container image (10 GB limit). The deterministic path's dependencies (numpy, one ephemeris
    library, a geodesy library) are small and fast to cold-start as a zip.
-2. **Blast radius.** If the model provider is down, rate-limiting, or slow, only `/v1/chat`
+2. **Blast radius.** If the model provider is down, rate-limiting, or slow, only `/agent/v1/chat`
    degrades. Every other route — chart, recommendations, comparisons, the map — keeps working,
    because it's a separate Lambda with no code path that can even reach the LLM. This is explicit
    in the product's own status line: "the product works with the model provider down."
@@ -58,7 +58,7 @@ chat_max_history_messages: int = 16       # cap on how much history gets replaye
 
 Each of these is a different *kind* of bound, worth distinguishing:
 
-- **Latency bound** (`chat_timeout_seconds`): enforced in `server/chat.py` with
+- **Latency bound** (`chat_timeout_seconds`): enforced in `servers/agent/routes.py` with
   `asyncio.wait_for(run_turn(...), timeout=settings.chat_timeout_seconds)` — wrapping the entire
   agent loop in a hard deadline, turned into a clean `504` (`_fail(504, "assistant_timeout", ...)`)
   rather than letting API Gateway's own 30s cutoff produce an opaque gateway error.
@@ -68,9 +68,9 @@ Each of these is a different *kind* of bound, worth distinguishing:
 - **Output-size bound** (`chat_max_output_tokens`): caps the *cost* of each individual call,
   passed straight into `generate_content_config` in `guide.py` line 38.
 - **Input bounds** (`chat_max_message_chars`, `chat_max_history_messages`): cap what the *client*
-  can make you pay to process — checked explicitly in `server/chat.py` (`if len(request.message) >
+  can make you pay to process — checked explicitly in `servers/agent/routes.py` (`if len(request.message) >
   settings.chat_max_message_chars: _fail(422, "message_too_long", ...)`) and via Pydantic
-  `Field(max_length=...)` constraints on the request schema itself (`server/chat.py` lines 27, 32).
+  `Field(max_length=...)` constraints on the request schema itself (`servers/agent/routes.py` lines 27, 32).
 
 Notice the input bounds are enforced in **two layers** — Pydantic validation at the API boundary
 *and* an explicit check inside the handler — because `ChatMessage.text` already has
@@ -99,7 +99,7 @@ variable "chat_throttle_burst" { default = 5 }
 ```hcl
 # terraform/main.tf, lines 278-307
 resource "aws_apigatewayv2_route" "chat" {
-  route_key = "POST /v1/chat"
+  route_key = "POST /agent/v1/chat"
   target    = "integrations/${aws_apigatewayv2_integration.agent.id}"
 }
 resource "aws_apigatewayv2_stage" "default" {
@@ -130,19 +130,19 @@ Chapter 5 applies to *correctness*.
 ## Pattern 4: Cloudflare Turnstile as a cost gate, not a security feature
 
 ```python
-# src/astrolocator/server/chat.py, lines 65-66
+# src/astrolocator/servers/agent/routes.py, lines 65-66
 if not await turnstile.verify(request.turnstile_token, settings.turnstile_secret):
     _fail(403, "verification_failed", "Verification failed. Reload the page and try again.")
 ```
 
-`turnstile.verify` (`server/turnstile.py`) returns `True` unconditionally if `secret` is empty —
+`turnstile.verify` (`servers/agent/turnstile.py`) returns `True` unconditionally if `secret` is empty —
 i.e., the check is **fully disabled in local development** with zero code branching, just an empty
 setting. In production it's one more filter specifically on the money-spending route, verifying
 the request came from a real browser rendering the real page, not a script. It's not there to
 secure the astrocartography data (there's nothing secret in a chart) — it exists purely to raise
 the cost of automating abuse against Pattern 3's throttles. Recognizing "this control exists to
 protect a budget, not to protect data" changes how you reason about its failure mode: `verify`
-fails *closed* (any exception returns `False`, `server/turnstile.py` lines 19-20) because the
+fails *closed* (any exception returns `False`, `servers/agent/turnstile.py` lines 19-20) because the
 downside of a false negative (an annoyed real user) is far cheaper than the downside of a false
 positive (unmetered spend) — exactly the same fail-closed instinct as the grounding fallback in
 Chapter 5.
@@ -167,7 +167,7 @@ FROM public.ecr.aws/lambda/python:3.12
 COPY build/requirements-agent.txt ./requirements.txt
 RUN pip install --no-cache-dir uv && uv pip install --system --no-cache -r requirements.txt
 COPY src/astrolocator ${LAMBDA_TASK_ROOT}/astrolocator
-CMD ["astrolocator.server.agent_main.handler"]
+CMD ["astrolocator.servers.agent.main.handler"]
 ```
 
 Three things worth internalizing as general agentic-deployment practice:

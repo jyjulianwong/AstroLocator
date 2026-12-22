@@ -9,4 +9,4 @@ RUN pip install --no-cache-dir uv && \
 
 COPY src/astrolocator ${LAMBDA_TASK_ROOT}/astrolocator
 
-CMD ["astrolocator.server.agent_main.handler"]
+CMD ["astrolocator.servers.agent.main.handler"]

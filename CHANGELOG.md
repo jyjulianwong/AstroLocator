@@ -4,6 +4,7 @@ Dated entries, newest first. No release versioning.
 
 ## 2026-12-22
 
+- **Breaking:** the API is now two services behind one API Gateway: Astrocartography (`/astrocartography/v1/...`) and Agent (`/agent/v1/chat`). `/v1` is gone. `server/` became `servers/` with `common/`, `astrocartography/` and `agent/`; each service has its own health check and docs, and the agent no longer serves the calculation routes. Run both locally with `astrolocator.servers.dev:app`.
 - Added `/llms.txt` (`client/public/llms.txt`): a short description of the app and links to its docs, for AI tools.
 - The assistant can start the PDF download when asked to export, download, save or share (new `download_report` tool; `download` field on `POST /v1/chat`).
 - Shareable PDF report: a summary page, then one page per goal with its own map, top five places and why, with Share and Download buttons. Made entirely in the browser; birth date, time and place are left out unless ticked.

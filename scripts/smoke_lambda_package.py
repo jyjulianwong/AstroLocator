@@ -45,7 +45,7 @@ def event(
 
 def main(package_dir: str) -> int:
     sys.path.insert(0, package_dir)
-    from astrolocator.server.main import handler  # noqa: E402
+    from astrolocator.servers.astrocartography.main import handler  # noqa: E402
 
     birth = {
         "birth_date": "2000-11-04",
@@ -56,27 +56,31 @@ def main(package_dir: str) -> int:
         "time_accuracy": "exact",
     }
     checks = [
-        ("GET /v1/health", event("GET", "/v1/health"), lambda b: b["status"] == "ok"),
         (
-            "POST /v1/chart",
-            event("POST", "/v1/chart", {"birth": birth}),
+            "GET /astrocartography/v1/health",
+            event("GET", "/astrocartography/v1/health"),
+            lambda b: b["status"] == "ok",
+        ),
+        (
+            "POST /astrocartography/v1/chart",
+            event("POST", "/astrocartography/v1/chart", {"birth": birth}),
             lambda b: b["birth"]["timezone"] == "Asia/Singapore" and len(b["chart"]["lines"]) == 40,
         ),
         (
-            "POST /v1/recommend",
+            "POST /astrocartography/v1/recommend",
             event(
                 "POST",
-                "/v1/recommend",
+                "/astrocartography/v1/recommend",
                 {"birth": birth, "mode": "best", "objectives": ["career"], "limit": 1},
             ),
             lambda b: b["ranked"][0]["analysis"]["place"]["name"] != "",
         ),
     ]
     failed = 0
-    refused = handler(event("GET", "/v1/framework", ip=US_IP), None)  # type: ignore[arg-type]
+    refused = handler(event("GET", "/astrocartography/v1/framework", ip=US_IP), None)  # type: ignore[arg-type]
     good = refused["statusCode"] == 403
     print(
-        f"{'ok  ' if good else 'FAIL'} GET /v1/framework from outside the UK -> {refused['statusCode']}"
+        f"{'ok  ' if good else 'FAIL'} GET /astrocartography/v1/framework from outside the UK -> {refused['statusCode']}"
     )
     failed += not good
     for name, request, ok in checks:

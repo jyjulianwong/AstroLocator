@@ -30,11 +30,11 @@ flowchart LR
     end
 
     subgraph calc["Calc Lambda (zip, no ADK)"]
-        CMAIN["server/main.py<br/>Mangum handler"]
+        CMAIN["servers/astrocartography/main.py<br/>Mangum handler"]
     end
 
     subgraph agent["Agent Lambda (container image)"]
-        AMAIN["server/agent_main.py<br/>Mangum handler"]
+        AMAIN["servers/agent/main.py<br/>Mangum handler"]
     end
 
     subgraph local["Local only<br/>never deployed"]
@@ -44,8 +44,8 @@ flowchart LR
         S_EVAL["scripts/run_agent_eval.py"]
     end
 
-    ROUTES["server/routes.py<br/>deterministic API"]
-    CHAT["server/chat.py<br/>POST /v1/chat"]
+    ROUTES["servers/astrocartography/routes.py<br/>deterministic API"]
+    CHAT["servers/agent/routes.py<br/>POST /agent/v1/chat"]
     AGENT["agent/<br/>guide, tools, ledger, grounding"]
     RECOMMEND["recommend/"]
     GEO["geo/"]
@@ -53,10 +53,9 @@ flowchart LR
     COMMON["common/<br/>settings, logging, secrets"]
 
     UI <--> LS
-    UI -->|"/v1/*"| CMAIN
-    UI -->|"POST /v1/chat"| AMAIN
+    UI -->|"/astrocartography/v1/*"| CMAIN
+    UI -->|"/agent/v1/*"| AMAIN
     CMAIN --> ROUTES
-    AMAIN --> ROUTES
     AMAIN --> CHAT
     CHAT --> AGENT
     S_EVAL --> AGENT
@@ -71,10 +70,12 @@ flowchart LR
     RECOMMEND -. "never imports" .-x AGENT
 ```
 
-The calc Lambda and the agent Lambda are the same package built two ways (`pyproject.toml`
-extras `calc` + `server`, and `calc` + `server` + `agent`). API Gateway sends `POST /v1/chat`
-to the agent Lambda and everything else to the calc Lambda, so the product works with the
-model provider down, and the calc zip stays small and fast to start.
+There are two services, the **Astrocartography API** (calc Lambda) and the **Agent API** (agent
+Lambda). They are the same package built two ways (`pyproject.toml` extras `calc` + `server`,
+and `calc` + `server` + `agent`). API Gateway routes `/astrocartography/*` to the first and
+`/agent/*` to the second, so the product works with the model provider down, and the calc zip
+stays small and fast to start. They share code and one deploy workflow, so they are not
+deployed independently. Locally, `servers/dev.py` serves both on one port.
 
 **Hard rules**
 
@@ -82,12 +83,13 @@ model provider down, and the calc zip stays small and fast to start.
 |---|---|
 | Import direction is one way: `astro` ← `geo` ← `recommend` ← `agent` and `server` | Each layer is independently testable and replaceable (astronomical facts → geographical calculations → astrological interpretations → AI explanations). |
 | `astro/`, `geo/` and `recommend/` import no FastAPI, no ADK, no boto3 | The deterministic core must run, and be tested, without the web layer or an LLM. |
-| `server/routes.py` and `server/main.py` never import `agent/` or ADK | ADK and LiteLLM are over Lambda's 250 MB zip limit, so they exist only in the container image. |
+| `servers/astrocartography/` never imports `agent/` or ADK | ADK and LiteLLM are over Lambda's 250 MB zip limit, so they exist only in the container image. |
+| The two services never import each other; what both need lives in `servers/common/` | Each can change without touching the other. A test asserts it. |
 | The model never sees birth data | The chart sits in `AgentContext`; tool arguments carry only goals, place names, planets and angles; tool results carry no birth date, time or place. Tests assert it. |
 | The model never calculates or ranks | Every number and ranking comes from a tool; `agent/grounding.py` rejects replies stating figures, lines or places no tool returned. |
 | A2UI cards are built by code from tool results | The model decides *that* a card appears; it never writes UI or the numbers on it. |
 | Every astrological assumption is data | Weights, valences, themes, decay, tiers live in `data/interpretation/*.yaml`, versioned and hashed; changing them never changes a chart or `chart_id`. |
-| Who may use the API is decided only in `server/restrictions.py`, which also words the refusal | One place to edit; the client shows the same error page for every rule. The caller's IP comes from API Gateway, never from a request header. |
+| Who may use the API is decided only in `servers/common/restrictions.py`, which also words the refusal | One place to edit; the client shows the same error page for every rule. The caller's IP comes from API Gateway, never from a request header. |
 | Birth details are never stored or logged server-side | Requests carry them in POST bodies; responses return the UTC instant and zone, not the place; no access logging; a test asserts the place never appears in a response or in logs. |
 
 ---
@@ -344,33 +346,20 @@ classDiagram
     evaluation --> chat
 ```
 
-### 2.5 `server/`: HTTP layer
+### 2.5 `servers/`: HTTP layer
 
 ```mermaid
 classDiagram
     direction LR
 
-    class main {
-        <<module main.py>>
-        handler = Mangum(app)
+    class astrocartography_app {
+        <<astrocartography/app.py, main.py>>
         calc Lambda
-    }
-    class agent_main {
-        <<module agent_main.py>>
         handler = Mangum(app)
-        agent Lambda
     }
-    class app {
-        <<module app.py>>
-        FastAPI, CORS from Settings
-    }
-    class agent_app {
-        <<module agent_app.py>>
-        routes plus chat router
-    }
-    class routes {
-        <<module routes.py · prefix /v1>>
-        GET /health
+    class astrocartography_routes {
+        <<astrocartography/routes.py>>
+        prefix /astrocartography/v1
         GET /framework
         GET /cities and /cities/id
         POST /geocode
@@ -379,54 +368,60 @@ classDiagram
         POST /cities/analyse
         POST /compare
         POST /stability
-        structured birth errors: ambiguous, nonexistent, out of range
     }
-    class chat_routes {
-        <<module chat.py>>
-        POST /v1/chat
+    class agent_app {
+        <<agent/app.py, main.py>>
+        agent Lambda
+        handler = Mangum(app)
+    }
+    class agent_routes {
+        <<agent/routes.py>>
+        prefix /agent/v1
+        POST /chat
         input limits and timeout under 30 s
         provider errors never leak details
     }
-    class schemas {
-        <<module schemas.py · pydantic>>
-        BirthRequest
-        ChartResponse
-        RecommendRequest and Response
-        AnalyseRequest
-        CompareRequest
-        StabilityRequest
-        ErrorBody
-    }
-    class services {
-        <<module services.py>>
-        get_services() cached per container
-        ephemeris, directory, framework, engine, geocoder
-    }
     class turnstile {
-        <<module>>
+        <<agent/turnstile.py>>
         verify(token, secret)
         empty secret disables the check
     }
-
+    class app_factory {
+        <<common/app.py>>
+        create_app(title, router)
+        GET health, docs, openapi.json under the prefix
+        restrictions, then CORS
+    }
     class restrictions {
-        <<module>>
+        <<common/restrictions.py>>
         RULES : georestriction
         check(ip) Restriction or None
-        apply_restrictions(app) : 403 before any route
+        403 before any route
+    }
+    class errors {
+        <<common/errors.py, schemas.py>>
+        chart_for(birth): structured birth errors
+        BirthRequest, ErrorBody
+    }
+    class services {
+        <<common/services.py>>
+        get_services() cached per container
+        ephemeris, directory, framework, engine, geocoder
     }
 
-    main --> app
-    agent_main --> agent_app
-    app --> restrictions
-    agent_app --> restrictions
-    app --> routes
-    agent_app --> routes
-    agent_app --> chat_routes
-    routes --> schemas
-    routes --> services
-    chat_routes --> services
-    chat_routes --> turnstile
+    astrocartography_app --> app_factory
+    agent_app --> app_factory
+    app_factory --> restrictions
+    astrocartography_app --> astrocartography_routes
+    agent_app --> agent_routes
+    astrocartography_routes --> errors
+    astrocartography_routes --> services
+    agent_routes --> errors
+    agent_routes --> services
+    agent_routes --> turnstile
 ```
+
+---
 
 ### 2.6 `client/`: React app
 
@@ -501,8 +496,8 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    FORM["Birth form<br/>date, time, place"] --> GEO1["POST /v1/geocode<br/>(place search)"]
-    FORM --> CHART["POST /v1/chart"]
+    FORM["Birth form<br/>date, time, place"] --> GEO1["POST /astrocartography/v1/geocode<br/>(place search)"]
+    FORM --> CHART["POST /astrocartography/v1/chart"]
     CHART --> UTC["resolve_birth<br/>local time to UTC<br/>(zone for that date and place)"]
     UTC --> EPH["Ephemeris.snapshot<br/>RA, Dec, GAST"]
     EPH --> LINES["build_lines<br/>MC, IC, AC, DC for 10 bodies"]
@@ -526,11 +521,11 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant R as routes.py
+    participant R as astrocartography/routes.py
     participant BI as astro/birth.py
     participant E as SkyfieldEphemeris
     participant L as astro/lines.py
-    B->>R: POST /v1/chart {birth}
+    B->>R: POST /astrocartography/v1/chart {birth}
     R->>BI: resolve_birth(birth)
     alt clock time skipped or repeated
         BI-->>R: NonexistentBirthTime or AmbiguousBirthTime (both candidates)
@@ -553,7 +548,7 @@ sequenceDiagram
     participant R as routes.py
     participant G as RecommendationEngine
     participant P as LineIndex
-    B->>R: POST /v1/recommend {birth, mode, goals}
+    B->>R: POST /astrocartography/v1/recommend {birth, mode, goals}
     R->>R: chart for the birth instant
     R->>G: best_fit / balanced / custom / pareto
     G->>G: reference scores cached per chart_id and framework hash
@@ -564,7 +559,7 @@ sequenceDiagram
     end
     G-->>R: ranked places with contributions
     R-->>B: ranking, framework version and hash
-    Note over B,G: POST /v1/stability repeats this for up to 9 charts across the<br/>birth-time window and reports which top places survive
+    Note over B,G: POST /astrocartography/v1/stability repeats this for up to 9 charts across the<br/>birth-time window and reports which top places survive
 ```
 
 ### 3.4 One chat turn
@@ -633,7 +628,7 @@ flowchart TB
     end
 
     subgraph aws["AWS eu-west-2"]
-        APIGW["API Gateway HTTP API<br/>default throttle 10 rps<br/>POST /v1/chat 2 rps"]
+        APIGW["API Gateway HTTP API<br/>default throttle 10 rps<br/>POST /agent/v1/chat 2 rps"]
         CALC["Lambda calc (zip, 1769 MB)"]
         AGENT["Lambda agent (container, 1769 MB)"]
         ART[("S3 artifacts<br/>calc zip")]
@@ -760,8 +755,8 @@ src/astrolocator/
 ├── recommend/    framework, scoring, engine
 ├── agent/        guide, tools, ledger, grounding, a2ui_messages, providers,
 │                 chat, evaluation, prompts/system.md
-├── server/       app, main (calc Lambda), agent_app, agent_main (agent Lambda),
-│                 routes, chat, schemas, services, turnstile, restrictions
+├── servers/      common/ (app factory, restrictions, lambda_handler, services, errors,
+│                 schemas), astrocartography/ and agent/ (main, app, routes, ...), dev.py
 └── data/         cities.csv, interpretation/v0.1.0.yaml, ephemeris/ (kernel git-ignored,
                   SHA-256 committed), ATTRIBUTION.md
 client/           Vite + React + TypeScript + Tailwind (src/, e2e/)

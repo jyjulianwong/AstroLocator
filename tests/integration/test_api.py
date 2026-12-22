@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolocator.geo.geocode import Geocoder
-from astrolocator.server.app import app
-from astrolocator.server.services import Services, get_services
+from astrolocator.servers.astrocartography.app import app
+from astrolocator.servers.common.services import Services, get_services
 
 SECRET_PLACE = "Zzyzx Secret Birthplace"
 BIRTH = {
@@ -53,11 +53,11 @@ def client() -> Iterator[TestClient]:
 
 
 def test_health(client: TestClient) -> None:
-    assert client.get("/v1/health").json() == {"status": "ok"}
+    assert client.get("/astrocartography/v1/health").json() == {"status": "ok"}
 
 
 def test_chart(client: TestClient) -> None:
-    response = client.post("/v1/chart", json={"birth": BIRTH})
+    response = client.post("/astrocartography/v1/chart", json={"birth": BIRTH})
     assert response.status_code == 200
     body = response.json()
     assert body["birth"]["utc"].startswith("2000-11-04T09:03:00")
@@ -71,7 +71,7 @@ def test_birth_place_is_never_echoed_or_logged(
     client: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
     with caplog.at_level(logging.DEBUG):
-        response = client.post("/v1/chart", json={"birth": BIRTH})
+        response = client.post("/astrocartography/v1/chart", json={"birth": BIRTH})
     assert SECRET_PLACE not in response.text
     assert "1.2833" not in response.text
     assert SECRET_PLACE not in caplog.text and "103.8508" not in caplog.text
@@ -85,8 +85,8 @@ def test_same_instant_same_chart_id(client: TestClient) -> None:
         "longitude": -0.12,
         "utc_offset_minutes": 480,
     }
-    a = client.post("/v1/chart", json={"birth": BIRTH}).json()["chart"]["chart_id"]
-    b = client.post("/v1/chart", json={"birth": other}).json()["chart"]["chart_id"]
+    a = client.post("/astrocartography/v1/chart", json={"birth": BIRTH}).json()["chart"]["chart_id"]
+    b = client.post("/astrocartography/v1/chart", json={"birth": other}).json()["chart"]["chart_id"]
     assert a == b
 
 
@@ -118,7 +118,7 @@ def test_same_instant_same_chart_id(client: TestClient) -> None:
 def test_birth_errors_are_structured(
     client: TestClient, changes: dict[str, str], code: str
 ) -> None:
-    response = client.post("/v1/chart", json={"birth": {**BIRTH, **changes}})
+    response = client.post("/astrocartography/v1/chart", json={"birth": {**BIRTH, **changes}})
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == code
 
@@ -131,19 +131,23 @@ def test_ambiguous_time_offers_both_candidates_and_fold_resolves(client: TestCli
         "latitude": 51.5,
         "longitude": -0.1,
     }
-    detail = client.post("/v1/chart", json={"birth": london}).json()["detail"]
+    detail = client.post("/astrocartography/v1/chart", json={"birth": london}).json()["detail"]
     assert len(detail["candidates"]) == 2
-    assert client.post("/v1/chart", json={"birth": {**london, "fold": 1}}).status_code == 200
+    assert (
+        client.post("/astrocartography/v1/chart", json={"birth": {**london, "fold": 1}}).status_code
+        == 200
+    )
 
 
 def test_missing_birth_time_is_rejected(client: TestClient) -> None:
     broken = {k: v for k, v in BIRTH.items() if k != "birth_time"}
-    assert client.post("/v1/chart", json={"birth": broken}).status_code == 422
+    assert client.post("/astrocartography/v1/chart", json={"birth": broken}).status_code == 422
 
 
 def test_recommend_best(client: TestClient) -> None:
     response = client.post(
-        "/v1/recommend", json={"birth": BIRTH, "mode": "best", "objectives": ["career"], "limit": 3}
+        "/astrocartography/v1/recommend",
+        json={"birth": BIRTH, "mode": "best", "objectives": ["career"], "limit": 3},
     )
     assert response.status_code == 200
     body = response.json()
@@ -166,7 +170,7 @@ def test_recommend_best(client: TestClient) -> None:
 def test_recommend_modes(client: TestClient) -> None:
     objectives = ["career", "love"]
     custom = client.post(
-        "/v1/recommend",
+        "/astrocartography/v1/recommend",
         json={
             "birth": BIRTH,
             "mode": "custom",
@@ -176,11 +180,11 @@ def test_recommend_modes(client: TestClient) -> None:
         },
     )
     balanced = client.post(
-        "/v1/recommend",
+        "/astrocartography/v1/recommend",
         json={"birth": BIRTH, "mode": "balanced", "objectives": objectives, "limit": 5},
     )
     pareto = client.post(
-        "/v1/recommend",
+        "/astrocartography/v1/recommend",
         json={"birth": BIRTH, "mode": "pareto", "objectives": objectives, "limit": 5},
     )
     assert len(custom.json()["ranked"]) == len(balanced.json()["ranked"]) == 5
@@ -197,19 +201,23 @@ def test_recommend_modes(client: TestClient) -> None:
     ],
 )
 def test_recommend_validation(client: TestClient, payload: dict[str, object]) -> None:
-    assert client.post("/v1/recommend", json={"birth": BIRTH, **payload}).status_code == 422
+    assert (
+        client.post("/astrocartography/v1/recommend", json={"birth": BIRTH, **payload}).status_code
+        == 422
+    )
 
 
 def test_analyse_city_and_arbitrary_place(client: TestClient) -> None:
     city = client.post(
-        "/v1/cities/analyse", json={"birth": BIRTH, "place": {"city_id": "paris-fr"}}
+        "/astrocartography/v1/cities/analyse",
+        json={"birth": BIRTH, "place": {"city_id": "paris-fr"}},
     )
     assert city.status_code == 200
     analysis = city.json()["analysis"]
     assert analysis["place"]["in_reference_set"] is True
     assert len(analysis["proximities"]) == 40
     arbitrary = client.post(
-        "/v1/cities/analyse",
+        "/astrocartography/v1/cities/analyse",
         json={"birth": BIRTH, "place": {"latitude": 46.2, "longitude": 6.15, "name": "Geneva"}},
     )
     assert arbitrary.json()["analysis"]["place"]["in_reference_set"] is False
@@ -220,13 +228,17 @@ def test_analyse_city_and_arbitrary_place(client: TestClient) -> None:
 )
 def test_place_input_validation(client: TestClient, place: dict[str, object]) -> None:
     assert (
-        client.post("/v1/cities/analyse", json={"birth": BIRTH, "place": place}).status_code == 422
+        client.post(
+            "/astrocartography/v1/cities/analyse", json={"birth": BIRTH, "place": place}
+        ).status_code
+        == 422
     )
 
 
 def test_unknown_city(client: TestClient) -> None:
     response = client.post(
-        "/v1/cities/analyse", json={"birth": BIRTH, "place": {"city_id": "atlantis-xx"}}
+        "/astrocartography/v1/cities/analyse",
+        json={"birth": BIRTH, "place": {"city_id": "atlantis-xx"}},
     )
     assert response.status_code == 404
     assert response.json()["detail"]["code"] == "unknown_city"
@@ -238,38 +250,47 @@ def test_compare(client: TestClient) -> None:
         {"city_id": "tokyo-jp"},
         {"latitude": -33.9, "longitude": 18.4},
     ]
-    response = client.post("/v1/compare", json={"birth": BIRTH, "places": places})
+    response = client.post("/astrocartography/v1/compare", json={"birth": BIRTH, "places": places})
     assert response.status_code == 200
     assert [a["place"]["key"] for a in response.json()["analyses"]][:2] == ["london-gb", "tokyo-jp"]
     assert (
-        client.post("/v1/compare", json={"birth": BIRTH, "places": places[:1]}).status_code == 422
+        client.post(
+            "/astrocartography/v1/compare", json={"birth": BIRTH, "places": places[:1]}
+        ).status_code
+        == 422
     )
 
 
 def test_stability_requires_an_approximate_time(client: TestClient) -> None:
-    exact = client.post("/v1/stability", json={"birth": BIRTH, "objective": "career"})
+    exact = client.post(
+        "/astrocartography/v1/stability", json={"birth": BIRTH, "objective": "career"}
+    )
     assert exact.status_code == 422
     approximate = {**BIRTH, "time_accuracy": "approximate", "approx_window_minutes": 2}
     response = client.post(
-        "/v1/stability", json={"birth": approximate, "objective": "career", "top_n": 3}
+        "/astrocartography/v1/stability",
+        json={"birth": approximate, "objective": "career", "top_n": 3},
     )
     assert response.status_code == 200
     assert response.json()["report"]["window_minutes"] == 2
 
 
 def test_cities_search_and_get(client: TestClient) -> None:
-    assert client.get("/v1/cities", params={"q": "tokyo"}).json()["cities"][0]["id"] == "tokyo-jp"
-    assert client.get("/v1/cities/tokyo-jp").json()["country_code"] == "JP"
-    assert client.get("/v1/cities/nope").status_code == 404
-    assert client.get("/v1/cities").status_code == 422
+    assert (
+        client.get("/astrocartography/v1/cities", params={"q": "tokyo"}).json()["cities"][0]["id"]
+        == "tokyo-jp"
+    )
+    assert client.get("/astrocartography/v1/cities/tokyo-jp").json()["country_code"] == "JP"
+    assert client.get("/astrocartography/v1/cities/nope").status_code == 404
+    assert client.get("/astrocartography/v1/cities").status_code == 422
 
 
 def test_framework_endpoint(client: TestClient) -> None:
-    body = client.get("/v1/framework").json()
+    body = client.get("/astrocartography/v1/framework").json()
     assert body["version"] == "0.1.0" and len(body["hash"]) == 64 and body["rules"]
 
 
 def test_geocode(client: TestClient) -> None:
-    response = client.post("/v1/geocode", json={"query": "Paris"})
+    response = client.post("/astrocartography/v1/geocode", json={"query": "Paris"})
     assert response.json()["places"][0]["name"] == "Paris"
-    assert client.post("/v1/geocode", json={"query": "a"}).status_code == 422
+    assert client.post("/astrocartography/v1/geocode", json={"query": "a"}).status_code == 422

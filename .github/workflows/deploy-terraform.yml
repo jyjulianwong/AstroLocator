@@ -218,4 +218,6 @@ jobs:
         working-directory: terraform
         run: |
           url="$(terraform output -raw api_url)"
-          curl --fail --silent --show-error --retry 3 --retry-delay 5 "$url/v1/health"
+          for service in astrocartography agent; do
+            curl --fail --silent --show-error --retry 3 --retry-delay 5 "$url/$service/v1/health"
+          done

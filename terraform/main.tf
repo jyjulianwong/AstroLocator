@@ -112,7 +112,7 @@ resource "aws_lambda_function" "calc" {
   role             = aws_iam_role.calc_lambda.arn
   runtime          = "python3.12"
   architectures    = ["x86_64"]
-  handler          = "astrolocator.server.main.handler"
+  handler          = "astrolocator.servers.astrocartography.main.handler"
   filename         = data.archive_file.placeholder.output_path
   source_code_hash = data.archive_file.placeholder.output_base64sha256
   timeout          = var.calc_lambda_timeout_seconds
@@ -278,14 +278,22 @@ resource "aws_apigatewayv2_integration" "agent" {
 # The only route that spends money, so it gets its own, much tighter throttle below.
 resource "aws_apigatewayv2_route" "chat" {
   api_id             = aws_apigatewayv2_api.api.id
-  route_key          = "POST /v1/chat"
+  route_key          = "POST /agent/v1/chat"
   target             = "integrations/${aws_apigatewayv2_integration.agent.id}"
   authorization_type = "NONE"
 }
 
-resource "aws_apigatewayv2_route" "default" {
+# One route per service, by path prefix. ANY includes the browser's CORS preflight (OPTIONS).
+resource "aws_apigatewayv2_route" "agent" {
   api_id             = aws_apigatewayv2_api.api.id
-  route_key          = "$default"
+  route_key          = "ANY /agent/{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.agent.id}"
+  authorization_type = "NONE"
+}
+
+resource "aws_apigatewayv2_route" "astrocartography" {
+  api_id             = aws_apigatewayv2_api.api.id
+  route_key          = "ANY /astrocartography/{proxy+}"
   target             = "integrations/${aws_apigatewayv2_integration.calc.id}"
   authorization_type = "NONE"
 }

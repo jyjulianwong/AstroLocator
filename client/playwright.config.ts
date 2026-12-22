@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 // End-to-end against the real backend (tests/e2e_server.py on :8000: everything real except a
 // rule-based stand-in for the language model) and the Vite dev server (:5173, which proxies
-// /v1). Only the geocoder is mocked in the tests, so they run offline.
+// the API). Only the geocoder is mocked in the tests, so they run offline.
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
@@ -14,7 +14,7 @@ export default defineConfig({
     {
       command: "uv run --all-extras python -m tests.e2e_server",
       cwd: "..",
-      url: "http://127.0.0.1:8000/v1/health",
+      url: "http://127.0.0.1:8000/astrocartography/v1/health",
       reuseExistingServer: true,
       timeout: 60_000,
     },

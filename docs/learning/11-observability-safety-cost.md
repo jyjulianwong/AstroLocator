@@ -31,7 +31,7 @@ Every log line is one JSON object, which is what lets you later query "every cha
 part — what actually gets logged for a chat turn:
 
 ```python
-# src/astrolocator/server/chat.py, lines 101-110
+# src/astrolocator/servers/agent/routes.py, lines 101-110
 logger.info(
     "chat turn",
     extra={"data": {"tools": result.tool_calls, "llm_calls": result.llm_calls, "grounded": result.grounded}},
@@ -45,7 +45,7 @@ logged server-side... no access logging; a test asserts the place never appears 
 in logs."* The exception-handling path is equally careful:
 
 ```python
-# src/astrolocator/server/chat.py, lines 95-99
+# src/astrolocator/servers/agent/routes.py, lines 95-99
 except Exception:
     # Provider errors (rate limits, outages). Details stay out of the response and logs
     # carry no message content.
@@ -142,7 +142,7 @@ object? If not, you've probably put a real secret where a pointer should be.
 ## `@lru_cache` as "per-container singleton," and why that's safe *because* of Chapter 4's statelessness
 
 ```python
-# src/astrolocator/server/services.py, lines 23-24
+# src/astrolocator/servers/common/services.py, lines 23-24
 @lru_cache(maxsize=1)
 def get_services() -> Services:
     ...

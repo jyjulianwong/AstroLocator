@@ -76,8 +76,8 @@ Every chapter is some facet of enforcing that split at scale.
 | A2UI card builders | `src/astrolocator/agent/a2ui_messages.py` |
 | Provider/model selection (Gemini / OpenRouter) | `src/astrolocator/agent/providers.py` |
 | Golden evaluation harness | `src/astrolocator/agent/evaluation.py`, `scripts/run_agent_eval.py`, `evaluation/golden.jsonl` |
-| HTTP route, limits, Turnstile | `src/astrolocator/server/chat.py` |
-| FastAPI app for the agent Lambda | `src/astrolocator/server/agent_app.py` |
+| HTTP route, limits, Turnstile | `src/astrolocator/servers/agent/routes.py` |
+| FastAPI app for the agent Lambda | `src/astrolocator/servers/agent/app.py` |
 | Scripted-model test fakes | `tests/agent/fakes.py`, `tests/agent/conftest.py` |
 | Offline behaviour tests | `tests/agent/test_chat.py`, `tests/agent/test_tools.py` |
 | Agent Lambda container | `docker/agent-lambda.Dockerfile` |

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     aws_region: str = "eu-west-2"
     log_level: str = "INFO"
 
-    # server/ only. Comma-separated exact origins, no wildcards (same convention as
+    # servers/ only. Comma-separated exact origins, no wildcards (same convention as
     # MRD and Investment-News-Analysis-AI). Empty means no cross-origin access.
     cors_allowed_origins: str = ""
 

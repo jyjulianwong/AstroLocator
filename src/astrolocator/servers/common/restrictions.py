@@ -34,7 +34,7 @@ class Restriction:
 ALLOWED_COUNTRIES = frozenset({"GB"})  # ISO 3166-1 alpha-2
 
 # Open to everyone. The deploy workflow's health check runs on GitHub runners outside the UK.
-EXEMPT_PATHS = frozenset({"/v1/health"})
+EXEMPT_PATHS = frozenset({"/astrocartography/v1/health", "/agent/v1/health"})
 
 REGION_BLOCKED = Restriction(
     code="region_blocked",

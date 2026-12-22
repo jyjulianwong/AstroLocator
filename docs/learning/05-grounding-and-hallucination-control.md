@@ -47,7 +47,7 @@ which planet/angle lines were discussed, which place names were returned. Tools 
 **never the model** — as a side effect of computing their normal return value (see `evidence_for`
 in `tools.py`, Chapter 3). Each fact that gets an id also gets a short human-readable `Evidence`
 record (`id`, `label`, `detail`), which is what later becomes the numbered citation list the UI
-shows (`EvidenceItem` in `chat.py`, `EvidenceOut` in `server/chat.py`).
+shows (`EvidenceItem` in `chat.py`, `EvidenceOut` in `servers/agent/routes.py`).
 
 This is the generalizable idea: **an evidence ledger is a write-once, per-turn fact store that
 only your own code can write to.** It's the same shape as an audit log, just scoped to a single

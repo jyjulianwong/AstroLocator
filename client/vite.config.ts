@@ -7,7 +7,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { "/v1": process.env.ASTRO_API_URL ?? "http://127.0.0.1:8000" },
+    proxy: Object.fromEntries(
+      ["/astrocartography/", "/agent/"].map((prefix) => [
+        prefix,
+        process.env.ASTRO_API_URL ?? "http://127.0.0.1:8000",
+      ]),
+    ),
   },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

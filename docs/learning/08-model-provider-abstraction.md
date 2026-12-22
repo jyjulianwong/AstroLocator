@@ -154,7 +154,7 @@ class MissingKeyError(RuntimeError):
 ```
 
 ```python
-# src/astrolocator/server/chat.py, lines 50-55
+# src/astrolocator/servers/agent/routes.py, lines 50-55
 def get_chat_model(settings: Annotated[Settings, Depends(get_settings)]) -> str | BaseLlm:
     """Overridable in tests with a scripted model."""
     try:

@@ -1,5 +1,5 @@
 // Restrictions (region, blocked IP and so on) are decided and worded by the server, in
-// src/astrolocator/server/restrictions.py. This only remembers that one was received, so that
+// src/astrolocator/servers/common/restrictions.py. This only remembers that one was received, so that
 // RestrictionGate can replace the app with the error page. New rules need no change here.
 import { useSyncExternalStore } from "react";
 
