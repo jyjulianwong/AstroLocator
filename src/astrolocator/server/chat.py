@@ -40,11 +40,16 @@ class EvidenceOut(BaseModel):
     detail: str
 
 
+class DownloadOut(BaseModel):
+    include_birth_details: bool
+
+
 class ChatResponse(BaseModel):
     reply: str
     evidence: list[EvidenceOut]
     a2ui: list[dict[str, object]]
     grounded: bool
+    download: DownloadOut | None = None
 
 
 def get_chat_model(settings: Annotated[Settings, Depends(get_settings)]) -> str | BaseLlm:
@@ -115,4 +120,7 @@ async def chat(
         ],
         a2ui=result.a2ui,
         grounded=result.grounded,
+        download=DownloadOut(include_birth_details=result.download.include_birth_details)
+        if result.download
+        else None,
     )

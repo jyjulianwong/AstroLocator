@@ -19,7 +19,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from astrolocator.agent.context import AgentContext
+from astrolocator.agent.context import AgentContext, ReportDownload
 from astrolocator.agent.grounding import Violation, check_reply, number_citations, strip_citations
 from astrolocator.agent.guide import AGENT_NAME, build_guide
 from astrolocator.common.settings import Settings
@@ -56,6 +56,7 @@ class TurnResult:
     grounded: bool = True
     tool_calls: list[str] = field(default_factory=list)
     llm_calls: int = 0
+    download: ReportDownload | None = None
 
 
 def _blocking(violations: list[Violation]) -> list[Violation]:
@@ -144,6 +145,7 @@ async def run_turn(
             a2ui=ctx.ui_messages,
             tool_calls=ctx.tool_calls,
             llm_calls=llm_calls,
+            download=ctx.download,
         )
     text, cited = number_citations(reply, ctx.ledger)
     return TurnResult(
@@ -160,4 +162,5 @@ async def run_turn(
         a2ui=ctx.ui_messages,
         tool_calls=ctx.tool_calls,
         llm_calls=llm_calls,
+        download=ctx.download,
     )

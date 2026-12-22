@@ -12,7 +12,7 @@ from collections.abc import Callable
 from typing import Any
 
 from astrolocator.agent import a2ui_messages
-from astrolocator.agent.context import AgentContext
+from astrolocator.agent.context import AgentContext, ReportDownload
 from astrolocator.agent.ledger import Evidence
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import fold
@@ -514,6 +514,19 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         ctx.ui_messages.extend(a2ui_messages.choices(question, options))
         return {"shown": True}
 
+    def download_report(include_birth_details: bool = False) -> dict[str, Any]:
+        """Download the person's report as a PDF file. Call this when they ask to export,
+        download, save or share their report, results or data. Set include_birth_details only
+        if they explicitly ask for their birth date, time or place to be in the file."""
+        track("download_report")
+        ctx.download = ReportDownload(include_birth_details=include_birth_details is True)
+        return {
+            "started": True,
+            "format": "PDF",
+            "contents": "a summary page, then one page per goal with a map and the top five places",
+            "includes_birth_details": ctx.download.include_birth_details,
+        }
+
     return [
         get_chart_summary,
         get_planetary_lines,
@@ -526,4 +539,5 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         show_recommendations,
         show_comparison,
         offer_choices,
+        download_report,
     ]

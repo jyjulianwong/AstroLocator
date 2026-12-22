@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useAstro } from "../lib/AstroContext";
-import { buildReport } from "../lib/report";
-
-const FILE_NAME = "astrolocator-report.pdf";
+import { makeReportFile } from "../lib/reportFile";
+import { ReportActions } from "./ReportActions";
 
 /**
  * Makes the PDF first and offers Share and Download after: phones only allow the share sheet
@@ -18,7 +17,6 @@ export function ReportExport() {
   if (!profile || !chart || !top) return null;
   // A file made before the details changed is out of date.
   const ready = made?.source === chart ? made : null;
-  const canShare = ready && navigator.canShare?.({ files: [ready.file] });
 
   function discard() {
     if (made) URL.revokeObjectURL(made.url);
@@ -31,27 +29,12 @@ export function ReportExport() {
     setBusy(true);
     setError(null);
     try {
-      // The PDF code is large, so it loads only when someone asks for a report.
-      const { renderReportPdf } = await import("../lib/reportPdf");
-      const blob = await renderReportPdf(buildReport(top, profile, includeBirth), chart.geojson);
-      const file = new File([blob], FILE_NAME, { type: "application/pdf" });
+      const file = await makeReportFile(top, profile, chart, includeBirth);
       setMade({ file, url: URL.createObjectURL(file), source: chart });
     } catch {
       setError("Couldn't make the PDF. Try again.");
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function share() {
-    if (!ready) return;
-    try {
-      await navigator.share({ files: [ready.file], title: "My AstroLocator report" });
-    } catch (e) {
-      // Closing the share sheet is not a failure.
-      if (!(e instanceof DOMException && e.name === "AbortError")) {
-        setError("Sharing didn't work here. Download the PDF instead.");
-      }
     }
   }
 
@@ -80,15 +63,8 @@ export function ReportExport() {
           {busy ? "Making your PDF" : "Create PDF report"}
         </button>
       ) : (
-        <div className="rise mt-2 flex flex-wrap gap-2">
-          {canShare && (
-            <button type="button" className="btn-primary" onClick={() => void share()}>
-              Share PDF
-            </button>
-          )}
-          <a className={canShare ? "btn-quiet" : "btn-primary"} href={ready.url} download={FILE_NAME}>
-            Download PDF
-          </a>
+        <div className="rise mt-2">
+          <ReportActions file={ready.file} url={ready.url} />
         </div>
       )}
       {error && (

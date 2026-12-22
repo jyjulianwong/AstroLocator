@@ -139,3 +139,11 @@ async def test_turnstile_verify_logic() -> None:
         assert await turnstile.verify(None, "s", http) is False
         assert await turnstile.verify("ok", "s", http) is True
         assert await turnstile.verify("no", "s", http) is False
+
+
+def test_asking_for_an_export_tells_the_browser_to_save_the_report(client: TestClient) -> None:
+    use(scripted(("download_report", lambda _: {}), "Your report should download now."))
+    data = client.post("/v1/chat", json=body("Export my results")).json()
+    assert data["download"] == {"include_birth_details": False}
+    use(scripted("Happy to help."))
+    assert client.post("/v1/chat", json=body("Hello")).json()["download"] is None

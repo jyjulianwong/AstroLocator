@@ -221,4 +221,6 @@ export interface ChatResponse {
   evidence: EvidenceItem[];
   a2ui: Record<string, unknown>[];
   grounded: boolean;
+  /** Set when the assistant was asked for the PDF report. */
+  download?: { include_birth_details: boolean } | null;
 }

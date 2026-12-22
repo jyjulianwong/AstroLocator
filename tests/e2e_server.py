@@ -37,6 +37,8 @@ class RuleLlm(BaseLlm):
             yield self._text(
                 "I can't back that up with your chart. Ask me about a place or a goal."
             )
+        elif "download" in text or "export" in text:
+            yield self._call("download_report", {})
         elif "best places" in text or "career" in text:
             yield self._call("show_recommendations", {"goal": "career", "limit": 3})
         elif "compare" in text:
@@ -61,6 +63,8 @@ class RuleLlm(BaseLlm):
             return "I've put your top places for career in a card below."
         if name == "show_comparison":
             return "Here is Paris next to Tokyo."
+        if name == "download_report":
+            return "Your report should download now, without your birth details."
         return "Done."
 
     @staticmethod

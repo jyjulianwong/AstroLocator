@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChatEntry } from "../lib/useChat";
 import type { EvidenceItem } from "../lib/types";
 import { Markdown } from "./Markdown";
+import { ReportActions } from "./ReportActions";
 
 function Evidence({ items, open, onToggle, highlight }: {
   items: EvidenceItem[];
@@ -88,6 +89,19 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
               );
             case "assistant":
               return <AssistantMessage key={i} entry={entry} />;
+            case "report":
+              return (
+                <div key={i} className="glass rise max-w-[40rem] rounded-2xl p-4" data-testid="chat-report">
+                  <p className="font-medium">Your PDF report</p>
+                  <p className="mb-2 text-xs text-ink-soft">
+                    {entry.includesBirth
+                      ? "Includes your birth date, time and place."
+                      : "Birth date, time and place are not written in it."}{" "}
+                    If it didn't download, use the button.
+                  </p>
+                  <ReportActions file={entry.file} url={entry.url} />
+                </div>
+              );
             case "surface": {
               const surface = surfaces.get(entry.surfaceId);
               return surface ? (

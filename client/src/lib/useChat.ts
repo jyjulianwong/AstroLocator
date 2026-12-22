@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAstro } from "./AstroContext";
 import { ApiError, api } from "./api";
 import { useLayout } from "./LayoutContext";
+import { makeReportFile, saveFile } from "./reportFile";
 import { turnstileToken } from "./turnstile";
 import type { EvidenceItem } from "./types";
 
@@ -12,6 +13,7 @@ export type ChatEntry =
   | { type: "user"; text: string }
   | { type: "assistant"; text: string; evidence: EvidenceItem[]; grounded: boolean }
   | { type: "surface"; surfaceId: string }
+  | { type: "report"; file: File; url: string; includesBirth: boolean }
   | { type: "error"; text: string };
 
 const HISTORY_LIMIT = 16;
@@ -23,7 +25,7 @@ interface ActionLike {
 
 /** The conversation with the assistant: transcript, A2UI surfaces, and what their buttons do. */
 export function useChat() {
-  const { profile } = useAstro();
+  const { profile, chart, top } = useAstro();
   const navigate = useNavigate();
   const { setMobileView } = useLayout();
   const [entries, setEntries] = useState<ChatEntry[]>([]);
@@ -109,6 +111,21 @@ export function useChat() {
           }
         }
         setEntries((current) => [...current, ...added]);
+        if (response.download && chart && top) {
+          // The reply is already on screen; the file follows when it has been drawn.
+          const includesBirth = response.download.include_birth_details;
+          try {
+            const file = await makeReportFile(top, profile, chart, includesBirth);
+            const url = URL.createObjectURL(file);
+            saveFile(url, file.name);
+            setEntries((current) => [...current, { type: "report", file, url, includesBirth }]);
+          } catch {
+            setEntries((current) => [
+              ...current,
+              { type: "error", text: "Couldn't make the PDF. Ask me again." },
+            ]);
+          }
+        }
       } catch (e) {
         const message =
           e instanceof ApiError || e instanceof Error ? e.message : "Something went wrong. Try again.";
@@ -117,7 +134,7 @@ export function useChat() {
         setBusy(false);
       }
     },
-    [profile, busy],
+    [profile, chart, top, busy],
   );
   sendRef.current = send;
 

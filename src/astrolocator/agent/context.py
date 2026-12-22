@@ -11,6 +11,11 @@ from astrolocator.recommend.engine import RecommendationEngine
 from astrolocator.recommend.framework import Framework
 
 
+@dataclass(frozen=True)
+class ReportDownload:
+    include_birth_details: bool = False
+
+
 @dataclass
 class AgentContext:
     chart: Chart
@@ -22,3 +27,5 @@ class AgentContext:
     # A2UI messages produced by tools this turn, in order.
     ui_messages: list[dict[str, Any]] = field(default_factory=list)
     tool_calls: list[str] = field(default_factory=list)
+    # Set when a tool asks the browser to save the PDF report, which the browser makes itself.
+    download: ReportDownload | None = None

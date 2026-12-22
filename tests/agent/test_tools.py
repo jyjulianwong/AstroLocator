@@ -120,3 +120,15 @@ def test_no_birth_data_leaks_into_tool_results(make_context: Callable[[], AgentC
         ]
     )
     assert "2000" not in blob and "09:03" not in blob and "chart_" not in blob
+
+
+def test_download_report_leaves_birth_details_out_unless_asked(
+    make_context: Callable[[], AgentContext],
+) -> None:
+    ctx = make_context()
+    tools = tool_map(ctx)
+    assert ctx.download is None
+    assert tools["download_report"]()["includes_birth_details"] is False
+    assert ctx.download is not None and not ctx.download.include_birth_details
+    tools["download_report"](include_birth_details=True)
+    assert ctx.download.include_birth_details

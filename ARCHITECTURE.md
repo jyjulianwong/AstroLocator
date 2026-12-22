@@ -289,6 +289,7 @@ classDiagram
         show_recommendations
         show_comparison
         offer_choices
+        download_report
     }
     class AgentContext {
         <<dataclass>>
