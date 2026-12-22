@@ -44,13 +44,18 @@ test("from birth details to a place's reasons, a comparison, and back after relo
   await expect(page.getByText("Your chart appears here")).toBeVisible();
   await page.screenshot({ path: "e2e-results/1-welcome.png" });
 
+  await page.getByLabel("Your name").fill("Sam");
   await enterBirth(page, "2000-11-04", "17:03", "Singapore", "Singapore, Singapore");
+  // The name is for show only: no request may carry it.
+  const bodies: string[] = [];
+  page.on("request", (request) => bodies.push(request.postData() ?? ""));
   await page.getByRole("button", { name: "Show my chart" }).click();
 
-  await expect(page.getByText("Your chart is ready.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Sam, your chart is ready.")).toBeVisible({ timeout: 30_000 });
+  expect(bodies.join("")).not.toContain("Sam");
   await expect(page.getByText(/UTC\+08:00 \(Asia\/Singapore\)/)).toBeVisible();
   await expect(page.getByText(/2000-11-04 09:03 UTC/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Where your chart points for career/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Where Sam’s chart points for career/ })).toBeVisible();
   await expect(page.getByTestId("city-row")).toHaveCount(6);
   await page.waitForTimeout(1200); // let waypoints settle and tiles load before the screenshot
   await page.screenshot({ path: "e2e-results/2-overview.png" });
@@ -89,13 +94,14 @@ test("from birth details to a place's reasons, a comparison, and back after relo
 
   // Reload restores the chart from this browser.
   await page.reload();
-  await expect(page.getByText("Your chart is ready.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Sam, your chart is ready.")).toBeVisible({ timeout: 30_000 });
 
   // Forgetting returns to the empty state.
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Forget my details" }).click();
   await expect(page.getByText("Your chart appears here")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("astrolocator.profile.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("astrolocator.name.v1"))).toBeNull();
 });
 
 test("a repeated clock time asks which one it was", async ({ page }) => {

@@ -4,6 +4,8 @@ Dated entries, newest first. No release versioning.
 
 ## 2026-12-22
 
+- The form asks for an optional name, shown on the chart and the PDF report. It stays in the browser and is never sent to the API or the model.
+- An “Alpha” tag beside the AstroLocator name in the app header and on the PDF report, to mark an early-phase build.
 - **Breaking:** the API is now two services behind one API Gateway: Astrocartography (`/astrocartography/v1/...`) and Agent (`/agent/v1/chat`). `/v1` is gone. `server/` became `servers/` with `common/`, `astrocartography/` and `agent/`; each service has its own health check and docs, and the agent no longer serves the calculation routes. Run both locally with `astrolocator.servers.dev:app`.
 - Added `/llms.txt` (`client/public/llms.txt`): a short description of the app and links to its docs, for AI tools.
 - The assistant can start the PDF download when asked to export, download, save or share (new `download_report` tool; `download` field on `POST /v1/chat`).

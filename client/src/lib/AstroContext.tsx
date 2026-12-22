@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { api } from "./api";
-import { clearProfile, loadProfile, saveProfile } from "./storage";
+import { clearProfile, loadName, loadProfile, saveName, saveProfile } from "./storage";
 import {
   type BirthInput,
   type ChartResponse,
@@ -23,6 +23,8 @@ export type Status = "empty" | "loading" | "ready" | "error";
 
 interface AstroState {
   profile: BirthInput | null;
+  /** For personalisation only, so it is never part of the profile sent to the API. May be empty. */
+  name: string;
   status: Status;
   error: string | null;
   chart: ChartResponse | null;
@@ -30,7 +32,7 @@ interface AstroState {
   top: Record<Objective, RankedCity[]> | null;
   framework: Framework | null;
   /** Calculates everything for these birth details; throws ApiError for the form to show. */
-  submit: (birth: BirthInput) => Promise<void>;
+  submit: (birth: BirthInput, name: string) => Promise<void>;
   /** Forgets the profile in this browser. */
   clear: () => void;
 }
@@ -39,6 +41,7 @@ const Context = createContext<AstroState | null>(null);
 
 export function AstroProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<BirthInput | null>(null);
+  const [name, setName] = useState(loadName);
   const [status, setStatus] = useState<Status>("empty");
   const [error, setError] = useState<string | null>(null);
   const [chart, setChart] = useState<ChartResponse | null>(null);
@@ -63,11 +66,13 @@ export function AstroProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submit = useCallback(
-    async (birth: BirthInput) => {
+    async (birth: BirthInput, newName: string) => {
       setStatus("loading");
       try {
         await calculate(birth);
         saveProfile(birth);
+        saveName(newName);
+        setName(newName);
       } catch (e) {
         setStatus(profile ? "ready" : "empty");
         throw e;
@@ -79,6 +84,7 @@ export function AstroProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => {
     clearProfile();
     setProfile(null);
+    setName("");
     setChart(null);
     setTop(null);
     setStatus("empty");
@@ -101,8 +107,8 @@ export function AstroProvider({ children }: { children: ReactNode }) {
   }, [calculate]);
 
   const value = useMemo(
-    () => ({ profile, status, error, chart, top, framework, submit, clear }),
-    [profile, status, error, chart, top, framework, submit, clear],
+    () => ({ profile, name, status, error, chart, top, framework, submit, clear }),
+    [profile, name, status, error, chart, top, framework, submit, clear],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

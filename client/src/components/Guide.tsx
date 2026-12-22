@@ -81,7 +81,7 @@ function StabilityCheck() {
 }
 
 export function Guide() {
-  const { profile, status, error, chart, submit, clear } = useAstro();
+  const { profile, name, status, error, chart, submit, clear } = useAstro();
   const [editing, setEditing] = useState(false);
   const chat = useChat();
   const location = useLocation();
@@ -92,9 +92,14 @@ export function Guide() {
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-rule px-4 py-3 sm:px-5 short:py-1">
-        <h1 className="title-glow text-xl text-gold">
-          <span aria-hidden="true">✦ </span>AstroLocator
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="title-glow text-xl text-gold">
+            <span aria-hidden="true">✦ </span>AstroLocator
+          </h1>
+          <span className="rounded-full border border-violet bg-violet/30 px-2 text-xs font-semibold uppercase tracking-wide">
+            Alpha
+          </span>
+        </div>
         <p className="font-serif text-ink-soft [@media(max-height:600px)]:hidden">
           Find the places your birth chart favours, and see exactly why.
         </p>
@@ -115,8 +120,9 @@ export function Guide() {
           <Bubble label="Your birth details">
             <BirthForm
               initial={profile}
-              onSubmit={async (birth) => {
-                await submit(birth);
+              initialName={name}
+              onSubmit={async (birth, newName) => {
+                await submit(birth, newName);
                 setEditing(false);
               }}
             />
@@ -137,7 +143,7 @@ export function Guide() {
         {profile && chart && status === "ready" && !editing && (
           <>
             <Bubble label="Your chart">
-              <p className="font-medium">Your chart is ready.</p>
+              <p className="font-medium">{name ? `${name}, your` : "Your"} chart is ready.</p>
               <p className="mt-1 font-serif">
                 Born {formatDate(profile.birth_date)} at {profile.birth_time.slice(0, 5)} in{" "}
                 {profile.place_name}.

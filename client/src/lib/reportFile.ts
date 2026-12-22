@@ -8,10 +8,11 @@ export async function makeReportFile(
   profile: BirthInput,
   chart: ChartResponse,
   includeBirth: boolean,
+  name: string,
 ): Promise<File> {
   // The PDF code is large, so it loads only when someone asks for a report.
   const { renderReportPdf } = await import("./reportPdf");
-  const blob = await renderReportPdf(buildReport(top, profile, includeBirth), chart.geojson);
+  const blob = await renderReportPdf(buildReport(top, profile, includeBirth, name), chart.geojson);
   return new File([blob], REPORT_FILE_NAME, { type: "application/pdf" });
 }
 

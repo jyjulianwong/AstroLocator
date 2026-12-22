@@ -8,7 +8,7 @@ import { ReportActions } from "./ReportActions";
  * straight from a tap, which a tap that also had to build the file may no longer count as.
  */
 export function ReportExport() {
-  const { profile, chart, top } = useAstro();
+  const { profile, name, chart, top } = useAstro();
   const [includeBirth, setIncludeBirth] = useState(false);
   const [made, setMade] = useState<{ file: File; url: string; source: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ export function ReportExport() {
     setBusy(true);
     setError(null);
     try {
-      const file = await makeReportFile(top, profile, chart, includeBirth);
+      const file = await makeReportFile(top, profile, chart, includeBirth, name);
       setMade({ file, url: URL.createObjectURL(file), source: chart });
     } catch {
       setError("Couldn't make the PDF. Try again.");

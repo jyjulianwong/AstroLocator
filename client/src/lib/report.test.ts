@@ -13,6 +13,11 @@ const profile: BirthInput = {
 const empty: Record<Objective, RankedCity[]> = { career: [], love: [], home: [], growth: [] };
 
 describe("buildReport", () => {
+  it("carries the name whether or not birth details are included", () => {
+    expect(buildReport(empty, profile, false, "Sam").name).toBe("Sam");
+    expect(buildReport(empty, profile, false).name).toBe("");
+  });
+
   it("leaves birth details out unless asked", () => {
     const report = buildReport(empty, profile, false);
     expect(report.birth).toBeNull();

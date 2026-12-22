@@ -18,6 +18,8 @@ export interface ReportPlace {
 }
 
 export interface Report {
+  /** Empty if the person didn't give one. */
+  name: string;
   /** Null unless the person asked for their birth details to be in the file. */
   birth: string | null;
   goals: { objective: Objective; title: string; blurb: string; places: ReportPlace[] }[];
@@ -27,8 +29,10 @@ export function buildReport(
   top: Record<Objective, RankedCity[]>,
   profile: BirthInput,
   includeBirth: boolean,
+  name = "",
 ): Report {
   return {
+    name,
     birth: includeBirth
       ? `Born ${formatDate(profile.birth_date)} at ${profile.birth_time.slice(0, 5)} in ${profile.place_name}`
       : null,

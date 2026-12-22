@@ -14,7 +14,7 @@ export function goalFromParams(params: URLSearchParams): Objective {
 }
 
 export function Overview() {
-  const { top, chart } = useAstro();
+  const { top, chart, name } = useAstro();
   const [params, setParams] = useSearchParams();
   const goal = goalFromParams(params);
   const navigate = useNavigate();
@@ -50,7 +50,9 @@ export function Overview() {
       </div>
       <div className="space-y-4 p-4 short:landscape:w-1/2 short:landscape:overflow-y-auto">
         <div>
-          <h2 className="text-xl">Where your chart points for {OBJECTIVE_NAMES[goal].toLowerCase()}</h2>
+          <h2 className="text-xl">
+            Where {name ? `${name}’s` : "your"} chart points for {OBJECTIVE_NAMES[goal].toLowerCase()}
+          </h2>
           <p className="font-serif text-ink-soft">{OBJECTIVE_BLURBS[goal]}.</p>
         </div>
         <GoalTabs value={goal} onChange={(g) => setParams({ goal: g })} />

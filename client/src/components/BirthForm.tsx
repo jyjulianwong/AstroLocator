@@ -8,7 +8,8 @@ type Accuracy = "exact" | "approximate" | "unknown";
 
 interface Props {
   initial?: BirthInput | null;
-  onSubmit: (birth: BirthInput) => Promise<void>;
+  initialName?: string;
+  onSubmit: (birth: BirthInput, name: string) => Promise<void>;
 }
 
 function offsetLabel(seconds: number): string {
@@ -19,7 +20,8 @@ function offsetLabel(seconds: number): string {
   return `UTC${sign}${h}:${m}`;
 }
 
-export function BirthForm({ initial, onSubmit }: Props) {
+export function BirthForm({ initial, initialName, onSubmit }: Props) {
+  const [name, setName] = useState(initialName ?? "");
   const [date, setDate] = useState(initial?.birth_date ?? "");
   const [time, setTime] = useState(initial?.birth_time.slice(0, 5) ?? "");
   const [place, setPlace] = useState<PickedPlace | null>(
@@ -52,7 +54,7 @@ export function BirthForm({ initial, onSubmit }: Props) {
         fold,
         time_accuracy: accuracy,
         approx_window_minutes: accuracy === "approximate" ? windowMinutes : null,
-      });
+      }, name.trim());
       setCandidates(null);
     } catch (e) {
       if (e instanceof ApiError && e.code === "ambiguous_birth_time" && e.candidates) {
@@ -73,6 +75,22 @@ export function BirthForm({ initial, onSubmit }: Props) {
 
   return (
     <form onSubmit={handle} className="space-y-4" aria-label="Birth details">
+      <div>
+        <label className="mb-1 block font-medium" htmlFor="name">
+          Your name <span className="font-normal text-ink-soft">(optional)</span>
+        </label>
+        <input
+          id="name"
+          type="text"
+          className="field"
+          autoComplete="given-name"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <p className="mt-1 text-xs text-ink-soft">Shown on your chart and PDF report.</p>
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="mb-1 block font-medium" htmlFor="birth-date">
@@ -201,8 +219,8 @@ export function BirthForm({ initial, onSubmit }: Props) {
         {busy ? "Calculating your chart" : "Show my chart"}
       </button>
       <p className="text-xs text-ink-soft">
-        Your details stay in this browser. They're sent to the calculation service with each request
-        and never stored or logged there.
+        Your details stay in this browser. Your birth details are sent to the calculation service
+        with each request and never stored or logged there. Your name is never sent.
       </p>
     </form>
   );

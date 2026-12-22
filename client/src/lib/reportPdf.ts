@@ -111,6 +111,26 @@ class Pages {
   }
 }
 
+/** The app's name with the same "Alpha" tag as its header. */
+function drawWordmark(pages: Pages) {
+  const { ctx, y } = pages;
+  ctx.font = `600 34px ${DISPLAY}`;
+  const tagLeft = MARGIN + ctx.measureText("✦ AstroLocator").width + 8;
+  pages.text("✦ AstroLocator", `600 34px ${DISPLAY}`, GOLD, 40);
+
+  ctx.font = `600 9px ${SANS}`;
+  const width = ctx.measureText("ALPHA").width + 14;
+  ctx.beginPath();
+  ctx.roundRect(tagLeft, y + 10, width, 16, 8);
+  ctx.fillStyle = "rgba(157,140,255,0.3)";
+  ctx.fill();
+  ctx.strokeStyle = "#9D8CFF";
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  ctx.fillStyle = INK;
+  ctx.fillText("ALPHA", tagLeft + 7, y + 13.5);
+}
+
 interface Marker {
   label: number;
   latitude: number;
@@ -264,8 +284,9 @@ export async function renderReportPdf(report: Report, geojson: GeoJsonCollection
   );
 
   const pages = new Pages();
-  pages.text("✦ AstroLocator", `600 34px ${DISPLAY}`, GOLD, 40);
-  pages.text("Where my chart points", `500 20px ${DISPLAY}`, INK, 28);
+  drawWordmark(pages);
+  const heading = report.name ? `Where ${report.name}’s chart points` : "Where my chart points";
+  pages.text(heading, `500 20px ${DISPLAY}`, INK, 28);
   if (report.birth) pages.text(report.birth, `400 10px ${SERIF}`, SOFT, 14);
   pages.y += 8;
   const firsts = report.goals.flatMap((goal, i) =>

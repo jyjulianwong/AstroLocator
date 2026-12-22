@@ -25,7 +25,7 @@ interface ActionLike {
 
 /** The conversation with the assistant: transcript, A2UI surfaces, and what their buttons do. */
 export function useChat() {
-  const { profile, chart, top } = useAstro();
+  const { profile, name, chart, top } = useAstro();
   const navigate = useNavigate();
   const { setMobileView } = useLayout();
   const [entries, setEntries] = useState<ChatEntry[]>([]);
@@ -115,7 +115,7 @@ export function useChat() {
           // The reply is already on screen; the file follows when it has been drawn.
           const includesBirth = response.download.include_birth_details;
           try {
-            const file = await makeReportFile(top, profile, chart, includesBirth);
+            const file = await makeReportFile(top, profile, chart, includesBirth, name);
             const url = URL.createObjectURL(file);
             saveFile(url, file.name);
             setEntries((current) => [...current, { type: "report", file, url, includesBirth }]);
@@ -134,7 +134,7 @@ export function useChat() {
         setBusy(false);
       }
     },
-    [profile, chart, top, busy],
+    [profile, name, chart, top, busy],
   );
   sendRef.current = send;
 
