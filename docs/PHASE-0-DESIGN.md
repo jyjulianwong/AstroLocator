@@ -13,8 +13,7 @@
 >   reply, and a stability check for approximate birth times.
 > - No AWS budget or cost alert was built (decided 2026-12-21: personal project with a handful
 >   of users, and the model spend is with the model provider, not AWS). Throttling remains.
-> - The deploy workflows are written but inert until `AWS_DEPLOY_ENABLED` and
->   `PAGES_DEPLOY_ENABLED` are set; nothing has been applied.
+> - Deployed 2026-12-22: AWS (eu-west-2) and GitHub Pages at astrolocator.jyjwong.com.
 
 Status: proposal for review, 2026-12-20. No production code exists yet.
 Stack: Google ADK + A2A seam + A2UI, FastAPI/Mangum on AWS Lambda, React on GitHub Pages.

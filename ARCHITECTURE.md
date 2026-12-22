@@ -673,8 +673,8 @@ hits a cold container returns a gateway 503/504, which the client explains and t
 
 Terraform lives in `terraform/` (main stack) and `terraform/bootstrap/` (state bucket, lock
 table, and the GitHub OIDC role; applied once by `scripts/bootstrap.sh`, so CI can't rewrite its
-own permissions). The deploy workflows are inert until the repository variables
-`AWS_DEPLOY_ENABLED` and `PAGES_DEPLOY_ENABLED` are set to `true`.
+own permissions). The deploy workflows run only while the repository variables
+`AWS_DEPLOY_ENABLED` and `PAGES_DEPLOY_ENABLED` are `true` (both are, since 2026-12-22).
 
 ---
 
@@ -733,8 +733,9 @@ barycenters.
 | Grounding guard | Unit tests plus scripted-model turns | Invented distance, percentage, line, place and promise are all rejected |
 | Whole journey | Playwright against the real backend, rule-based stand-in for the model | Birth to chart to places to compare to chat card to citation |
 
-The assistant has not yet been run against a live model: `scripts/run_agent_eval.py` runs the
-16 golden cases in `evaluation/golden.jsonl` when a key is available.
+The assistant has been run against live Gemini: all 16 golden cases in `evaluation/golden.jsonl` pass
+against the deployed API (grounded replies, correct refusals; tool selection is only checked by
+`scripts/run_agent_eval.py`, which needs a local key).
 
 ---
 

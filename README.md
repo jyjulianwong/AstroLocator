@@ -23,13 +23,15 @@ interpretation framework; the assistant only explains what the calculation produ
 
 ## Status
 
+Live at <https://astrolocator.jyjwong.com> (eu-west-2 on AWS, GitHub Pages for the client).
+
 | | |
 |---|---|
-| Calculation engine, geospatial, recommendations, API | Done, validated against JPL Horizons, Swiss Ephemeris and Skyfield |
-| Client (map, rankings, city detail, compare, chat) | Done; Playwright tests run the real backend |
-| Assistant | Done and tested offline with scripted models. **Not yet run against a live model** (needs a key) |
-| AWS and GitHub Pages deployment | Written (Terraform, workflows), **not applied**: both stay inert until enabled |
+| Calculation engine, geospatial, recommendations, API | Live; validated against JPL Horizons, Swiss Ephemeris and Skyfield |
+| Client (map, rankings, city detail, compare, chat) | Live; Playwright tests run the real backend |
+| Assistant | Live on Gemini; 16 of 16 golden questions pass against the deployed API |
 | Interpretation rules (v0.1.0) | Draft, unvalidated: awaiting the owner's review |
+| Not enabled | Cloudflare Turnstile (chat is open to anyone with the link, limited to 2 requests per second); no AWS budget alert (by design) |
 
 ## Develop
 
@@ -52,12 +54,16 @@ uv run --all-extras python scripts/run_agent_eval.py    # golden evaluation agai
 
 ## Deploy
 
-1. `scripts/bootstrap.sh` with admin AWS credentials: state bucket, lock table, GitHub OIDC
-   role and the repository secrets.
-2. Set the repository variable `AWS_DEPLOY_ENABLED=true`, push to `main`.
-3. Merge the DNS change for `astrolocator.jyjwong.com` in Infrastructure-GitHub, set
-   `API_BASE_URL` (`terraform output api_url`) and `PAGES_DEPLOY_ENABLED=true`, and set
-   Settings, Pages, Source to GitHub Actions.
+Done once: `scripts/bootstrap.sh` (state, lock table, GitHub OIDC role, repository secrets), then
+the repository variables `AWS_DEPLOY_ENABLED`, `API_BASE_URL` and `PAGES_DEPLOY_ENABLED`.
+
+- **Infrastructure and Lambdas:** every push to `main` touching `terraform/`, `scripts/`, `src/`,
+  `pyproject.toml` or `uv.lock` runs `deploy-terraform.yml`: image build, Terraform apply, package
+  smoke test, Lambda updates, health check.
+- **Client:** every push touching `client/` runs `deploy-client.yml` (Pages).
+- **Custom domain:** DNS is managed in Infrastructure-GitHub. With a GitHub Actions Pages deploy the
+  `CNAME` file is ignored, so the domain is set in the repository's Pages settings
+  (or `gh api -X PUT repos/jyjulianwong/AstroLocator/pages -f cname=astrolocator.jyjwong.com`).
 
 ## Licence and data
 
