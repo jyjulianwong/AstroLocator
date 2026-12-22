@@ -32,3 +32,16 @@ def get_services() -> Services:
         engine=RecommendationEngine(framework, directory, ephemeris),
         geocoder=Geocoder(base_url=get_settings().geocoding_base_url),
     )
+
+
+def warm_up() -> None:
+    """Does the one-off work (kernel pages, timezone data, city index, first chart) during
+    Lambda's init phase, which gets extra CPU, instead of inside the first request."""
+    from datetime import UTC, datetime
+
+    from astrolocator.astro.birth import timezone_for
+    from astrolocator.astro.chart import compute_chart
+
+    services = get_services()
+    timezone_for(0.0, 0.0)
+    compute_chart(datetime(2000, 1, 1, 12, tzinfo=UTC), services.ephemeris)

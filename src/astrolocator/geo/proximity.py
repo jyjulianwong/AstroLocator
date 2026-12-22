@@ -8,7 +8,8 @@ longitude difference) and report the ellipsoidal geodesic distance to it:
    antimeridian and the poles non-special.
 2. Fine: the nearest point on the great-circle arcs adjacent to that vertex (segments
    are at most 0.25 degrees long for horizon curves, and meridians are great circles).
-3. Distance: `geographiclib` geodesic inverse problem from the place to that point.
+3. Distance: `geographiclib` geodesic inverse problem from the place to that point, for lines
+   within `EXACT_WITHIN_KM`; farther lines use the spherical distance (within 0.5%).
 
 The sphere-nearest point can differ from the ellipsoid-nearest one only at second order,
 which brute-force comparison in the tests bounds well under 0.1 km.
@@ -30,6 +31,11 @@ Array = NDArray[np.float64]
 
 # A presentation default (not a claim about how far astrological influence reaches).
 DEFAULT_PREFERRED_RANGE_KM = 300.0
+# Beyond this the ellipsoidal geodesic is replaced by the spherical great-circle distance to the
+# same point (within about 0.5%): a line that far away contributes under 0.05% to any score
+# (exp(-2000/250)), and the geodesic solver is the one slow step.
+EXACT_WITHIN_KM = 2000.0
+EARTH_RADIUS_KM = 6371.0088
 
 
 class Place(BaseModel):
@@ -128,11 +134,16 @@ class LineIndex:
         for line_index, line in enumerate(self.lines):
             closest, _ = self._closest(vectors, line_index)
             near_lat, near_lon = _to_lat_lon(closest)
+            angles = np.arccos(np.clip(np.sum(vectors * closest, axis=-1), -1.0, 1.0))
+            spherical_km = angles * EARTH_RADIUS_KM
             for i, place in enumerate(places):
-                distance_m = _WGS84.Inverse(
-                    place.latitude, place.longitude, float(near_lat[i]), float(near_lon[i])
-                )["s12"]
-                distance_km = float(distance_m) / 1000.0
+                if spherical_km[i] > EXACT_WITHIN_KM:
+                    distance_km = float(spherical_km[i])
+                else:
+                    distance_m = _WGS84.Inverse(
+                        place.latitude, place.longitude, float(near_lat[i]), float(near_lon[i])
+                    )["s12"]
+                    distance_km = float(distance_m) / 1000.0
                 results[i].append(
                     PlanetaryLineProximity(
                         body=line.body,

@@ -91,7 +91,10 @@ def test_curved_line_distance_matches_brute_force(angle: Angle) -> None:
     ]
     results = LineIndex([line]).proximities(places)
     for place, (result,) in zip(places, results, strict=True):
-        assert result.distance_km == pytest.approx(brute_force_km(line, place), abs=0.1), place
+        expected = brute_force_km(line, place)
+        # Exact within EXACT_WITHIN_KM; spherical (within 0.5%) beyond it.
+        tolerance = 0.1 if expected < 1900 else expected * 0.006
+        assert result.distance_km == pytest.approx(expected, abs=tolerance), place
 
 
 def test_place_on_a_curved_line_is_near_zero() -> None:
@@ -146,3 +149,12 @@ def test_distance_is_never_euclidean_in_degrees() -> None:
     (result,) = line_proximities([line], Place(latitude=80.0, longitude=1.0))
     assert result.distance_km == pytest.approx(19.3, abs=0.5)
     assert result.distance_km < math.hypot(1.0, 0.0) * 111.0 / 4
+
+
+def test_far_lines_use_the_spherical_distance_within_half_a_percent() -> None:
+    line = make_line(meridian(0.0))
+    place = Place(latitude=10.0, longitude=60.0)  # about 6,500 km from the line
+    (result,) = line_proximities([line], place)
+    exact = brute_force_km(line, place)
+    assert result.distance_km > 2000
+    assert result.distance_km == pytest.approx(exact, rel=0.006)

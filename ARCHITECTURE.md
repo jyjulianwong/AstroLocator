@@ -623,13 +623,14 @@ flowchart TB
 
     subgraph aws["AWS eu-west-2"]
         APIGW["API Gateway HTTP API<br/>default throttle 10 rps<br/>POST /v1/chat 2 rps"]
-        CALC["Lambda calc (zip, 1 GB)"]
-        AGENT["Lambda agent (container, 1 GB)"]
+        CALC["Lambda calc (zip, 1769 MB)"]
+        AGENT["Lambda agent (container, 1769 MB)"]
         ART[("S3 artifacts<br/>calc zip")]
         ECR[("ECR<br/>agent image")]
         SSM[("SSM SecureStrings<br/>model keys")]
         CW[("CloudWatch logs and alarms")]
         SNS["SNS email alerts"]
+        WARM["EventBridge warm-up ping<br/>every 5 minutes"]
         STATE[("S3 + DynamoDB<br/>Terraform state and lock")]
     end
 
@@ -651,6 +652,8 @@ flowchart TB
     CALC --> CW
     AGENT --> CW
     CW --> SNS
+    WARM --> CALC
+    WARM --> AGENT
 ```
 
 | Where | What | Notes |
@@ -661,6 +664,12 @@ flowchart TB
 | SSM `/jyjulianwong-astloc/gemini_api_key`, `/openrouter_api_key` | Model keys | SecureStrings; an unused provider holds the placeholder `unset`. |
 | S3 + DynamoDB `jyjulianwong-astloc-terraform-*` | Terraform state and lock | Created once by `terraform/bootstrap`. |
 | Server memory | Reference scores per chart (LRU of 8) | Per warm container; no personal data in the key (the chart id hashes the instant, not the place). |
+
+**Cold starts.** The assistant's image (ADK) takes longer to start than API Gateway's 30 s allows
+for a cold first request, so: both Lambdas get a full vCPU (1769 MB), heavy start-up (services,
+timezone data, a first chart) runs in the init phase (`server/lambda_handler.py`), and an
+EventBridge rule pings both every 5 minutes to keep one container warm. A request that still
+hits a cold container returns a gateway 503/504, which the client explains and the person retries.
 
 Terraform lives in `terraform/` (main stack) and `terraform/bootstrap/` (state bucket, lock
 table, and the GitHub OIDC role; applied once by `scripts/bootstrap.sh`, so CI can't rewrite its
@@ -698,7 +707,8 @@ own permissions). The deploy workflows are inert until the repository variables
    lines. Bump `ENGINE_VERSION` whenever output can change.
 5. **Distance** (`geo/proximity.py`). Nearest vertex in 3-D unit-vector space (no antimeridian
    or pole special cases), refinement on the adjacent great-circle arcs, final distance by
-   `geographiclib` on WGS84. Brute force agrees within 0.1 km.
+   `geographiclib` on WGS84 for lines within 2,000 km, and the spherical distance beyond that (within
+   0.5%; such a line contributes under 0.05% to any score). Brute force agrees within 0.1 km up to 2,000 km.
 6. **Score** (`recommend/scoring.py`). Per rule: `x = weight * exp(-d / lambda)`. Same-valence
    lines combine as noisy-OR (`1 - prod(1 - x)`), so stacking saturates. *Affinity* and
    *friction* are reported separately; `net = affinity - friction_weight * friction` only

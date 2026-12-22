@@ -43,10 +43,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
+    // API Gateway answers 502/503/504 with a bare body when a Lambda is still starting or
+    // runs past its 30 s limit; say so plainly instead of showing a status code.
+    const busy = [502, 503, 504].includes(response.status);
     throw new ApiError(
       response.status,
-      detail.code ?? "error",
-      detail.message ?? `The service returned an error (${response.status}).`,
+      detail.code ?? (busy ? "busy" : "error"),
+      detail.message ??
+        (busy
+          ? "The service is waking up or busy. Wait a few seconds and try again."
+          : `The service returned an error (${response.status}).`),
       detail.candidates,
     );
   }

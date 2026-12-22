@@ -27,9 +27,11 @@ variable "alert_email" {
 }
 
 # Lambda sizing: the calc Lambda does numpy work on ~40 lines x ~300 cities per request.
+# 1769 MB is one full vCPU; below that Lambda gives a fraction of one, and the numpy and
+# geodesic work (and cold starts) slow down accordingly.
 variable "calc_lambda_memory_mb" {
   type    = number
-  default = 1024
+  default = 1769
 }
 
 # API Gateway HTTP APIs cut integrations off at 30 s; stay just under it.
@@ -83,7 +85,13 @@ variable "turnstile_secret" {
 
 variable "agent_lambda_memory_mb" {
   type    = number
-  default = 1024
+  default = 1769
+}
+
+variable "warm_ping_minutes" {
+  description = "How often EventBridge pings both Lambdas to keep one container warm (ADK's cold start is long). 0 turns it off."
+  type        = number
+  default     = 5
 }
 
 variable "agent_reserved_concurrency" {

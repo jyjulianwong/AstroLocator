@@ -324,6 +324,40 @@ resource "aws_lambda_permission" "apigateway_calc" {
 }
 
 # ---------------------------------------------------------------------------
+# Warm-up: a scheduled ping keeps one container of each Lambda warm. The assistant's image
+# takes longer to start than API Gateway's 30 s allows for a cold first request.
+# ---------------------------------------------------------------------------
+
+locals {
+  warm_targets = var.warm_ping_minutes > 0 ? {
+    calc  = aws_lambda_function.calc
+    agent = aws_lambda_function.agent
+  } : {}
+}
+
+resource "aws_cloudwatch_event_rule" "warm" {
+  count               = var.warm_ping_minutes > 0 ? 1 : 0
+  name                = "${local.scoped_prefix}-warm"
+  description         = "Keeps the calc and agent Lambdas warm"
+  schedule_expression = "rate(${var.warm_ping_minutes} minutes)"
+}
+
+resource "aws_cloudwatch_event_target" "warm" {
+  for_each = local.warm_targets
+  rule     = aws_cloudwatch_event_rule.warm[0].name
+  arn      = each.value.arn
+}
+
+resource "aws_lambda_permission" "warm" {
+  for_each      = local.warm_targets
+  statement_id  = "AllowEventBridgeWarm"
+  action        = "lambda:InvokeFunction"
+  function_name = each.value.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.warm[0].arn
+}
+
+# ---------------------------------------------------------------------------
 # Alerts: Lambda errors, to one SNS email topic.
 # ---------------------------------------------------------------------------
 

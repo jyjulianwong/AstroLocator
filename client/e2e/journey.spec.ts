@@ -227,3 +227,22 @@ test("the favicon and app icons are served and declared for every platform", asy
   // The old drawn SVG must be gone: a linked SVG would override the globe in modern browsers.
   expect((await request.get("/favicon.svg")).headers()["content-type"] ?? "").not.toContain("svg");
 });
+
+test("a gateway timeout from a cold start is explained, and the next try works", async ({ page }) => {
+  await readyChart(page);
+  let calls = 0;
+  await page.route("**/v1/chat", async (route) => {
+    calls += 1;
+    if (calls === 1) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: '{"message":"Service Unavailable"}' });
+    } else {
+      await route.fallback();
+    }
+  });
+  await page.getByLabel("Ask about your results").fill("Hello there");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "waking up or busy" })).toBeVisible();
+  await page.getByLabel("Ask about your results").fill("Hello again");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByTestId("assistant-message").last()).toContainText("Happy to help");
+});
