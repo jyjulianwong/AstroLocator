@@ -21,6 +21,11 @@ class JSONFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
         }
+        # Structured fields passed as `logger.info(msg, extra={"data": {...}})`. Callers must only
+        # put counts, names of tools and violation kinds here: never request or birth content.
+        data = getattr(record, "data", None)
+        if isinstance(data, dict):
+            payload["data"] = data
         if record.exc_info:
             payload["exc_info"] = self.formatException(record.exc_info)
         return json.dumps(payload)
