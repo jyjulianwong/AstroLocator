@@ -58,6 +58,13 @@ class TurnResult:
     llm_calls: int = 0
 
 
+def _blocking(violations: list[Violation]) -> list[Violation]:
+    """What makes a reply unacceptable. A citation id that no tool returned is cosmetic: the
+    reply's actual claims (distances, percentages, lines, places, promises) are checked on their
+    own, and `number_citations` drops the dangling marker, so it is repaired, not rejected."""
+    return [v for v in violations if v.kind != "unknown citation"]
+
+
 def _final_text(event: Event) -> str:
     if not event.content or not event.content.parts:
         return ""
@@ -111,7 +118,7 @@ async def run_turn(
         return reply
 
     reply = await ask(message)
-    violations: list[Violation] = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
+    violations = _blocking(check_reply(reply, ctx.ledger, ctx.directory, allowed_context))
     if violations or not reply.strip():
         logger.info(
             "reply failed grounding",
@@ -124,7 +131,7 @@ async def run_turn(
             "return, cite ids exactly as returned, and do not mention this correction."
         )
         reply = await ask(feedback)
-        violations = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
+        violations = _blocking(check_reply(reply, ctx.ledger, ctx.directory, allowed_context))
 
     if violations or not reply.strip():
         logger.info(

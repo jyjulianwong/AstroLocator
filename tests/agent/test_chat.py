@@ -123,3 +123,31 @@ def test_unknown_provider_is_rejected() -> None:
 
     with pytest.raises(ValueError, match="unknown model provider"):
         parse("mystery/model")
+
+
+async def test_a_made_up_citation_id_is_dropped_not_fatal(
+    make_context: Callable[[], AgentContext],
+) -> None:
+    ctx = make_context()
+
+    def answer(result: Latest) -> str:
+        real = first_evidence_id(result)
+        return f"Paris has these influences [{real}] and more [ev:invented:id]."
+
+    model = llm(("analyse_city", analyse), answer)
+    result = await run_turn(ctx, SETTINGS, model, [], "Tell me about Paris")
+    assert result.grounded
+    assert "invented" not in result.reply and "[ev:" not in result.reply
+    assert len(result.evidence) == 1
+    assert model.position == 2  # no retry was spent on it
+
+
+async def test_a_made_up_citation_does_not_excuse_a_made_up_figure(
+    make_context: Callable[[], AgentContext],
+) -> None:
+    ctx = make_context()
+    model = llm(
+        "Paris is 3 km from Saturn midheaven [ev:invented:id].", "Still 3 km [ev:invented:id]."
+    )
+    result = await run_turn(ctx, SETTINGS, model, [], "Paris?")
+    assert not result.grounded and result.reply == FALLBACK
