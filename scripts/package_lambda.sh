@@ -16,11 +16,12 @@ KERNEL="src/astrolocator/data/ephemeris/de440s.bsp"
 rm -rf build/package build/lambda.zip
 mkdir -p build/package
 
-# Dependencies pinned by uv.lock, as platform wheels only.
+# Dependencies pinned by uv.lock, as platform wheels only. geoip2fast is the exception: it
+# publishes no wheel, and building it is safe on any machine because it is pure Python.
 uv export --frozen --no-dev --no-emit-project --extra calc --extra server \
   --no-hashes -o build/requirements.txt >/dev/null
 uv pip install --target build/package \
-  --python-version 3.12 --python-platform x86_64-manylinux_2_28 --only-binary :all: \
+  --python-version 3.12 --python-platform x86_64-manylinux_2_28 --only-binary :all: --no-binary geoip2fast \
   -r build/requirements.txt
 
 # The project itself, copied as-is (this includes the git-ignored ephemeris kernel).

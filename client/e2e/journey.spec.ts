@@ -246,3 +246,26 @@ test("a gateway timeout from a cold start is explained, and the next try works",
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("assistant-message").last()).toContainText("Happy to help");
 });
+
+test("a restriction from the API replaces the app with the error page", async ({ page }) => {
+  // The body the server sends (src/astrolocator/server/restrictions.py); locally it never refuses.
+  await page.route("**/v1/framework", (route) =>
+    route.fulfill({
+      status: 403,
+      json: {
+        detail: {
+          restricted: true,
+          code: "region_blocked",
+          title: "Not available in your region",
+          message: "AstroLocator is currently only available in the United Kingdom.",
+        },
+      },
+    }),
+  );
+  await page.goto("/");
+
+  await expect(page.getByRole("alert")).toContainText("Not available in your region");
+  await expect(page.getByLabel("Date of birth")).toHaveCount(0);
+  await page.waitForTimeout(800); // let the entrance animation finish
+  await page.screenshot({ path: "e2e-results/restricted.png" });
+});

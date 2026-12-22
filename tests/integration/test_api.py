@@ -48,7 +48,7 @@ def client() -> Iterator[TestClient]:
         geocoder=Geocoder(client=httpx.Client(transport=httpx.MockTransport(geocoder_stub))),
     )
     app.dependency_overrides[get_services] = lambda: stubbed
-    yield TestClient(app)
+    yield TestClient(app, client=("81.2.69.142", 50000))
     app.dependency_overrides.clear()
 
 

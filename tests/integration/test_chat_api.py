@@ -21,7 +21,7 @@ def scripted(*steps: Any) -> ScriptedLlm:
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    yield TestClient(app)
+    yield TestClient(app, client=("81.2.69.142", 50000))
     app.dependency_overrides.clear()
 
 

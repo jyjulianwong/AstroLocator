@@ -238,6 +238,7 @@ calc = [
 ]
 server = [
     { name = "fastapi" },
+    { name = "geoip2fast" },
     { name = "mangum" },
 ]
 
@@ -258,6 +259,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", marker = "extra == 'server'", specifier = ">=0.115,<1.0" },
     { name = "geographiclib", marker = "extra == 'calc'", specifier = ">=2.0,<3.0" },
+    { name = "geoip2fast", marker = "extra == 'server'", specifier = ">=1.2,<2.0" },
     { name = "google-adk", marker = "extra == 'agent'", specifier = ">=2.16,<3.0" },
     { name = "google-genai", marker = "extra == 'agent'", specifier = ">=3.0,<4.0" },
     { name = "httpx", marker = "extra == 'calc'", specifier = ">=0.27,<1.0" },
@@ -981,6 +983,12 @@ sdist = { url = "https://files.pythonhosted.org/packages/df/78/4892343230a9d29fa
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/b3/802576f2ea5dcb48501bb162e4c7b7b3ca5654a42b2c968ef98a797a4c79/geographiclib-2.1-py3-none-any.whl", hash = "sha256:e2a873b9b9e7fc38721ad73d5f4e6c9ed140d428a339970f505c07056997d40b", size = 40740, upload-time = "2025-08-21T21:34:24.955Z" },
 ]
+
+[[package]]
+name = "geoip2fast"
+version = "1.2.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/07/2a346a6a3294e1a1f6c1852f17ae555160d6f41d8636ea00c2ae0a89a8ec/geoip2fast-1.2.2.tar.gz", hash = "sha256:38815700cedfeb197d51b4b8733b0d4f7965b36de15147c125527124f8b45d6b", size = 9655302, upload-time = "2024-06-21T04:59:04.978Z" }
 
 [[package]]
 name = "google-adk"

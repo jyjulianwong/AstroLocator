@@ -7,3 +7,6 @@
   Fetched by `scripts/fetch_ephemeris.py`.
 - Place search for arbitrary locations uses the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
   (built on GeoNames; CC BY 4.0).
+- IP-to-country lookup uses the database bundled with [geoip2fast](https://github.com/rabuchaim/geoip2fast).
+  It includes GeoLite2 data created by MaxMind, available from
+  [maxmind.com](https://www.maxmind.com).

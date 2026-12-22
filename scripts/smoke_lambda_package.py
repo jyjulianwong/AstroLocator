@@ -10,8 +10,13 @@ wheel. Runs on Linux x86_64 (the Lambda platform), so it works in CI, not on a M
 import json
 import sys
 
+UK_IP = "81.2.69.142"
+US_IP = "8.8.8.8"
 
-def event(method: str, path: str, body: dict[str, object] | None = None) -> dict[str, object]:
+
+def event(
+    method: str, path: str, body: dict[str, object] | None = None, ip: str = UK_IP
+) -> dict[str, object]:
     return {
         "version": "2.0",
         "routeKey": "$default",
@@ -22,7 +27,7 @@ def event(method: str, path: str, body: dict[str, object] | None = None) -> dict
             "http": {
                 "method": method,
                 "path": path,
-                "sourceIp": "127.0.0.1",
+                "sourceIp": ip,
                 "protocol": "HTTP/1.1",
             },
             "stage": "$default",
@@ -68,6 +73,12 @@ def main(package_dir: str) -> int:
         ),
     ]
     failed = 0
+    refused = handler(event("GET", "/v1/framework", ip=US_IP), None)  # type: ignore[arg-type]
+    good = refused["statusCode"] == 403
+    print(
+        f"{'ok  ' if good else 'FAIL'} GET /v1/framework from outside the UK -> {refused['statusCode']}"
+    )
+    failed += not good
     for name, request, ok in checks:
         response = handler(request, None)  # type: ignore[arg-type]
         body = json.loads(response["body"])

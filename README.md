@@ -33,6 +33,12 @@ Live at <https://astrolocator.jyjwong.com> (eu-west-2 on AWS, GitHub Pages for t
 | Interpretation rules (v0.1.0) | Draft, unvalidated: awaiting the owner's review |
 | Not enabled | Cloudflare Turnstile (chat is open to anyone with the link, limited to 2 requests per second); no AWS budget alert (by design) |
 
+## Restrictions
+
+The API is limited to UK IP addresses. Who is refused, and what they are told, is all in
+[src/astrolocator/server/restrictions.py](src/astrolocator/server/restrictions.py); the client
+shows whatever that sends. Loopback and private addresses are let through for local development.
+
 ## Develop
 
 ```bash

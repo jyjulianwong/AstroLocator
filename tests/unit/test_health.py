@@ -5,7 +5,7 @@ from astrolocator.server.app import app
 
 
 def test_health() -> None:
-    response = TestClient(app).get("/v1/health")
+    response = TestClient(app, client=("81.2.69.142", 50000)).get("/v1/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 

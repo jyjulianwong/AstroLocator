@@ -87,6 +87,7 @@ model provider down, and the calc zip stays small and fast to start.
 | The model never calculates or ranks | Every number and ranking comes from a tool; `agent/grounding.py` rejects replies stating figures, lines or places no tool returned. |
 | A2UI cards are built by code from tool results | The model decides *that* a card appears; it never writes UI or the numbers on it. |
 | Every astrological assumption is data | Weights, valences, themes, decay, tiers live in `data/interpretation/*.yaml`, versioned and hashed; changing them never changes a chart or `chart_id`. |
+| Who may use the API is decided only in `server/restrictions.py`, which also words the refusal | One place to edit; the client shows the same error page for every rule. The caller's IP comes from API Gateway, never from a request header. |
 | Birth details are never stored or logged server-side | Requests carry them in POST bodies; responses return the UTC instant and zone, not the place; no access logging; a test asserts the place never appears in a response or in logs. |
 
 ---
@@ -406,8 +407,17 @@ classDiagram
         empty secret disables the check
     }
 
+    class restrictions {
+        <<module>>
+        RULES : georestriction
+        check(ip) Restriction or None
+        apply_restrictions(app) : 403 before any route
+    }
+
     main --> app
     agent_main --> agent_app
+    app --> restrictions
+    agent_app --> restrictions
     app --> routes
     agent_app --> routes
     agent_app --> chat_routes
@@ -750,7 +760,7 @@ src/astrolocator/
 ├── agent/        guide, tools, ledger, grounding, a2ui_messages, providers,
 │                 chat, evaluation, prompts/system.md
 ├── server/       app, main (calc Lambda), agent_app, agent_main (agent Lambda),
-│                 routes, chat, schemas, services, turnstile
+│                 routes, chat, schemas, services, turnstile, restrictions
 └── data/         cities.csv, interpretation/v0.1.0.yaml, ephemeris/ (kernel git-ignored,
                   SHA-256 committed), ATTRIBUTION.md
 client/           Vite + React + TypeScript + Tailwind (src/, e2e/)
