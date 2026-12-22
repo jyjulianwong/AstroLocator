@@ -84,3 +84,25 @@ def test_numbered_citations_in_order_of_first_use() -> None:
 
 def test_strip_citations_for_history() -> None:
     assert strip_citations("Strong [3] and clear [ev:x:y] here.") == "Strong and clear here."
+
+
+def kinds_for(reply: str, led: EvidenceLedger) -> list[str]:
+    return [v.kind for v in check_reply(reply, led, DIRECTORY, "")]
+
+
+def test_several_ids_in_one_bracket_are_understood() -> None:
+    led = ledger()
+    led.add(Evidence("ev:b", "B"))
+    reply = "Both apply [ev:paris-fr:career.sun.MC, ev:b]."
+    assert kinds_for(reply, led) == []
+    text, cited = number_citations(reply, led)
+    assert text == "Both apply [1][2]."
+    assert cited == [(1, "ev:paris-fr:career.sun.MC"), (2, "ev:b")]
+
+
+def test_an_unknown_id_inside_a_group_is_still_caught() -> None:
+    assert kinds("Fine [ev:paris-fr:career.sun.MC, ev:made-up]") == ["unknown citation"]
+
+
+def test_grouped_citations_are_stripped_from_history() -> None:
+    assert strip_citations("Both [ev:a, ev:b] apply [2].") == "Both apply."

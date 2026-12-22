@@ -21,7 +21,9 @@ from astrolocator.agent.ledger import EvidenceLedger
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import CityDirectory, fold
 
-_CITATION = re.compile(r"\[(ev:[^\]\s]+)\]")
+# One bracket may hold several ids ("[ev:a, ev:b]"): models do that even when told not to.
+_CITATION = re.compile(r"\[(ev:[^\]]+)\]")
+_SEPARATORS = re.compile(r"[,;\s]+")
 _KM = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:km|kilomet(?:re|er)s?)\b", re.IGNORECASE)
 _PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%")
 _BODIES = "|".join(b.value for b in Body)
@@ -61,6 +63,10 @@ def _words(text: str) -> str:
     return " " + " ".join(re.findall(r"[a-z0-9]+", fold(text))) + " "
 
 
+def _ids(group: str) -> list[str]:
+    return [part for part in _SEPARATORS.split(group.strip()) if part]
+
+
 def _numbers(pattern: re.Pattern[str], text: str) -> list[float]:
     return [float(m.group(1).replace(",", "")) for m in pattern.finditer(text)]
 
@@ -75,11 +81,12 @@ def check_reply(
     reply may repeat without a tool call."""
     violations: list[Violation] = []
 
-    for evidence_id in _CITATION.findall(reply):
-        if evidence_id not in ledger.evidence:
-            violations.append(
-                Violation("unknown citation", f"[ev:{evidence_id}] was not returned by a tool")
-            )
+    for group in _CITATION.findall(reply):
+        for evidence_id in _ids(group):
+            if evidence_id not in ledger.evidence:
+                violations.append(
+                    Violation("unknown citation", f"[{evidence_id}] was not returned by a tool")
+                )
 
     stripped = _CITATION.sub("", reply)
     context_km = _numbers(_KM, allowed_context)
@@ -130,15 +137,17 @@ def check_reply(
 
 
 def number_citations(reply: str, ledger: EvidenceLedger) -> tuple[str, list[tuple[int, str]]]:
-    """Replaces `[ev:id]` with `[n]` in order of first use; returns the ids by number."""
+    """Replaces `[ev:id]` (or `[ev:a, ev:b]`) with `[n]` markers in order of first use; returns
+    the ids by number."""
     order: dict[str, int] = {}
 
     def swap(match: re.Match[str]) -> str:
-        evidence_id = match.group(1)
-        if evidence_id not in ledger.evidence:
-            return ""
-        number = order.setdefault(evidence_id, len(order) + 1)
-        return f"[{number}]"
+        numbers = [
+            order.setdefault(evidence_id, len(order) + 1)
+            for evidence_id in _ids(match.group(1))
+            if evidence_id in ledger.evidence
+        ]
+        return "".join(f"[{n}]" for n in dict.fromkeys(numbers))
 
     text = _CITATION.sub(swap, reply)
     text = re.sub(r"\s+([.,;:])", r"\1", text)
@@ -147,4 +156,4 @@ def number_citations(reply: str, ledger: EvidenceLedger) -> tuple[str, list[tupl
 
 def strip_citations(text: str) -> str:
     """Display markers ([3]) and raw citations out of text fed back to the model."""
-    return re.sub(r"\s*\[(?:ev:[^\]\s]+|\d{1,2})\]", "", text)
+    return re.sub(r"\s*\[(?:ev:[^\]]+|\d{1,2})\]", "", text)
