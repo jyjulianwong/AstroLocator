@@ -152,7 +152,7 @@ def test_recommend_best(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert [r["rank"] for r in body["ranked"]] == [1, 2, 3]
-    assert body["framework_version"] == "0.1.0"
+    assert body["framework_version"] == "0.1.1"
     assert "pareto" not in body
     contribution = body["ranked"][0]["analysis"]["objectives"]["career"]["score"]["contributions"][
         0
@@ -287,7 +287,7 @@ def test_cities_search_and_get(client: TestClient) -> None:
 
 def test_framework_endpoint(client: TestClient) -> None:
     body = client.get("/astrocartography/v1/framework").json()
-    assert body["version"] == "0.1.0" and len(body["hash"]) == 64 and body["rules"]
+    assert body["version"] == "0.1.1" and len(body["hash"]) == 64 and body["rules"]
 
 
 def test_geocode(client: TestClient) -> None:

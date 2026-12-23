@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from astrolocator.astro.bodies import Angle, Body
 
-DEFAULT_FRAMEWORK = "v0.1.0.yaml"
+DEFAULT_FRAMEWORK = "v0.1.1.yaml"
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 

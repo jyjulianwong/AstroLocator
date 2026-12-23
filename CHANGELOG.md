@@ -2,6 +2,10 @@
 
 Dated entries, newest first. No release versioning.
 
+## 2026-12-23
+
+- Interpretation framework v0.1.1, after a desk review of v0.1.0 against published astrocartography sources (Jim Lewis's tradition via secondary guides, Astro.com). Corrections are listed at the top of `v0.1.1.yaml`: the decay length goes from 250 to 400 km, because the documented orb (about 300 miles standard, up to 700) was far wider than v0.1.0 modelled; Saturn DC and IC, and Neptune MC and Pluto MC, gain the supportive side every source gives them; and the Astro.com source claim is removed, because its pages give no per-line readings. Rankings and result hashes change. v0.1.0 is kept unchanged and marked superseded. Status stays `draft-unvalidated`: no controlled study of astrocartography exists, and the owner has not yet signed off.
+
 ## 2026-12-22
 
 - The form asks for an optional name, shown on the chart and the PDF report. It stays in the browser and is never sent to the API or the model.

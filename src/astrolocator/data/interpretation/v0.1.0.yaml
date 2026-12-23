@@ -1,4 +1,6 @@
-# AstroLocator interpretation framework.
+# AstroLocator interpretation framework, v0.1.0. SUPERSEDED by v0.1.1 after a desk review
+# on 2026-12-23 (see the corrections at the top of v0.1.1.yaml). Kept unchanged, so its hash
+# stays reproducible for results that pinned it.
 #
 # STATUS: draft, UNVALIDATED. These are traditional astrocartography readings (broadly the
 # Jim Lewis / Astro*Carto*Graphy tradition and the interpretation texts of Astro.com and

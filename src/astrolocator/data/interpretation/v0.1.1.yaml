@@ -1,0 +1,152 @@
+# AstroLocator interpretation framework, v0.1.1.
+#
+# CORRECTIONS TO v0.1.0 (desk review against published sources, 2026-12-23):
+#  1. Decay: lambda_km 250 -> 400. The documented orb of influence is much wider than v0.1.0
+#     modelled. Jim Lewis first used 300-400 miles (480-640 km) either side of a line, later
+#     up to 700 miles (1,120 km); Ken Irving put the standard at ~300 miles (~480 km); Astro.com
+#     says at least 150 miles (240 km); other guides say 200-300 miles. At lambda 250 a line
+#     300 miles away kept only 15% of its weight and 700 miles away 1%, so it treated the
+#     conventional range as almost no influence. At lambda 400 these are 30% and 6%, and a line
+#     100 miles (160 km) away still keeps 67%. Still a modelling choice: sources give no curve,
+#     only that influence "gradually rises to a peak" and fades with distance.
+#  2. Saturn was one-sided on two angles. Saturn DC and Saturn IC had only challenging rules, but
+#     every source reads them as mixed: commitment and lasting partnership (DC), security,
+#     property and building long-term foundations (IC), alongside the heavy side. Added
+#     love.saturn.DC.supportive (0.25) and home.saturn.IC.supportive (0.3).
+#  3. Neptune MC and Pluto MC had only challenging rules, but are read as mixed (creative, healing
+#     or spiritual vocations; power and influence). Added career.neptune.MC.supportive (0.3) and
+#     career.pluto.MC.supportive (0.3).
+#  4. Provenance corrected. v0.1.0 cited "the interpretation texts of Astro.com and Astro-Seek".
+#     Astro.com's astrocartography pages give no per-line readings (only the orb, the latitude
+#     caveat and a warning not to decide a move on the map alone), so they are not a source for
+#     any rule. The rule table rests on Jim Lewis's tradition as summarised by modern secondary
+#     guides, which agree on angle and planet themes but disagree on details.
+# Rows that were checked and left unchanged: every other weight, theme and valence. The rules
+# are consistent with the secondary consensus, which is itself anecdotal.
+#
+# NOT MODELLED (known limits, unchanged): the east/west-of-line distinction (Lewis reads a
+# planet as more dynamic west of its line and more internal east of it); Chiron and lunar-node
+# lines (used by some practitioners); parans (line crossings); the natal condition of each
+# planet, which practitioners say changes what its line does; and the birth-time sensitivity
+# (a 15-minute error moves lines by ~400 km east/west; the engine's stability check covers it).
+#
+# SOURCES for the 2026-12-23 desk review (all read on that date; none is evidence, see STATUS):
+#  Orb and distance decay (correction 1):
+#   - https://astrocartography.uk/acgorbs.htm  (Lewis 300-400 mi, later up to 700 mi; Irving ~300 mi)
+#   - https://www.astro.com/cgi/xa.cgi/faq/fq_fh_ac_trav_e.htm?lang=e  (at least 150 mi / 250 km)
+#   - https://www.astro.com/cgi/xa.cgi/faq/fq_fh_ac_maps_s.htm?lang=e  (150 mi / 240 km; birth-time and latitude caveats)
+#   - https://kerykeion.net/content/learn-astrology/guide-reading-astrocartography  (200-300 mi)
+#   - https://cosmosdaily.co/studies/planetary-astrocartography-lines-meaning  (bands to 700 mi; modern practice 300-500 mi)
+#  Per-line readings and valence (corrections 2 and 3, and the unchanged rows):
+#   - https://cosmosdaily.co/studies/planetary-astrocartography-lines-meaning  (all 10 planets x 4 angles)
+#   - https://kerykeion.net/content/learn-astrology/astrocartography-saturn-ic-line
+#   - https://kerykeion.net/content/learn-astrology/astrocartography-moon-ic-line
+#   - https://www.almanac.com/astrocartography-maps-best-places-live-or-visit
+#   - https://www.amysuto.com/desk-of-amy-suto/astrocartography-lines
+#   - https://myastrodiary.com/diary/astrocartography-lines-meaning
+#   - https://kimmott.com/planetary-lines-astrocartography/  (angle and planet keywords only)
+#  Background, line definition and the absence of testing:
+#   - https://en.wikipedia.org/wiki/Astrocartography  (Locational astrology)
+#   - https://en.wikipedia.org/wiki/Jim_Lewis_(astrologer)
+#  Not read: Lewis's own books (The Psychology of Astro*Carto*Graphy, with Irving; The
+#  Astro*Carto*Graphy Book of Maps, with Guttman) and Astro-Seek. The Carlson (Nature, 1985)
+#  result cited in STATUS is from the reviewer's general knowledge, not from a fetched source.
+#
+# STATUS: draft, UNVALIDATED. These are traditional astrocartography readings, written down as
+# configurable product decisions, not as established facts. No controlled study of
+# astrocartography was found, and controlled tests of astrology generally (e.g. Carlson, Nature,
+# 1985) found no predictive validity beyond chance. The desk review above checked the rules
+# against published conventions only; it is not validation and is not the owner's sign-off.
+# Weights are relative importance of a line for an objective (0-1], chosen by hand:
+# ~0.9 primary, ~0.5 secondary, ~0.3 minor. They are NOT probabilities. Every number here is
+# intended to be reviewed and changed by the owner. Any edit changes the framework hash.
+version: 0.1.1
+status: draft-unvalidated
+
+# Influence of a line fades with distance as exp(-d / lambda_km). lambda is a modelling
+# choice, not an established range of astrological effect (see correction 1 above).
+decay:
+  kind: exponential
+  lambda_km: 400
+# Bands used only to group distances for display.
+presentation_bands_km: [100, 200, 300]
+# Lines of the same valence combine as 1 - prod(1 - x): stacking saturates below 1.
+combine: noisy_or
+# Net ranking score = affinity - friction_weight * friction.
+friction_weight: 0.5
+# Tier thresholds on the percentile of a city's affinity among the reference cities.
+tiers:
+  - {name: strong, min_percentile: 95}
+  - {name: moderate, min_percentile: 80}
+  - {name: subtle, min_percentile: 50}
+  - {name: not_indicated, min_percentile: 0}
+
+objectives:
+  career: {label: Career and professional development}
+  love: {label: Love and relationships}
+  home: {label: Home, family and emotional wellbeing}
+  growth: {label: Personal development and self-discovery}
+
+rules:
+  # --- career ---
+  - {id: career.sun.MC.supportive, objective: career, body: sun, angle: MC, valence: supportive, weight: 0.9, theme: "visibility, recognition and authority"}
+  - {id: career.jupiter.MC.supportive, objective: career, body: jupiter, angle: MC, valence: supportive, weight: 0.9, theme: "growth, opportunity and a good reputation"}
+  - {id: career.venus.MC.supportive, objective: career, body: venus, angle: MC, valence: supportive, weight: 0.7, theme: "charm, favourable recognition, creative or relational work"}
+  - {id: career.mercury.MC.supportive, objective: career, body: mercury, angle: MC, valence: supportive, weight: 0.6, theme: "communication, trade, commerce and networking"}
+  - {id: career.moon.MC.supportive, objective: career, body: moon, angle: MC, valence: supportive, weight: 0.4, theme: "public-facing work and popularity"}
+  - {id: career.sun.AC.supportive, objective: career, body: sun, angle: AC, valence: supportive, weight: 0.4, theme: "confidence and taking the lead"}
+  - {id: career.jupiter.AC.supportive, objective: career, body: jupiter, angle: AC, valence: supportive, weight: 0.4, theme: "optimism and doors opening"}
+  - {id: career.mars.MC.supportive, objective: career, body: mars, angle: MC, valence: supportive, weight: 0.5, theme: "drive, ambition and competitive energy"}
+  - {id: career.mars.MC.challenging, objective: career, body: mars, angle: MC, valence: challenging, weight: 0.5, theme: "conflict with authority and burnout"}
+  - {id: career.saturn.MC.supportive, objective: career, body: saturn, angle: MC, valence: supportive, weight: 0.4, theme: "discipline, mastery and long-term achievement"}
+  - {id: career.saturn.MC.challenging, objective: career, body: saturn, angle: MC, valence: challenging, weight: 0.7, theme: "heavy responsibility and slow or delayed recognition"}
+  - {id: career.uranus.MC.supportive, objective: career, body: uranus, angle: MC, valence: supportive, weight: 0.4, theme: "innovation and unconventional paths"}
+  - {id: career.uranus.MC.challenging, objective: career, body: uranus, angle: MC, valence: challenging, weight: 0.4, theme: "instability and abrupt career change"}
+  - {id: career.pluto.MC.challenging, objective: career, body: pluto, angle: MC, valence: challenging, weight: 0.5, theme: "power struggles and intense pressure"}
+  - {id: career.pluto.MC.supportive, objective: career, body: pluto, angle: MC, valence: supportive, weight: 0.3, theme: "power, influence and crisis or healing work"}
+  - {id: career.neptune.MC.challenging, objective: career, body: neptune, angle: MC, valence: challenging, weight: 0.5, theme: "unclear direction and disillusionment"}
+  - {id: career.neptune.MC.supportive, objective: career, body: neptune, angle: MC, valence: supportive, weight: 0.3, theme: "creative, healing or spiritual vocations"}
+  # --- love ---
+  - {id: love.venus.DC.supportive, objective: love, body: venus, angle: DC, valence: supportive, weight: 0.95, theme: "romance, attraction and harmonious partnership"}
+  - {id: love.venus.AC.supportive, objective: love, body: venus, angle: AC, valence: supportive, weight: 0.5, theme: "charm, social ease and attracting others"}
+  - {id: love.jupiter.DC.supportive, objective: love, body: jupiter, angle: DC, valence: supportive, weight: 0.7, theme: "generous, beneficial partners"}
+  - {id: love.moon.DC.supportive, objective: love, body: moon, angle: DC, valence: supportive, weight: 0.6, theme: "emotional closeness and nurturing partners"}
+  - {id: love.sun.DC.supportive, objective: love, body: sun, angle: DC, valence: supportive, weight: 0.5, theme: "meeting strong, vital partners"}
+  - {id: love.mercury.DC.supportive, objective: love, body: mercury, angle: DC, valence: supportive, weight: 0.3, theme: "communication and intellectual rapport"}
+  - {id: love.jupiter.AC.supportive, objective: love, body: jupiter, angle: AC, valence: supportive, weight: 0.3, theme: "openness and social opportunity"}
+  - {id: love.mars.DC.supportive, objective: love, body: mars, angle: DC, valence: supportive, weight: 0.3, theme: "passion and chemistry"}
+  - {id: love.mars.DC.challenging, objective: love, body: mars, angle: DC, valence: challenging, weight: 0.6, theme: "conflict, arguments and volatility"}
+  - {id: love.saturn.DC.challenging, objective: love, body: saturn, angle: DC, valence: challenging, weight: 0.7, theme: "coldness, duty over joy and delay"}
+  - {id: love.saturn.DC.supportive, objective: love, body: saturn, angle: DC, valence: supportive, weight: 0.25, theme: "commitment, loyalty and lasting, serious partnership"}
+  - {id: love.pluto.DC.challenging, objective: love, body: pluto, angle: DC, valence: challenging, weight: 0.6, theme: "power struggles, obsession and intensity"}
+  - {id: love.uranus.DC.challenging, objective: love, body: uranus, angle: DC, valence: challenging, weight: 0.5, theme: "instability and short-lived or unconventional bonds"}
+  - {id: love.neptune.DC.challenging, objective: love, body: neptune, angle: DC, valence: challenging, weight: 0.5, theme: "idealisation, deception and unclear boundaries"}
+  # --- home ---
+  - {id: home.moon.IC.supportive, objective: home, body: moon, angle: IC, valence: supportive, weight: 0.95, theme: "belonging, emotional security and family ties"}
+  - {id: home.venus.IC.supportive, objective: home, body: venus, angle: IC, valence: supportive, weight: 0.8, theme: "a harmonious, comfortable home life"}
+  - {id: home.jupiter.IC.supportive, objective: home, body: jupiter, angle: IC, valence: supportive, weight: 0.8, theme: "abundance, a growing family and generous roots"}
+  - {id: home.sun.IC.supportive, objective: home, body: sun, angle: IC, valence: supportive, weight: 0.6, theme: "a strong sense of self at home and family pride"}
+  - {id: home.mercury.IC.supportive, objective: home, body: mercury, angle: IC, valence: supportive, weight: 0.3, theme: "a lively household, study and writing at home"}
+  - {id: home.saturn.IC.challenging, objective: home, body: saturn, angle: IC, valence: challenging, weight: 0.8, theme: "a cold, restrictive or lonely home life and family duty"}
+  - {id: home.saturn.IC.supportive, objective: home, body: saturn, angle: IC, valence: supportive, weight: 0.3, theme: "long-term security, property and solid foundations"}
+  - {id: home.mars.IC.challenging, objective: home, body: mars, angle: IC, valence: challenging, weight: 0.6, theme: "domestic conflict and restlessness"}
+  - {id: home.pluto.IC.challenging, objective: home, body: pluto, angle: IC, valence: challenging, weight: 0.6, theme: "family upheaval and deep transformation of roots"}
+  - {id: home.uranus.IC.challenging, objective: home, body: uranus, angle: IC, valence: challenging, weight: 0.6, theme: "instability and frequent moves"}
+  - {id: home.neptune.IC.challenging, objective: home, body: neptune, angle: IC, valence: challenging, weight: 0.4, theme: "confusion and unclear boundaries at home"}
+  # --- growth ---
+  - {id: growth.sun.AC.supportive, objective: growth, body: sun, angle: AC, valence: supportive, weight: 0.9, theme: "vitality, identity and self-expression"}
+  - {id: growth.jupiter.AC.supportive, objective: growth, body: jupiter, angle: AC, valence: supportive, weight: 0.8, theme: "optimism, learning and expansion"}
+  - {id: growth.uranus.AC.supportive, objective: growth, body: uranus, angle: AC, valence: supportive, weight: 0.7, theme: "independence, reinvention and freedom"}
+  - {id: growth.uranus.AC.challenging, objective: growth, body: uranus, angle: AC, valence: challenging, weight: 0.3, theme: "restlessness and instability"}
+  - {id: growth.pluto.AC.supportive, objective: growth, body: pluto, angle: AC, valence: supportive, weight: 0.6, theme: "deep transformation and personal power"}
+  - {id: growth.pluto.AC.challenging, objective: growth, body: pluto, angle: AC, valence: challenging, weight: 0.5, theme: "intensity, upheaval and crisis"}
+  - {id: growth.venus.AC.supportive, objective: growth, body: venus, angle: AC, valence: supportive, weight: 0.4, theme: "self-worth and confidence"}
+  - {id: growth.mercury.AC.supportive, objective: growth, body: mercury, angle: AC, valence: supportive, weight: 0.4, theme: "curiosity, learning and communication"}
+  - {id: growth.moon.AC.supportive, objective: growth, body: moon, angle: AC, valence: supportive, weight: 0.3, theme: "emotional awareness and sensitivity"}
+  - {id: growth.neptune.AC.supportive, objective: growth, body: neptune, angle: AC, valence: supportive, weight: 0.4, theme: "imagination and spirituality"}
+  - {id: growth.neptune.AC.challenging, objective: growth, body: neptune, angle: AC, valence: challenging, weight: 0.4, theme: "escapism and loss of direction"}
+  - {id: growth.saturn.AC.supportive, objective: growth, body: saturn, angle: AC, valence: supportive, weight: 0.4, theme: "discipline and maturity"}
+  - {id: growth.saturn.AC.challenging, objective: growth, body: saturn, angle: AC, valence: challenging, weight: 0.6, theme: "heaviness, self-doubt and restriction"}
+  - {id: growth.mars.AC.supportive, objective: growth, body: mars, angle: AC, valence: supportive, weight: 0.5, theme: "energy, courage and initiative"}
+  - {id: growth.mars.AC.challenging, objective: growth, body: mars, angle: AC, valence: challenging, weight: 0.4, theme: "aggression, accidents and conflict"}
+  - {id: growth.sun.MC.supportive, objective: growth, body: sun, angle: MC, valence: supportive, weight: 0.3, theme: "a sense of purpose"}

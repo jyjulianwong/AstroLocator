@@ -30,7 +30,7 @@ Live at <https://astrolocator.jyjwong.com> (eu-west-2 on AWS, GitHub Pages for t
 | Calculation engine, geospatial, recommendations, API | Live; validated against JPL Horizons, Swiss Ephemeris and Skyfield |
 | Client (map, rankings, city detail, compare, chat) | Live; Playwright tests run the real backend |
 | Assistant | Live on Gemini; 16 of 16 golden questions pass against the deployed API |
-| Interpretation rules (v0.1.0) | Draft, unvalidated: awaiting the owner's review |
+| Interpretation rules (v0.1.1) | Draft, unvalidated: desk-reviewed against published sources (corrections in v0.1.1), awaiting the owner's review |
 | Not enabled | Cloudflare Turnstile (chat is open to anyone with the link, limited to 2 requests per second); no AWS budget alert (by design) |
 
 Two services sit behind one API Gateway, each with its own docs and health check:

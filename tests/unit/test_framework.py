@@ -29,7 +29,7 @@ def edited(**changes: object) -> str:
 
 def test_default_framework_loads_and_covers_every_line() -> None:
     framework = load_framework()
-    assert framework.version == "0.1.0"
+    assert framework.version == "0.1.1"
     assert framework.status == "draft-unvalidated"  # honest label until the owner signs off
     assert set(framework.objectives) == {"career", "love", "home", "growth"}
     assert framework.used_lines() == {(b, a) for b in Body for a in Angle}

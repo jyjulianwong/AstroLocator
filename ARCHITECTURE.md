@@ -505,7 +505,7 @@ flowchart TD
 
     CH --> PROX["LineIndex.proximities<br/>distance from each city to each line<br/>(WGS84 geodesic)"]
     CITIES[("cities.csv<br/>278 reference cities")] --> PROX
-    FW[("interpretation v0.1.0.yaml<br/>versioned, hashed")] --> SCORE
+    FW[("interpretation v0.1.1.yaml<br/>versioned, hashed")] --> SCORE
     PROX --> SCORE["score_place<br/>weight x exp(-d / lambda)<br/>noisy-OR per valence"]
     SCORE --> RANK["RecommendationEngine<br/>percentiles and tiers<br/>best, balanced, custom, Pareto"]
     RANK --> PANEL["Chart panel<br/>overview, rankings, city detail, compare"]
@@ -757,7 +757,7 @@ src/astrolocator/
 │                 chat, evaluation, prompts/system.md
 ├── servers/      common/ (app factory, restrictions, lambda_handler, services, errors,
 │                 schemas), astrocartography/ and agent/ (main, app, routes, ...), dev.py
-└── data/         cities.csv, interpretation/v0.1.0.yaml, ephemeris/ (kernel git-ignored,
+└── data/         cities.csv, interpretation/v0.1.1.yaml, ephemeris/ (kernel git-ignored,
                   SHA-256 committed), ATTRIBUTION.md
 client/           Vite + React + TypeScript + Tailwind (src/, e2e/)
 terraform/        main stack; bootstrap/ (state, lock, GitHub OIDC role)

@@ -75,7 +75,7 @@ def test_analysis_carries_versions_and_all_lines(
 ) -> None:
     analysis = engine.analyse_place(chart, custom_place_ref(51.5, -0.12, "London"))
     assert analysis.chart_id == chart.chart_id
-    assert analysis.framework_version == "0.1.0"
+    assert analysis.framework_version == "0.1.1"
     assert len(analysis.framework_hash) == 64
     assert len(analysis.proximities) == 40
     distances = [p.distance_km for p in analysis.proximities]
