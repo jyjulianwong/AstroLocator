@@ -300,3 +300,31 @@ test("asking the assistant for an export downloads the report", async ({ page })
   expect((await downloading).suggestedFilename()).toBe("astrolocator-report.pdf");
   await expect(page.getByTestId("chat-report").getByRole("link", { name: "Download PDF" })).toBeVisible();
 });
+
+for (const [label, size] of [
+  ["desktop", { width: 1440, height: 900 }],
+  ["mobile", { width: 390, height: 844 }],
+] as const) {
+  test(`the calculating overlay covers the whole screen on ${label}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/astrocartography/v1/chart", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/");
+    await enterBirth(page, "2000-11-04", "17:03", "Singapore", "Singapore, Singapore");
+    await page.getByRole("button", { name: "Show my chart" }).click();
+
+    const overlay = page.getByTestId("calculating-overlay");
+    await expect(overlay).toBeVisible();
+    await expect(overlay.getByText("Calculating your chart")).toBeVisible();
+    const box = await overlay.boundingBox();
+    expect(box).toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
+    await page.screenshot({ path: `e2e-results/calculating-${label}.png` });
+
+    release();
+    await expect(overlay).toBeHidden({ timeout: 30_000 });
+  });
+}

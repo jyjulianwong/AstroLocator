@@ -16,10 +16,8 @@ function EmptyChart() {
   return (
     <div className="flex h-full items-center justify-center p-8 text-center">
       <div className="rise max-w-sm">
-        {status !== "error" && <Orrery fast={status === "loading"} />}
-        {status === "loading" ? (
-          <p className="mt-4 font-display text-xl">Calculating your chart</p>
-        ) : status === "error" ? (
+        {status !== "error" && <Orrery fast={false} />}
+        {status === "error" ? (
           <p className="text-madder-deep" role="alert">
             {error}
           </p>
@@ -31,6 +29,23 @@ function EmptyChart() {
             </p>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Covers both halves (and the mobile tab bar) so the wait is visible from the Guide too. */
+function CalculatingOverlay() {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-paper/90 p-8 text-center backdrop-blur-sm"
+      role="status"
+      aria-live="polite"
+      data-testid="calculating-overlay"
+    >
+      <div className="rise max-w-sm">
+        <Orrery fast />
+        <p className="mt-4 font-display text-xl">Calculating your chart</p>
       </div>
     </div>
   );
@@ -97,6 +112,7 @@ export function App() {
           </button>
         ))}
       </div>
+      {status === "loading" && <CalculatingOverlay />}
     </div>
   );
 }
