@@ -38,7 +38,7 @@ TODO.md
 # Ephemeris kernel (scripts/fetch_ephemeris.py); the .sha256 next to it is committed
 src/astrolocator/data/ephemeris/*.bsp
 src/astrolocator/data/ephemeris/*.part
-e2e-results/
+integration-results/
 test-results/
 playwright-report/
 *.tsbuildinfo

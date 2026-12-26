@@ -63,7 +63,7 @@ Chat needs a model key: set `ASTRO_GEMINI_API_KEY` (or `ASTRO_OPENROUTER_API_KEY
 ```bash
 pre-commit install
 uv run --all-extras pytest                              # backend: ~280 tests, Python 3.12 and 3.13
-cd client && npm test && npm run e2e                    # unit and browser tests
+cd client && npm test && npm run test:integration                    # unit and browser tests
 uv run --all-extras python scripts/run_agent_eval.py    # golden evaluation against a real model
 ```
 

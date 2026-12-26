@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => {
 test("from birth details to a place's reasons, a comparison, and back after reload", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Your chart appears here")).toBeVisible();
-  await page.screenshot({ path: "e2e-results/1-welcome.png" });
+  await page.screenshot({ path: "integration-results/1-welcome.png" });
 
   await page.getByLabel("Your name").fill("Sam");
   await enterBirth(page, "2000-11-04", "17:03", "Singapore", "Singapore, Singapore");
@@ -58,7 +58,7 @@ test("from birth details to a place's reasons, a comparison, and back after relo
   await expect(page.getByRole("heading", { name: /Where Sam’s chart points for career/ })).toBeVisible();
   await expect(page.getByTestId("city-row")).toHaveCount(6);
   await page.waitForTimeout(1200); // let waypoints settle and tiles load before the screenshot
-  await page.screenshot({ path: "e2e-results/2-overview.png" });
+  await page.screenshot({ path: "integration-results/2-overview.png" });
 
   // Switching goal changes the list without recalculating the chart.
   const careerFirst = await page.getByTestId("city-row").first().innerText();
@@ -72,7 +72,7 @@ test("from birth details to a place's reasons, a comparison, and back after relo
   const contributions = page.getByTestId("contribution");
   await expect(contributions.first()).toContainText(/at [\d.,]+ km/);
   await expect(contributions.first()).toContainText("Traditionally linked to");
-  await page.screenshot({ path: "e2e-results/3-city.png" });
+  await page.screenshot({ path: "integration-results/3-city.png" });
 
   // Compare two places.
   await page.getByRole("link", { name: "Compare with other places" }).click();
@@ -80,13 +80,13 @@ test("from birth details to a place's reasons, a comparison, and back after relo
   await page.getByRole("option", { name: /Tokyo/ }).first().click();
   await expect(page.getByTestId("compare-table")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("compare-table").getByRole("columnheader")).toHaveCount(3);
-  await page.screenshot({ path: "e2e-results/4-compare.png" });
+  await page.screenshot({ path: "integration-results/4-compare.png" });
 
   // The map section loads with lines and filters.
   await page.getByRole("link", { name: "Map" }).click();
   await expect(page.getByTestId("map")).toBeVisible();
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: "e2e-results/5-map.png" });
+  await page.screenshot({ path: "integration-results/5-map.png" });
 
   // The method page is honest about status.
   await page.getByRole("link", { name: "How it works" }).click();
@@ -109,7 +109,7 @@ test("a repeated clock time asks which one it was", async ({ page }) => {
   await enterBirth(page, "2021-10-31", "01:30", "London", "London, England, United Kingdom");
   await page.getByRole("button", { name: "Show my chart" }).click();
   await expect(page.getByText("That clock time happened twice")).toBeVisible();
-  await page.screenshot({ path: "e2e-results/6-ambiguous.png" });
+  await page.screenshot({ path: "integration-results/6-ambiguous.png" });
   await page.getByRole("button", { name: /The second time/ }).click();
   await expect(page.getByText("Your chart is ready.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/2021-10-31 01:30 UTC/)).toBeVisible();
@@ -160,7 +160,7 @@ test("the assistant answers with a card whose button opens the place in the char
   const card = page.getByTestId("a2ui-surface");
   await expect(card).toContainText("Best places for career");
   await expect(card.getByRole("button", { name: /Open / }).first()).toBeVisible();
-  await page.screenshot({ path: "e2e-results/7-chat-card.png" });
+  await page.screenshot({ path: "integration-results/7-chat-card.png" });
 
   const firstName = (await card.getByRole("button", { name: /Open / }).first().innerText()).replace("Open ", "");
   await card.getByRole("button", { name: /Open / }).first().click();
@@ -177,7 +177,7 @@ test("a cited answer shows where each figure comes from", async ({ page }) => {
   await reply.getByRole("button", { name: "Show evidence 1" }).click();
   await expect(reply.getByText(/Where this comes from/)).toBeVisible();
   await expect(reply.getByRole("listitem").first()).toContainText(/km from Paris/);
-  await page.screenshot({ path: "e2e-results/8-chat-evidence.png" });
+  await page.screenshot({ path: "integration-results/8-chat-evidence.png" });
 });
 
 test("an answer with invented figures never reaches the person", async ({ page }) => {
@@ -274,7 +274,7 @@ test("a restriction from the API replaces the app with the error page", async ({
   await expect(page.getByRole("alert")).toContainText("Not available in your region");
   await expect(page.getByLabel("Date of birth")).toHaveCount(0);
   await page.waitForTimeout(800); // let the entrance animation finish
-  await page.screenshot({ path: "e2e-results/restricted.png" });
+  await page.screenshot({ path: "integration-results/restricted.png" });
 });
 
 test("the report downloads as a PDF, with birth details only if asked for", async ({ page }) => {
@@ -285,8 +285,8 @@ test("the report downloads as a PDF, with birth details only if asked for", asyn
   await page.getByRole("link", { name: "Download PDF" }).click({ timeout: 30_000 });
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("astrolocator-report.pdf");
-  await download.saveAs("e2e-results/report.pdf");
-  expect(readFileSync("e2e-results/report.pdf").subarray(0, 5).toString()).toBe("%PDF-");
+  await download.saveAs("integration-results/report.pdf");
+  expect(readFileSync("integration-results/report.pdf").subarray(0, 5).toString()).toBe("%PDF-");
   // Changing what goes in the file discards the old one.
   await page.getByLabel("Include my birth date, time and place").check();
   await expect(page.getByRole("button", { name: "Create PDF report" })).toBeVisible();
@@ -322,7 +322,7 @@ for (const [label, size] of [
     await expect(overlay.getByText("Calculating your chart")).toBeVisible();
     const box = await overlay.boundingBox();
     expect(box).toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
-    await page.screenshot({ path: `e2e-results/calculating-${label}.png` });
+    await page.screenshot({ path: `integration-results/calculating-${label}.png` });
 
     release();
     await expect(overlay).toBeHidden({ timeout: 30_000 });
