@@ -80,13 +80,13 @@
      surface; the user sits right on a solid gradient. Each has a small tail
      corner pointing at its speaker. */
   .bubble-ai {
-    @apply glass rise break-words rounded-[1.25rem] rounded-bl-[0.3rem] p-4;
+    @apply glass rise break-words rounded-[1.25rem] rounded-bl-[0.3rem] p-4 shadow-[0_10px_28px_rgba(3,3,15,0.65),0_2px_6px_rgba(3,3,15,0.5)];
   }
   .bubble-user {
-    @apply rise ml-auto max-w-[80%] break-words rounded-[1.25rem] rounded-br-[0.3rem] bg-gradient-to-br from-violet to-[#6B5BD6] px-4 py-2.5 text-paper shadow-[0_6px_20px_rgba(107,91,214,0.4)] sm:max-w-[75%];
+    @apply rise ml-auto max-w-[72%] break-words rounded-[1.25rem] rounded-br-[0.3rem] bg-gradient-to-br from-violet to-[#6B5BD6] px-4 py-2.5 text-paper shadow-[0_10px_26px_rgba(3,3,15,0.6),0_4px_14px_rgba(107,91,214,0.45)] sm:max-w-[60%];
   }
   .avatar-ai {
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-sheet text-base text-gold shadow-[0_0_12px_rgba(233,201,127,0.25)];
+    @apply z-10 flex h-7 w-7 items-center justify-center rounded-full border border-gold/60 bg-paper text-sm text-gold shadow-[0_0_12px_rgba(233,201,127,0.25)];
   }
   .glass {
     @apply border border-rule/80 bg-sheet/75 shadow-[0_8px_30px_rgba(3,3,15,0.45)];

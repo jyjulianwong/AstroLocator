@@ -38,12 +38,14 @@ function Evidence({ items, open, onToggle, highlight }: {
   );
 }
 
-/** Left-aligned row: avatar beside the speaker's bubble, with a right-hand gutter on small screens. */
+/** Left-aligned row: the avatar overlaps the bubble's bottom-left corner so it costs no width. */
 export function AssistantRow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="flex items-end gap-2">
-      <span className="avatar-ai" aria-hidden="true">✦</span>
-      <div className={`min-w-0 max-w-[calc(100%-3.5rem)] sm:max-w-[40rem] ${className}`}>{children}</div>
+    <div className="pb-2 pl-3">
+      <div className={`relative min-w-0 max-w-[calc(100%-1.5rem)] sm:max-w-[34rem] ${className}`}>
+        {children}
+        <span className="avatar-ai absolute -bottom-3 -left-3" aria-hidden="true">✦</span>
+      </div>
     </div>
   );
 }
@@ -93,7 +95,7 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
           switch (entry.type) {
             case "user":
               return (
-                <div key={i} className="flex justify-end">
+                <div key={i} className="flex justify-end pr-1">
                   <p className="bubble-user" data-testid="user-message">
                     {entry.text}
                   </p>
