@@ -8,18 +8,17 @@ import type { StabilityReport } from "../lib/types";
 import { useChat } from "../lib/useChat";
 import { suggestionsFor } from "../lib/suggestions";
 import { BirthForm } from "./BirthForm";
-import { ChatThread } from "./ChatThread";
+import { AssistantRow, ChatThread } from "./ChatThread";
 import { Composer } from "./Composer";
 import { ReportExport } from "./ReportExport";
 
 function Bubble({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <section
-      aria-label={label}
-      className="glass rise max-w-[40rem] rounded-2xl rounded-tl-sm p-4"
-    >
-      {children}
-    </section>
+    <AssistantRow>
+      <section aria-label={label} className="bubble-ai">
+        {children}
+      </section>
+    </AssistantRow>
   );
 }
 

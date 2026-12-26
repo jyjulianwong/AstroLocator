@@ -38,11 +38,22 @@ function Evidence({ items, open, onToggle, highlight }: {
   );
 }
 
+/** Left-aligned row: avatar beside the speaker's bubble, with a right-hand gutter on small screens. */
+export function AssistantRow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className="flex items-end gap-2">
+      <span className="avatar-ai" aria-hidden="true">✦</span>
+      <div className={`min-w-0 max-w-[calc(100%-3.5rem)] sm:max-w-[40rem] ${className}`}>{children}</div>
+    </div>
+  );
+}
+
 function AssistantMessage({ entry }: { entry: Extract<ChatEntry, { type: "assistant" }> }) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<number | null>(null);
   return (
-    <div className="glass rise max-w-[40rem] break-words rounded-2xl rounded-tl-sm p-4" data-testid="assistant-message">
+    <AssistantRow>
+    <div className="bubble-ai" data-testid="assistant-message">
       <div className="prose-reading">
         <Markdown
           text={entry.text}
@@ -59,6 +70,7 @@ function AssistantMessage({ entry }: { entry: Extract<ChatEntry, { type: "assist
       )}
       <Evidence items={entry.evidence} open={open} onToggle={setOpen} highlight={highlight} />
     </div>
+    </AssistantRow>
   );
 }
 
@@ -82,7 +94,7 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
             case "user":
               return (
                 <div key={i} className="flex justify-end">
-                  <p className="rise max-w-[85%] break-words rounded-2xl rounded-tr-sm bg-gradient-to-br from-violet to-[#6B5BD6] px-4 py-2 text-paper" data-testid="user-message">
+                  <p className="bubble-user" data-testid="user-message">
                     {entry.text}
                   </p>
                 </div>
@@ -91,7 +103,8 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
               return <AssistantMessage key={i} entry={entry} />;
             case "report":
               return (
-                <div key={i} className="glass rise max-w-[40rem] rounded-2xl p-4" data-testid="chat-report">
+                <AssistantRow key={i}>
+                <div className="bubble-ai" data-testid="chat-report">
                   <p className="font-medium">Your PDF report</p>
                   <p className="mb-2 text-xs text-ink-soft">
                     {entry.includesBirth
@@ -101,20 +114,25 @@ export function ChatThread({ entries, surfaces, busy }: Props) {
                   </p>
                   <ReportActions file={entry.file} url={entry.url} />
                 </div>
+                </AssistantRow>
               );
             case "surface": {
               const surface = surfaces.get(entry.surfaceId);
               return surface ? (
-                <div key={i} className="a2ui-card glass rise max-w-[40rem] overflow-x-auto rounded-2xl p-4" data-testid="a2ui-surface">
-                  <A2uiSurface surface={surface} />
-                </div>
+                <AssistantRow key={i}>
+                  <div className="a2ui-card bubble-ai overflow-x-auto" data-testid="a2ui-surface">
+                    <A2uiSurface surface={surface} />
+                  </div>
+                </AssistantRow>
               ) : null;
             }
             case "error":
               return (
-                <p key={i} className="max-w-[40rem] rounded-md bg-madder-wash p-3 text-madder-deep" role="alert">
-                  {entry.text}
-                </p>
+                <AssistantRow key={i}>
+                  <p className="rounded-[1.25rem] rounded-bl-[0.3rem] bg-madder-wash p-3 text-madder-deep" role="alert">
+                    {entry.text}
+                  </p>
+                </AssistantRow>
               );
           }
         })}
