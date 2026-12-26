@@ -1,6 +1,6 @@
 """The real API with a rule-based stand-in for the model, for the browser tests.
 
-    uv run --all-extras python -m tests.e2e_server
+    uv run --all-extras python -m tests.e2e.test_server
 
 Everything else is real: the chart, the engine, the tools, the grounding guard, the A2UI
 cards. Only the language model is replaced, by `RuleLlm`, so the chat can be tested offline.

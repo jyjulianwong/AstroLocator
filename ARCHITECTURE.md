@@ -759,13 +759,13 @@ src/astrolocator/
 │                 schemas), astrocartography/ and agent/ (main, app, routes, ...), dev.py
 └── data/         cities.csv, interpretation/v0.1.1.yaml, ephemeris/ (kernel git-ignored,
                   SHA-256 committed), ATTRIBUTION.md
-client/           Vite + React + TypeScript + Tailwind (src/, e2e/)
+client/           Vite + React + TypeScript + Tailwind (src/, tests/integration/)
 terraform/        main stack; bootstrap/ (state, lock, GitHub OIDC role)
 docker/           agent-lambda.Dockerfile
 scripts/          fetch_ephemeris, fetch_horizons_fixtures, build_cities, package_lambda,
                   bootstrap, run_agent_eval
 evaluation/       golden.jsonl
-tests/            unit/, integration/, validation/ (+ fixtures/), agent/, e2e_server.py
+tests/            unit/, integration/, validation/ (+ fixtures/), agent/, e2e/test_server.py
 docs/             PHASE-0-DESIGN.md
 .github/workflows/  ci (gitleaks, pytest matrix, client), deploy-terraform, deploy-client
 ```
