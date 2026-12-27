@@ -22,10 +22,10 @@ locals {
   scoped_prefix = var.project
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # S3: deployment artifacts. The calc zip (ephemeris kernel + numpy) is over Lambda's
 # 50 MB direct-upload limit, so CI uploads it here and points the function at it.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "artifacts" {
   bucket = "${local.global_prefix}-artifacts"
@@ -67,9 +67,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
   }
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # IAM: calc Lambda. No data stores and no secrets: it computes from the request.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
@@ -92,11 +92,11 @@ resource "aws_iam_role_policy_attachment" "calc_lambda_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Lambda: calc (zip). The real, dependency-inclusive zip is built by
 # scripts/package_lambda.sh and pushed by CI via update-function-code; Terraform
 # only creates the function with a stub so the first apply succeeds.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 data "archive_file" "placeholder" {
   type        = "zip"
@@ -137,11 +137,11 @@ resource "aws_cloudwatch_log_group" "calc" {
   retention_in_days = 30
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Assistant: container Lambda (ADK and LiteLLM are far over the zip limit), model keys in SSM.
 # The image must exist in ECR before the function can be created, so the deploy workflow
 # applies the repository first, pushes the image, then applies everything.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 resource "aws_ecr_repository" "agent" {
   name                 = "${local.scoped_prefix}-lambda-agent"
@@ -272,13 +272,13 @@ resource "aws_cloudwatch_log_group" "agent" {
   retention_in_days = 30
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Specialist agents: one Lambda per specialist, all from the assistant's container image
 # (the same ECR repository and tag), each started with its own handler command and
 # ASTRO_SPECIALIST_NAME. They are private: no API Gateway route, no Function URL, no
 # resource policy for any principal. The assistant's role is the only caller
 # (lambda:InvokeFunction above).
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 locals {
   # Agent name (also the key in ASTRO_A2A_SERVER_URLS) => function name suffix.
@@ -372,11 +372,11 @@ resource "aws_cloudwatch_log_group" "specialist" {
   retention_in_days = 30
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # API Gateway: public HTTP API. Not a Lambda Function URL, because the AWS
 # Organization's SCP denies anonymous lambda:InvokeFunctionUrl (found in
 # Market-Regime-Detector). Throttling here is the first line of cost protection.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 resource "aws_apigatewayv2_api" "api" {
   name          = "${local.scoped_prefix}-api"
@@ -453,10 +453,10 @@ resource "aws_lambda_permission" "apigateway_calc" {
   source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/*"
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Warm-up: a scheduled ping keeps one container of each Lambda warm. The assistant's image
 # takes longer to start than API Gateway's 30 s allows for a cold first request.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 locals {
   warm_targets = var.warm_ping_minutes > 0 ? merge(
@@ -490,9 +490,9 @@ resource "aws_lambda_permission" "warm" {
   source_arn    = aws_cloudwatch_event_rule.warm[0].arn
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Alerts: Lambda errors, to one SNS email topic.
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 resource "aws_sns_topic" "alerts" {
   name = "${local.scoped_prefix}-alerts"

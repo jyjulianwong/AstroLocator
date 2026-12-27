@@ -32,7 +32,7 @@ against the turn's evidence ledger before it reaches the user...
 ## Part 1: the evidence ledger — recording what's actually true this turn
 
 ```python
-# src/astrolocator/agents/astro_guide_agent/ledger.py
+# src/astrolocator/agents/astro_guide_agent/evidence_ledger.py
 @dataclass
 class EvidenceLedger:
     evidence: dict[str, Evidence] = field(default_factory=dict)
@@ -53,21 +53,21 @@ This is the generalizable idea: **an evidence ledger is a write-once, per-turn f
 only your own code can write to.** It's the same shape as an audit log, just scoped to a single
 request and checked synchronously instead of reviewed later.
 
-## Part 2: the grounding guard — checking the reply against the ledger
+## Part 2: the grounding guard — checking the reply against the evidence ledger
 
 `check_reply` (`grounding.py` lines 68-129) runs five independent, regex-based checks over the
 model's raw reply text:
 
-1. **Citations** — every `[ev:...]` marker must name an id actually in `ledger.evidence`.
+1. **Citations** — every `[ev:...]` marker must name an id actually in `evidence_ledger.evidence`.
 2. **Distances** — every `"97 km"`-shaped number must be within 1% (or 1km, whichever is larger)
    of a distance a tool returned *this turn*, or one already present in `allowed_context`.
-3. **Percentages** — same idea, matched against `ledger.percentiles` within ±1.
+3. **Percentages** — same idea, matched against `evidence_ledger.percentiles` within ±1.
 4. **Planetary lines** — any `"Saturn midheaven"`-shaped phrase must correspond to a
-   `(Body, Angle)` pair in `ledger.lines`.
+   `(Body, Angle)` pair in `evidence_ledger.lines`.
 5. **Place names** — any reference-city name mentioned must be one a tool returned this turn
-   (`ledger.places`), or already present in the conversation.
+   (`evidence_ledger.places`), or already present in the conversation.
 6. **Promises** — a fixed pattern of guarantee/certainty/probability language is rejected outright,
-   regardless of the ledger, because no amount of grounding makes "this guarantees career success"
+   regardless of the evidence ledger, because no amount of grounding makes "this guarantees career success"
    an honest thing for this product to say (`_PROMISE` regex, lines 43-47).
 
 ```python
@@ -75,7 +75,7 @@ model's raw reply text:
 stripped = _CITATION.sub("", reply)
 context_km = _numbers(_KM, allowed_context)
 for km in _numbers(_KM, stripped):
-    known = ledger.distances_km + context_km
+    known = evidence_ledger.distances_km + context_km
     if not any(abs(km - d) <= max(1.0, 0.01 * d) for d in known):
         violations.append(
             Violation("unsupported distance", f"{km:g} km matches no tool result")
@@ -123,7 +123,7 @@ Back in `chat.py`:
 ```python
 # src/astrolocator/agents/astro_guide_agent/chat.py, lines 113-133
 reply = await ask(message)
-violations = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
+violations = check_reply(reply, ctx.evidence_ledger, ctx.directory, allowed_context)
 if violations or not reply.strip():
     feedback = (
         "Your last reply was rejected before the person saw it. Problems: "
@@ -132,7 +132,7 @@ if violations or not reply.strip():
         "return, cite ids exactly as returned, and do not mention this correction."
     )
     reply = await ask(feedback)
-    violations = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
+    violations = check_reply(reply, ctx.evidence_ledger, ctx.directory, allowed_context)
 
 if violations or not reply.strip():
     return TurnResult(reply=FALLBACK, grounded=False, ...)
@@ -175,7 +175,7 @@ tractable with regexes.
       `allowed_context` exception. Why shouldn't a user be able to unlock promise-language replies
       just by typing "guarantee" themselves first?
 - [ ] Suppose you wanted to add a check for "the reply didn't contradict an earlier assistant
-      turn." Would that fit naturally into `check_reply`'s regex-against-ledger model, or does it
+      turn." Would that fit naturally into `check_reply`'s regex-against-evidence ledger model, or does it
       need a different mechanism? What does that tell you about the limits of this pattern?
 
 « [Ch.4](04-context-and-state.md) · [Index](README.md) · Next: [Ch.6 — A2UI generative UI](06-a2ui-generative-ui.md) »

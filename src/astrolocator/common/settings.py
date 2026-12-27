@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # Bounds that keep a turn inside API Gateway's 30 s limit and cap cost per request.
     chat_timeout_seconds: float = 24.0
     chat_max_llm_calls: int = 8
+    # Extra attempts after a reply fails the grounding guard, each fed the violations.
+    chat_max_grounding_retries: int = 2
     chat_max_output_tokens: int = 1200
     chat_max_message_chars: int = 1000
     chat_max_history_messages: int = 16

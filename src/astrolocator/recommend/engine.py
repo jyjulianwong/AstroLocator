@@ -127,7 +127,9 @@ class RecommendationEngine:
         self._objectives = list(framework.objectives)
         self._cache: OrderedDict[str, tuple[LineIndex, _Reference]] = OrderedDict()
 
-    # -- core -----------------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # core
+    # --------------------------------------------------------------------------
 
     def _tier(self, affinity_percentile: float) -> str:
         for tier in self.framework.tiers:  # validated: descending thresholds
@@ -205,7 +207,9 @@ class RecommendationEngine:
             self._cache.popitem(last=False)
         return entry
 
-    # -- public API -----------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # public API
+    # --------------------------------------------------------------------------
 
     def reference_analyses(self, chart: Chart) -> list[PlaceAnalysis]:
         return list(self._reference(chart)[1].analyses)

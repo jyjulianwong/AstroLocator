@@ -52,7 +52,7 @@ flowchart LR
 
     ROUTES["servers/astrocartography/routes.py<br/>deterministic API"]
     CHAT["servers/agent/routes.py<br/>POST /agent/v1/chat"]
-    AGENT["agents/astro_guide_agent/<br/>guide, tools, ledger, grounding"]
+    AGENT["agents/astro_guide_agent/<br/>guide, tools, evidence_ledger, grounding"]
     SPEC["agents/immigration_agent<br/>agents/careers_agent"]
     WEB["web_search/"]
     RECOMMEND["recommend/"]
@@ -313,7 +313,7 @@ classDiagram
         <<dataclass>>
         chart
         engine
-        ledger
+        evidence_ledger
         ui_messages
         tool_calls
     }
@@ -326,8 +326,8 @@ classDiagram
     }
     class grounding {
         <<module>>
-        check_reply(reply, ledger, directory, context)
-        number_citations(reply, ledger)
+        check_reply(reply, evidence_ledger, directory, context)
+        number_citations(reply, evidence_ledger)
         strip_citations(text)
     }
     class a2ui_messages {
@@ -639,17 +639,17 @@ sequenceDiagram
     participant B as Browser
     participant A as agent Lambda
     participant L as LLM
-    participant T as tools + ledger
+    participant T as tools + evidence_ledger
     participant GR as grounding guard
     B->>A: birth, history (text only), message, Turnstile token
     A->>A: verify token, check limits, compute chart
     A->>L: system prompt, history, tool schemas (no birth data)
     L-->>A: tool calls (goal, place names, planet, angle)
     A->>T: run tools
-    T-->>A: results with evidence ids, ledger records every fact
+    T-->>A: results with evidence ids, evidence_ledger records every fact
     A->>L: tool results
     L-->>A: reply with citations
-    A->>GR: check against the ledger
+    A->>GR: check against the evidence_ledger
     alt violations
         GR-->>A: reasons
         A->>L: reject, ask again from tool results
@@ -845,7 +845,7 @@ src/astrolocator/
 ├── geo/          proximity, cities, geocode
 ├── recommend/    framework, scoring, engine
 ├── agents/       common/ (providers, contracts, delegation, specialist, prompts),
-│                 astro_guide_agent/ (agent, tools, ledger, grounding, a2ui_messages,
+│                 astro_guide_agent/ (agent, tools, evidence_ledger, grounding, a2ui_messages,
 │                 chat, evaluation, prompts/), immigration_agent/ and careers_agent/
 │                 (agent, tools, prompts/system.md)
 ├── web_search/   base, tavily_provider, factory, queries
@@ -885,5 +885,5 @@ docs/             PHASE-0-DESIGN.md
 | Affinity, friction | Strength of supportive lines and of challenging lines near a place, kept separate. |
 | Tier, percentile | "Stronger than N% of reference cities" for this chart. A ranking, not a probability. |
 | Evidence ledger | The facts the tools returned during one chat turn; replies may only state those. |
-| Grounding guard | The deterministic check that a reply contains no figure, line, place or promise missing from the ledger. |
+| Grounding guard | The deterministic check that a reply contains no figure, line, place or promise missing from the evidence ledger. |
 | A2UI | The protocol the assistant's interactive cards use; the browser renders them with the stock renderer. |

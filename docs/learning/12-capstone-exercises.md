@@ -57,7 +57,7 @@ usage) should also be grounded: a reply shouldn't be able to say "this is a **st
 career" unless a tool actually reported that tier for that place/goal this turn.
 
 - [ ] Sketch (pseudocode is fine) what new field `EvidenceLedger` would need, and where in
-      `tools.py` it would get populated — look at how `ledger.note_percentile` is called inside
+      `tools.py` it would get populated — look at how `evidence_ledger.note_percentile` is called inside
       `place_payload` (Chapter 3) for the pattern to copy.
 - [ ] Why is this check structurally harder than the distance/percentage checks? (Hint: "strong"
       is an English word that could appear in a sentence for reasons having nothing to do with a

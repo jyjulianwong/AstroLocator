@@ -99,8 +99,8 @@ def analyse_city(city: str) -> dict[str, Any]:
     payload = place_payload(analysis, objectives)
     nearest = []
     for prox in analysis.proximities[:4]:
-        ledger.note_line(prox.body, prox.angle)
-        ledger.note_distance(prox.distance_km)
+        evidence_ledger.note_line(prox.body, prox.angle)
+        evidence_ledger.note_distance(prox.distance_km)
         nearest.append(
             {"line": line_label(prox.body, prox.angle), "distance_km": _km(prox.distance_km)}
         )
@@ -118,8 +118,8 @@ Five things happen here that are typical of a well-built tool, not just this one
    `ctx` rather than each repeating the lookup — a normal "don't repeat yourself," but worth
    noticing because of *how* it's done (see "closures as the tool factory" below).
 3. **String-typed errors propagate as `{"error": ...}`** exactly as described above.
-4. **`place_payload(...)` writes to the ledger** (`ledger.note_percentile`, inside `evidence_for`)
-   as a side effect of building the response. The tool's return value and the ledger's audit trail
+4. **`place_payload(...)` writes to the evidence ledger** (`evidence_ledger.note_percentile`, inside `evidence_for`)
+   as a side effect of building the response. The tool's return value and the evidence ledger's audit trail
    are produced by the *same* pass over the data — there's no separate "now go log what I just
    returned" step to forget.
 5. **The return value is plain nested dicts/lists** — JSON-serializable by construction, which
@@ -133,7 +133,7 @@ Five things happen here that are typical of a well-built tool, not just this one
 def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
     framework = ctx.framework
     objectives = list(framework.objectives)
-    ledger = ctx.ledger
+    evidence_ledger = ctx.evidence_ledger
     ...
     return [get_chart_summary, get_planetary_lines, ..., offer_choices]
 ```
@@ -145,7 +145,7 @@ gets into every tool without ever being a tool *parameter* the model could see o
 this to a class-based tool design (`class AnalyseCityTool: def __init__(self, ctx): ...`) — it
 would work the same way, but closures are the idiom this codebase (and ADK's plain-function tool
 style) favors because the function signature the model sees stays clean: `analyse_city(city: str)`,
-with zero sign of `ctx`, `ledger`, or `framework` anywhere in the schema. This is the mechanical
+with zero sign of `ctx`, `evidence_ledger`, or `framework` anywhere in the schema. This is the mechanical
 half of the "the model never sees birth data" rule; Chapter 4 is the design-level half.
 
 ## Interface tools vs. data tools

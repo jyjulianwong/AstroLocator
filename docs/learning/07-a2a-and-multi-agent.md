@@ -31,7 +31,7 @@ bounded, deterministic function you wrote and trust completely (Chapter 3's "nev
 return data" contract is only possible because you own the whole implementation). A *remote agent*
 reached over A2A is another black box with its own model, its own judgment, and its own failure
 modes — you're composing agents, not composing functions. That changes what you can guarantee:
-grounding (Chapter 5) over your own tools is built on "the ledger only contains facts my own
+grounding (Chapter 5) over your own tools is built on "the evidence ledger only contains facts my own
 deterministic code produced"; grounding over a remote agent's output requires trusting (or
 independently re-verifying) a *different team's* harness, which is a materially harder problem.
 

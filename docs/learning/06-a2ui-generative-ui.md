@@ -82,7 +82,7 @@ calls `ctx.engine.best_fit(...)` (the same deterministic engine every other tool
 model supplies the *intent* ("show recommendations for career"); your code supplies every number,
 every place name, every label. If the model hallucinated a city name, it literally has no channel
 to put that hallucination into the card — the card's data path never touches model-generated text
-except the tool's two arguments, which the ledger/guard machinery (Chapter 5) isn't even needed
+except the tool's two arguments, which the evidence ledger/guard machinery (Chapter 5) isn't even needed
 for here, because there's no free-text surface in these particular tool calls for a lie to hide
 in. **Grounding by construction, not by after-the-fact checking** — the strongest form of defense,
 when you can get it to apply.

@@ -1,9 +1,9 @@
 """The evidence ledger: every fact a tool returned during one turn.
 
-The assistant may only state what is in the ledger. Each fact gets an `evidence_id`; the
-guard (grounding.py) checks the reply against the ledger's ids, distances, percentiles,
+The assistant may only state what is in the evidence_ledger. Each fact gets an `evidence_id`; the
+guard (grounding.py) checks the reply against the evidence_ledger's ids, distances, percentiles,
 lines and place names, and the citations the reply carries become the evidence chips in
-the UI. The ledger is built by tools, never by the model.
+the UI. The evidence_ledger is built by tools, never by the model.
 """
 
 from dataclasses import dataclass, field

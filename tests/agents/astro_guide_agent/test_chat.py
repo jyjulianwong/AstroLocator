@@ -52,11 +52,27 @@ async def test_an_invented_distance_is_rejected_then_repaired(
     assert any("rejected" in text for turn in model.seen for text in turn)
 
 
+async def test_a_reply_is_repaired_on_a_later_retry(
+    make_context: Callable[[], AgentContext],
+) -> None:
+    ctx = make_context()
+    good = lambda result: f"The line passes close to Paris [{first_evidence_id(result)}]."  # noqa: E731
+    model = llm(
+        ("analyse_city", analyse),
+        "Paris has a Sun midheaven line 3 km away.",
+        "Paris has a Sun midheaven line 4 km away.",
+        good,
+    )
+    result = await run_turn(ctx, SETTINGS, model, [], "Paris?")
+    assert result.grounded and "km away" not in result.reply
+
+
 async def test_a_persistent_fabrication_falls_back(
     make_context: Callable[[], AgentContext],
 ) -> None:
     ctx = make_context()
     model = llm(
+        "London guarantees success with a Saturn midheaven line 5 km away.",
         "London guarantees success with a Saturn midheaven line 5 km away.",
         "London guarantees success with a Saturn midheaven line 5 km away.",
     )
@@ -106,7 +122,7 @@ async def test_an_empty_reply_is_retried_then_falls_back(
     make_context: Callable[[], AgentContext],
 ) -> None:
     ctx = make_context()
-    model = llm("", "")
+    model = llm("", "", "")
     result = await run_turn(ctx, SETTINGS, model, [], "hi")
     assert result.reply == FALLBACK and not result.grounded
 
@@ -147,7 +163,9 @@ async def test_a_made_up_citation_does_not_excuse_a_made_up_figure(
 ) -> None:
     ctx = make_context()
     model = llm(
-        "Paris is 3 km from Saturn midheaven [ev:invented:id].", "Still 3 km [ev:invented:id]."
+        "Paris is 3 km from Saturn midheaven [ev:invented:id].",
+        "Still 3 km [ev:invented:id].",
+        "Yes, 3 km [ev:invented:id].",
     )
     result = await run_turn(ctx, SETTINGS, model, [], "Paris?")
     assert not result.grounded and result.reply == FALLBACK

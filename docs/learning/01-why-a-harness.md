@@ -68,7 +68,7 @@ hallucination are not something a generic framework can know.
 
 This is a *small* agent: one agent, eleven tools, one external call pattern per turn (at most
 `chat_max_llm_calls` round trips, default 8 — `src/astrolocator/common/settings.py` line 35). That
-is deliberate and is itself a lesson: the patterns here (ledger, guard, bounded loop, stateless
+is deliberate and is itself a lesson: the patterns here (evidence ledger, guard, bounded loop, stateless
 session) are exactly the patterns that keep working as you add more tools or more agents, whereas
 patterns that only work for a toy demo (trusting the model's text, unbounded tool loops, no budget
 cap) break the moment you have real traffic. Chapters 7, 10 and 11 are where "one agent" becomes

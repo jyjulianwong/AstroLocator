@@ -34,9 +34,9 @@ def test_analyse_city_returns_evidence_and_records_the_ledger(
         for goal in result["goals"].values()
         for line in goal["supportive_lines"] + goal["friction_lines"]
     ]
-    assert ids and all(i in ctx.ledger.evidence for i in ids)
-    assert "paris" in ctx.ledger.places
-    assert ctx.ledger.distances_km and ctx.ledger.lines
+    assert ids and all(i in ctx.evidence_ledger.evidence for i in ids)
+    assert "paris" in ctx.evidence_ledger.places
+    assert ctx.evidence_ledger.distances_km and ctx.evidence_ledger.lines
 
 
 def test_unknown_place_goal_planet_are_errors_not_exceptions(
@@ -75,7 +75,7 @@ def test_explain_line_lists_readings_from_the_framework(
     result = tool_map(ctx)["explain_line"]("Venus", "DC")
     assert {r["goal"] for r in result["readings_by_goal"]} >= {"love"}
     assert "not scientific" in result["note"]
-    assert all(r["evidence_id"] in ctx.ledger.evidence for r in result["readings_by_goal"])
+    assert all(r["evidence_id"] in ctx.evidence_ledger.evidence for r in result["readings_by_goal"])
 
 
 def test_score_breakdown_shows_weights_and_decay(make_context: Callable[[], AgentContext]) -> None:
@@ -127,8 +127,8 @@ def test_download_report_leaves_birth_details_out_unless_asked(
 ) -> None:
     ctx = make_context()
     tools = tool_map(ctx)
-    assert ctx.download is None
+    assert not ctx.ui_messages
     assert tools["download_report"]()["includes_birth_details"] is False
-    assert ctx.download is not None and not ctx.download.include_birth_details
+    assert len(ctx.ui_messages) == 2 and "false" in str(ctx.ui_messages)
     tools["download_report"](include_birth_details=True)
-    assert ctx.download.include_birth_details
+    assert "'include_birth_details': 'true'" in str(ctx.ui_messages[2:])

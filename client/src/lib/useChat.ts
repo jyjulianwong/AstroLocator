@@ -18,6 +18,15 @@ export type ChatEntry =
 
 const HISTORY_LIMIT = 16;
 
+/** Every button action a card can fire; keep in step with `Action` in
+ *  src/astrolocator/agents/astro_guide_agent/a2ui_messages.py. */
+const Action = {
+  OPEN_CITY: "open_city",
+  OPEN_COMPARE: "open_compare",
+  CHOOSE: "choose",
+  DOWNLOAD_REPORT: "download_report",
+} as const;
+
 interface ActionLike {
   name?: string;
   context?: Record<string, unknown>;
@@ -36,19 +45,44 @@ export function useChat() {
   entriesRef.current = entries;
   const sendRef = useRef<(text: string) => Promise<void>>(async () => undefined);
 
-  // Card buttons: open things in the chart panel, or answer the assistant's question.
+  // The PDF is drawn here, not on the server, when the person taps the card's button.
+  const downloadReport = useCallback(
+    async (includesBirth: boolean) => {
+      if (!profile || !chart || !top) {
+        setEntries((current) => [
+          ...current,
+          { type: "error", text: "Your results aren't ready yet. Try again in a moment." },
+        ]);
+        return;
+      }
+      try {
+        const file = await makeReportFile(top, profile, chart, includesBirth, name);
+        const url = URL.createObjectURL(file);
+        saveFile(url, file.name);
+        setEntries((current) => [...current, { type: "report", file, url, includesBirth }]);
+      } catch {
+        setEntries((current) => [
+          ...current,
+          { type: "error", text: "Couldn't make the PDF. Ask me again." },
+        ]);
+      }
+    },
+    [profile, name, chart, top],
+  );
+
+  // Card buttons: open things in the chart panel, answer the assistant's question, or save the PDF.
   const onAction = useCallback(
     (action: ActionLike) => {
       const context = action.context ?? {};
       const text = (key: string) => (context[key] === undefined ? "" : String(context[key]));
-      if (action.name === "open_city") {
+      if (action.name === Action.OPEN_CITY) {
         navigate(
           text("city_id")
             ? `/city/${text("city_id")}`
             : `/place?lat=${text("lat")}&lon=${text("lon")}&name=${encodeURIComponent(text("name"))}`,
         );
         setMobileView("chart");
-      } else if (action.name === "open_compare") {
+      } else if (action.name === Action.OPEN_COMPARE) {
         const params = new URLSearchParams();
         text("places")
           .split("|")
@@ -56,11 +90,13 @@ export function useChat() {
           .forEach((token) => params.append("c", token));
         navigate(`/compare?${params.toString()}`);
         setMobileView("chart");
-      } else if (action.name === "choose" && text("option")) {
+      } else if (action.name === Action.CHOOSE && text("option")) {
         void sendRef.current(text("option"));
+      } else if (action.name === Action.DOWNLOAD_REPORT) {
+        void downloadReport(text("include_birth_details") === "true");
       }
     },
-    [navigate, setMobileView],
+    [navigate, setMobileView, downloadReport],
   );
   const onActionRef = useRef(onAction);
   onActionRef.current = onAction;
@@ -111,21 +147,6 @@ export function useChat() {
           }
         }
         setEntries((current) => [...current, ...added]);
-        if (response.download && chart && top) {
-          // The reply is already on screen; the file follows when it has been drawn.
-          const includesBirth = response.download.include_birth_details;
-          try {
-            const file = await makeReportFile(top, profile, chart, includesBirth, name);
-            const url = URL.createObjectURL(file);
-            saveFile(url, file.name);
-            setEntries((current) => [...current, { type: "report", file, url, includesBirth }]);
-          } catch {
-            setEntries((current) => [
-              ...current,
-              { type: "error", text: "Couldn't make the PDF. Ask me again." },
-            ]);
-          }
-        }
       } catch (e) {
         const message =
           e instanceof ApiError || e instanceof Error ? e.message : "Something went wrong. Try again.";
@@ -134,7 +155,7 @@ export function useChat() {
         setBusy(false);
       }
     },
-    [profile, name, chart, top, busy],
+    [profile, busy],
   );
   sendRef.current = send;
 

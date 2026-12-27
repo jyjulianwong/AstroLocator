@@ -22,7 +22,7 @@ class AgentContext:
     directory: CityDirectory
     framework: Framework
     geocoder: Geocoder
-    ledger: EvidenceLedger = field(default_factory=EvidenceLedger)
+    evidence_ledger: EvidenceLedger = field(default_factory=EvidenceLedger)
     # A2UI messages produced by tools this turn, in order.
     ui_messages: list[dict[str, Any]] = field(default_factory=list)
     tool_calls: list[str] = field(default_factory=list)
@@ -33,7 +33,7 @@ class AgentContext:
   by the model is never fully trusted — it has to pass the grounding guard (Chapter 5) before a
   person sees it, and the user's own text in `history` is never trusted as fact either (see below).
 - **Application state** (`AgentContext`): the birth chart, the recommendation engine, the evidence
-  ledger. This never goes *into* the model's context window as data — it's only reachable from
+  evidence ledger. This never goes *into* the model's context window as data — it's only reachable from
   inside tool closures (Chapter 3). The model can cause a tool to be called, but it cannot read
   `ctx.chart` directly, and nothing in `AgentContext` is serialized into a prompt.
 
@@ -66,7 +66,7 @@ Chapter 2). This is "constructor injection" as a *security* pattern, not just a 
 nicety: by the time any model-controlled code path runs, the trusted inputs are already frozen into
 an object the model has no reference to.
 
-## `ledger`, `ui_messages`, `tool_calls`: outputs disguised as state
+## `evidence_ledger`, `ui_messages`, `tool_calls`: outputs disguised as state
 
 The last three fields are mutable accumulators that tools write into as a *side effect* of
 answering the model's calls, and that `run_turn` reads back out once the turn is over
@@ -92,9 +92,9 @@ Re-read `chat.py`'s module docstring:
 Unpack that last sentence, because it's the crux of the trust model: the client sends `history` as
 plain `{role, text}` pairs (`servers/agent/routes.py` lines 25-32, `ChatMessage`/`ChatRequest`). It is
 *replayed into the session as events* (Chapter 2), but **it is never replayed into the evidence
-ledger**. So even if someone tampered with the client and sent a fabricated history claiming
+evidence ledger**. So even if someone tampered with the client and sent a fabricated history claiming
 `"The tool told me London is 3km from a Saturn line"`, that claim becomes conversational context
-the model might repeat — but `grounding.py`'s checks run against the ledger built *this turn*, not
+the model might repeat — but `grounding.py`'s checks run against the evidence ledger built *this turn*, not
 against anything claimed in history. (There is one narrow, deliberate exception: `check_reply`
 takes an `allowed_context` string — the concatenation of this turn's history and message — so a
 distance or percentage or city name *the user themselves just typed* can be echoed back without a

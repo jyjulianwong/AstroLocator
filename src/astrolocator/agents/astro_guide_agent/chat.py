@@ -20,7 +20,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from astrolocator.agents.astro_guide_agent.agent import AGENT_NAME, build_guide
-from astrolocator.agents.astro_guide_agent.context import AgentContext, ReportDownload
+from astrolocator.agents.astro_guide_agent.context import AgentContext
 from astrolocator.agents.astro_guide_agent.grounding import (
     Violation,
     check_reply,
@@ -62,7 +62,6 @@ class TurnResult:
     grounded: bool = True
     tool_calls: list[str] = field(default_factory=list)
     llm_calls: int = 0
-    download: ReportDownload | None = None
 
 
 def _blocking(violations: list[Violation]) -> list[Violation]:
@@ -126,11 +125,18 @@ async def run_turn(
         return reply
 
     reply = await ask(message)
-    violations = _blocking(check_reply(reply, ctx.ledger, ctx.directory, allowed_context))
-    if violations or not reply.strip():
+    violations = _blocking(check_reply(reply, ctx.evidence_ledger, ctx.directory, allowed_context))
+    for attempt in range(1, settings.chat_max_grounding_retries + 1):
+        if not (violations or not reply.strip()):
+            break
         logger.info(
             "reply failed grounding",
-            extra={"data": {"kinds": sorted({v.kind for v in violations}) or ["empty"]}},
+            extra={
+                "data": {
+                    "attempt": attempt,
+                    "kinds": sorted({v.kind for v in violations}) or ["empty"],
+                }
+            },
         )
         feedback = (
             "Your last reply was rejected before the person saw it. Problems: "
@@ -139,11 +145,13 @@ async def run_turn(
             "return, cite ids exactly as returned, and do not mention this correction."
         )
         reply = await ask(feedback)
-        violations = _blocking(check_reply(reply, ctx.ledger, ctx.directory, allowed_context))
+        violations = _blocking(
+            check_reply(reply, ctx.evidence_ledger, ctx.directory, allowed_context)
+        )
 
     if violations or not reply.strip():
         logger.info(
-            "fell back after retry",
+            "fell back after retries",
             extra={"data": {"kinds": sorted({v.kind for v in violations}) or ["empty"]}},
         )
         return TurnResult(
@@ -152,22 +160,20 @@ async def run_turn(
             a2ui=ctx.ui_messages,
             tool_calls=ctx.tool_calls,
             llm_calls=llm_calls,
-            download=ctx.download,
         )
-    text, cited = number_citations(reply, ctx.ledger)
+    text, cited = number_citations(reply, ctx.evidence_ledger)
     return TurnResult(
         reply=text,
         evidence=[
             EvidenceItem(
                 n,
                 evidence_id,
-                ctx.ledger.evidence[evidence_id].label,
-                ctx.ledger.evidence[evidence_id].detail,
+                ctx.evidence_ledger.evidence[evidence_id].label,
+                ctx.evidence_ledger.evidence[evidence_id].detail,
             )
             for n, evidence_id in cited
         ],
         a2ui=ctx.ui_messages,
         tool_calls=ctx.tool_calls,
         llm_calls=llm_calls,
-        download=ctx.download,
     )

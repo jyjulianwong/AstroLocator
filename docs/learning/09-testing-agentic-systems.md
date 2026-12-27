@@ -88,7 +88,7 @@ Other properties tested the same way, worth skimming directly in `test_chat.py`:
 - **History hygiene**: seeding `history` with a citation marker (`"Paris is subtle for career [2]."`)
   and asserting the replayed session content has the marker stripped (`strip_citations`, Chapter 2)
   — testing that display artifacts never leak back into model input.
-- **Context vs. ledger** (`test_a_name_from_the_conversation_may_be_repeated`): asserting a city
+- **Context vs. evidence ledger** (`test_a_name_from_the_conversation_may_be_repeated`): asserting a city
   name present only in `history`, never returned by a tool this turn, is still allowed through the
   guard — the `allowed_context` carve-out from Chapter 5, tested from the `run_turn` level down.
 

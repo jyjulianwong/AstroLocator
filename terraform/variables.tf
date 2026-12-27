@@ -52,9 +52,9 @@ variable "api_throttle_burst" {
   default     = 20
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Assistant (agent Lambda)
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 variable "agent_model" {
   description = "Model for the assistant: <provider>/<model id>, with provider gemini or openrouter"
@@ -112,9 +112,9 @@ variable "chat_throttle_burst" {
   default     = 5
 }
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 # Specialist agents (immigration, careers): private Lambdas the assistant invokes directly
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 variable "tavily_api_key" {
   description = "Tavily API key for the specialists' web search (stored as an SSM SecureString). Without it the specialists answer every request with an error."

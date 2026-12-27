@@ -142,9 +142,14 @@ async def test_turnstile_verify_logic() -> None:
         assert await turnstile.verify("no", "s", http) is False
 
 
-def test_asking_for_an_export_tells_the_browser_to_save_the_report(client: TestClient) -> None:
-    use(scripted(("download_report", lambda _: {}), "Your report should download now."))
+def test_asking_for_an_export_shows_a_download_surface(client: TestClient) -> None:
+    use(scripted(("download_report", lambda _: {}), "Tap the button to get your report."))
     data = client.post("/agent/v1/chat", json=body("Export my results")).json()
-    assert data["download"] == {"include_birth_details": False}
-    use(scripted("Happy to help."))
-    assert client.post("/agent/v1/chat", json=body("Hello")).json()["download"] is None
+    assert "download" not in data
+    events = [
+        c["action"]["event"]
+        for m in data["a2ui"]
+        for c in m.get("updateComponents", {}).get("components", [])
+        if c.get("component") == "Button"
+    ]
+    assert events == [{"name": "download_report", "context": {"include_birth_details": "false"}}]

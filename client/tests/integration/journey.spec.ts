@@ -297,6 +297,7 @@ test("asking the assistant for an export downloads the report", async ({ page })
   const downloading = page.waitForEvent("download", { timeout: 30_000 });
   await page.getByLabel("Ask about your results").fill("Export my data please");
   await page.getByRole("button", { name: "Send" }).click();
+  await page.getByTestId("a2ui-surface").getByRole("button", { name: "Download PDF" }).click();
   expect((await downloading).suggestedFilename()).toBe("astrolocator-report.pdf");
   await expect(page.getByTestId("chat-report").getByRole("link", { name: "Download PDF" })).toBeVisible();
 });

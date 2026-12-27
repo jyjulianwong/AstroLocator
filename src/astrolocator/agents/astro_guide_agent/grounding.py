@@ -17,7 +17,7 @@ a plain statement of the evidence. Citations are then numbered for display.
 import re
 from dataclasses import dataclass
 
-from astrolocator.agents.astro_guide_agent.ledger import EvidenceLedger
+from astrolocator.agents.astro_guide_agent.evidence_ledger import EvidenceLedger
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import CityDirectory, fold
 
@@ -90,18 +90,18 @@ def _numbers(pattern: re.Pattern[str], text: str) -> list[float]:
 
 def check_reply(
     reply: str,
-    ledger: EvidenceLedger,
+    evidence_ledger: EvidenceLedger,
     directory: CityDirectory,
     allowed_context: str = "",
 ) -> list[Violation]:
     """`allowed_context`: the user's message and earlier turns, whose numbers and names the
     reply may repeat without a tool call. A specialist's answer this turn counts as context too."""
-    allowed_context = "\n".join([allowed_context, *ledger.external_text])
+    allowed_context = "\n".join([allowed_context, *evidence_ledger.external_text])
     violations: list[Violation] = []
 
     for group in _CITATION.findall(reply):
         for evidence_id in _ids(group):
-            if evidence_id not in ledger.evidence:
+            if evidence_id not in evidence_ledger.evidence:
                 violations.append(
                     Violation("unknown citation", f"[{evidence_id}] was not returned by a tool")
                 )
@@ -109,7 +109,7 @@ def check_reply(
     stripped = _CITATION.sub("", reply)
     context_km = _numbers(_KM, allowed_context)
     for km in _numbers(_KM, stripped):
-        known = ledger.distances_km + context_km
+        known = evidence_ledger.distances_km + context_km
         if not any(abs(km - d) <= max(1.0, 0.01 * d) for d in known):
             violations.append(
                 Violation("unsupported distance", f"{km:g} km matches no tool result")
@@ -118,7 +118,7 @@ def check_reply(
     context_pct = _numbers(_PERCENT, allowed_context)
     for pct in _numbers(_PERCENT, stripped):
         if not (
-            any(abs(pct - p) <= 1 for p in ledger.percentiles)
+            any(abs(pct - p) <= 1 for p in evidence_ledger.percentiles)
             or any(abs(pct - p) <= 1 for p in context_pct)
         ):
             violations.append(
@@ -127,7 +127,7 @@ def check_reply(
 
     for match in _LINE.finditer(stripped):
         line = (Body(match.group(1).lower()), _ANGLE_WORDS[match.group(2).lower()])
-        if line not in ledger.lines:
+        if line not in evidence_ledger.lines:
             violations.append(
                 Violation("unreturned line", f"{match.group(0)} was not in any tool result")
             )
@@ -138,7 +138,7 @@ def check_reply(
         name = _words(city.name)
         if (
             name in haystack
-            and fold(city.name) not in ledger.places
+            and fold(city.name) not in evidence_ledger.places
             and name not in context_haystack
         ):
             violations.append(
@@ -156,7 +156,9 @@ def check_reply(
     return list(dict.fromkeys(violations))
 
 
-def number_citations(reply: str, ledger: EvidenceLedger) -> tuple[str, list[tuple[int, str]]]:
+def number_citations(
+    reply: str, evidence_ledger: EvidenceLedger
+) -> tuple[str, list[tuple[int, str]]]:
     """Replaces `[ev:id]` (or `[ev:a, ev:b]`) with `[n]` markers in order of first use; returns
     the ids by number."""
     order: dict[str, int] = {}
@@ -165,7 +167,7 @@ def number_citations(reply: str, ledger: EvidenceLedger) -> tuple[str, list[tupl
         numbers = [
             order.setdefault(evidence_id, len(order) + 1)
             for evidence_id in _ids(match.group(1))
-            if evidence_id in ledger.evidence
+            if evidence_id in evidence_ledger.evidence
         ]
         return "".join(f"[{n}]" for n in dict.fromkeys(numbers))
 

@@ -1,9 +1,9 @@
+from astrolocator.agents.astro_guide_agent.evidence_ledger import Evidence, EvidenceLedger
 from astrolocator.agents.astro_guide_agent.grounding import (
     check_reply,
     number_citations,
     strip_citations,
 )
-from astrolocator.agents.astro_guide_agent.ledger import Evidence, EvidenceLedger
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import City, CityDirectory
 
@@ -15,7 +15,7 @@ DIRECTORY = CityDirectory(
 )
 
 
-def ledger() -> EvidenceLedger:
+def evidence_ledger() -> EvidenceLedger:
     item = EvidenceLedger()
     item.add(
         Evidence("ev:paris-fr:career.sun.MC", "Sun midheaven, 97 km from Paris", "recognition")
@@ -28,7 +28,7 @@ def ledger() -> EvidenceLedger:
 
 
 def kinds(reply: str, context: str = "") -> list[str]:
-    return [v.kind for v in check_reply(reply, ledger(), DIRECTORY, context)]
+    return [v.kind for v in check_reply(reply, evidence_ledger(), DIRECTORY, context)]
 
 
 def test_a_grounded_reply_passes() -> None:
@@ -77,7 +77,7 @@ def test_promises_are_refused() -> None:
 
 
 def test_numbered_citations_in_order_of_first_use() -> None:
-    led = ledger()
+    led = evidence_ledger()
     led.add(Evidence("ev:b", "B"))
     text, cited = number_citations(
         "One [ev:b]. Two [ev:paris-fr:career.sun.MC]. Again [ev:b].", led
@@ -95,7 +95,7 @@ def kinds_for(reply: str, led: EvidenceLedger) -> list[str]:
 
 
 def test_several_ids_in_one_bracket_are_understood() -> None:
-    led = ledger()
+    led = evidence_ledger()
     led.add(Evidence("ev:b", "B"))
     reply = "Both apply [ev:paris-fr:career.sun.MC, ev:b]."
     assert kinds_for(reply, led) == []

@@ -17,7 +17,7 @@ from google.adk.models.base_llm import BaseLlm
 from google.genai import types
 
 from astrolocator.agents.astro_guide_agent.context import AgentContext
-from astrolocator.agents.astro_guide_agent.ledger import Evidence
+from astrolocator.agents.astro_guide_agent.evidence_ledger import Evidence
 from astrolocator.agents.astro_guide_agent.tools import build_tools
 from astrolocator.agents.common.contracts import CONTRACTS, SpecialistResult
 from astrolocator.agents.common.delegation import Transport, delegation_tools
@@ -61,19 +61,19 @@ def build_guide(
 
 
 def _recorder(ctx: AgentContext) -> Callable[[str, SpecialistResult], dict[str, Any]]:
-    """What a specialist's answer becomes in the ledger: citable evidence, and text the reply
+    """What a specialist's answer becomes in the evidence_ledger: citable evidence, and text the reply
     may repeat figures and places from."""
 
     def record(name: str, result: SpecialistResult) -> dict[str, Any]:
         label = name.removesuffix("_agent").capitalize()
-        evidence_id = ctx.ledger.add(
+        evidence_id = ctx.evidence_ledger.add(
             Evidence(
-                f"ev:{name}:{len(ctx.ledger.evidence) + 1}",
+                f"ev:{name}:{len(ctx.evidence_ledger.evidence) + 1}",
                 f"{label} specialist (web search)" if result.searched else f"{label} specialist",
                 "Sources: " + ", ".join(result.sources) if result.sources else "No sources.",
             )
         )
-        ctx.ledger.note_external(result.answer)
+        ctx.evidence_ledger.note_external(result.answer)
         return {"evidence_id": evidence_id}
 
     return record

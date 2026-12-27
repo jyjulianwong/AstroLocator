@@ -1,7 +1,8 @@
 """The assistant's tools: thin, read-only wrappers over the deterministic engine.
 
 Every tool returns plain data with `evidence_id`s and records what it returned in the turn's
-ledger (ledger.py), which is what the grounding guard later checks the reply against.
+evidence ledger (evidence_ledger.py), which is what the grounding guard later checks the reply
+against.
 Tools take flat, simple parameters (ADK passes their schema straight to the model) and
 return `{"error": ...}` rather than raising, so the model can tell the person what went wrong.
 
@@ -12,8 +13,8 @@ from collections.abc import Callable
 from typing import Any
 
 from astrolocator.agents.astro_guide_agent import a2ui_messages
-from astrolocator.agents.astro_guide_agent.context import AgentContext, ReportDownload
-from astrolocator.agents.astro_guide_agent.ledger import Evidence
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.evidence_ledger import Evidence
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import fold
 from astrolocator.geo.geocode import GeocodingError
@@ -65,12 +66,14 @@ def _percentile(value: float) -> int:
 def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
     framework = ctx.framework
     objectives = list(framework.objectives)
-    ledger = ctx.ledger
+    evidence_ledger = ctx.evidence_ledger
 
     def track(name: str) -> None:
         ctx.tool_calls.append(name)
 
-    # -- helpers shared by the tools ----------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # helpers shared by the tools
+    # --------------------------------------------------------------------------
 
     def parse_goal(goal: str) -> str | None:
         goal = goal.strip().lower()
@@ -115,13 +118,13 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         return f"Couldn't find a place called {name!r}. Ask the person for the city and country."
 
     def note_place(place: PlaceRef) -> None:
-        ledger.note_place(fold(place.name.split(",")[0]))
+        evidence_ledger.note_place(fold(place.name.split(",")[0]))
 
     def evidence_for(place: PlaceRef, c: Contribution) -> dict[str, Any]:
         label = f"{line_label(c.body, c.angle)}, {_km(c.distance_km):g} km from {place.name}"
-        evidence_id = ledger.add(Evidence(c.evidence_id, label, c.theme))
-        ledger.note_distance(c.distance_km)
-        ledger.note_line(c.body, c.angle)
+        evidence_id = evidence_ledger.add(Evidence(c.evidence_id, label, c.theme))
+        evidence_ledger.note_distance(c.distance_km)
+        evidence_ledger.note_line(c.body, c.angle)
         return {
             "evidence_id": evidence_id,
             "line": line_label(c.body, c.angle),
@@ -142,7 +145,7 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         out: dict[str, Any] = {"place": place.name, "country": place.country_code, "goals": {}}
         for goal in goals:
             result = analysis.objectives[goal]
-            ledger.note_percentile(result.affinity_percentile)
+            evidence_ledger.note_percentile(result.affinity_percentile)
             contributions = [c for c in result.score.contributions if c.contribution >= 0.03]
             support = [c for c in contributions if c.valence == Valence.SUPPORTIVE][:supportive]
             hard = [c for c in contributions if c.valence == Valence.CHALLENGING][:friction]
@@ -172,7 +175,9 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             return place.key
         return f"@{place.latitude:.4f},{place.longitude:.4f},{place.name}"
 
-    # -- orientation -------------------------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # orientation
+    # --------------------------------------------------------------------------
 
     def get_chart_summary() -> dict[str, Any]:
         """Orient yourself: the top places for each life goal, plus the framework's status.
@@ -214,8 +219,8 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
                 near.append((prox.distance_km, analysis, prox))
             near.sort(key=lambda item: (item[0], item[1].place.key))
             label = line_label(line.body, line.angle)
-            ledger.note_line(line.body, line.angle)
-            evidence_id = ledger.add(
+            evidence_ledger.note_line(line.body, line.angle)
+            evidence_id = evidence_ledger.add(
                 Evidence(
                     f"ev:line:{line.body.value}:{line.angle.value}",
                     f"{label} line",
@@ -224,7 +229,7 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             )
             cities = []
             for km, analysis, _ in near[:5]:
-                ledger.note_distance(km)
+                evidence_ledger.note_distance(km)
                 note_place(analysis.place)
                 cities.append({"place": analysis.place.name, "distance_km": _km(km)})
             lines.append(
@@ -252,8 +257,8 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             )
             rows.append((prox.distance_km, analysis))
         rows.sort(key=lambda item: (item[0], item[1].place.key))
-        ledger.note_line(body, parsed_angle)
-        evidence_id = ledger.add(
+        evidence_ledger.note_line(body, parsed_angle)
+        evidence_id = evidence_ledger.add(
             Evidence(
                 f"ev:line:{body.value}:{parsed_angle.value}",
                 f"{line_label(body, parsed_angle)} line",
@@ -262,7 +267,7 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         )
         cities = []
         for km, analysis in rows[:limit]:
-            ledger.note_distance(km)
+            evidence_ledger.note_distance(km)
             note_place(analysis.place)
             cities.append({"place": analysis.place.name, "distance_km": _km(km)})
         return {
@@ -280,11 +285,11 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         if isinstance(parsed, str):
             return {"error": parsed}
         body, parsed_angle = parsed
-        ledger.note_line(body, parsed_angle)
+        evidence_ledger.note_line(body, parsed_angle)
         readings = []
         for rule in framework.rules:
             if rule.body == body and rule.angle == parsed_angle:
-                evidence_id = ledger.add(
+                evidence_id = evidence_ledger.add(
                     Evidence(
                         f"ev:rule:{rule.id}",
                         f"{line_label(body, parsed_angle)} for {rule.objective}",
@@ -300,7 +305,7 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
                     }
                 )
         line = next(x for x in ctx.chart.lines if x.body == body and x.angle == parsed_angle)
-        angle_evidence = ledger.add(
+        angle_evidence = evidence_ledger.add(
             Evidence(
                 f"ev:angle:{parsed_angle.value}",
                 f"The {_ANGLE_NAMES[parsed_angle]} angle",
@@ -315,7 +320,9 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             "note": "These readings are traditional interpretations, not scientific findings.",
         }
 
-    # -- places ------------------------------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # places
+    # --------------------------------------------------------------------------
 
     def analyse_city(city: str) -> dict[str, Any]:
         """Everything about one place for this chart: the strength tier for each goal, the
@@ -328,8 +335,8 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         payload = place_payload(analysis, objectives)
         nearest = []
         for prox in analysis.proximities[:4]:
-            ledger.note_line(prox.body, prox.angle)
-            ledger.note_distance(prox.distance_km)
+            evidence_ledger.note_line(prox.body, prox.angle)
+            evidence_ledger.note_distance(prox.distance_km)
             nearest.append(
                 {"line": line_label(prox.body, prox.angle), "distance_km": _km(prox.distance_km)}
             )
@@ -349,7 +356,7 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         analysis = ctx.engine.analyse_place(ctx.chart, place)
         result = analysis.objectives[parsed_goal]
         note_place(place)
-        ledger.note_percentile(result.affinity_percentile)
+        evidence_ledger.note_percentile(result.affinity_percentile)
         rows = []
         for c in result.score.contributions:
             row = evidence_for(place, c)
@@ -443,7 +450,9 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             )
         return {"places": payloads, "strongest_and_weakest_by_goal": differences}
 
-    # -- interface ---------------------------------------------------------------------------
+    # --------------------------------------------------------------------------
+    # interface
+    # --------------------------------------------------------------------------
 
     def show_recommendations(goal: str, limit: int = 5) -> dict[str, Any]:
         """Show an interactive card in the chat listing the best places for one goal, each
@@ -463,8 +472,8 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
             )
             detail = result.tier.replace("_", " ").capitalize()
             if top:
-                ledger.note_distance(top.distance_km)
-                ledger.note_line(top.body, top.angle)
+                evidence_ledger.note_distance(top.distance_km)
+                evidence_ledger.note_line(top.body, top.angle)
                 detail += f", {line_label(top.body, top.angle)} {_km(top.distance_km):g} km away"
             rows.append(
                 {
@@ -515,16 +524,28 @@ def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
         return {"shown": True}
 
     def download_report(include_birth_details: bool = False) -> dict[str, Any]:
-        """Download the person's report as a PDF file. Call this when they ask to export,
-        download, save or share their report, results or data. Set include_birth_details only
-        if they explicitly ask for their birth date, time or place to be in the file."""
+        """Show a button in the chat that downloads the person's report as a PDF file. Call this
+        when they ask to export, download, save or share their report, results or data. Set
+        include_birth_details only if they explicitly ask for their birth date, time or place
+        to be in the file."""
         track("download_report")
-        ctx.download = ReportDownload(include_birth_details=include_birth_details is True)
+        with_birth = include_birth_details is True
+        ctx.ui_messages.extend(
+            a2ui_messages.report_download(
+                "Your PDF report",
+                "Includes your birth date, time and place."
+                if with_birth
+                else "Birth date, time and place are not written in it.",
+                "Download PDF",
+                with_birth,
+            )
+        )
         return {
-            "started": True,
+            "shown": True,
             "format": "PDF",
             "contents": "a summary page, then one page per goal with a map and the top five places",
-            "includes_birth_details": ctx.download.include_birth_details,
+            "includes_birth_details": with_birth,
+            "note": "A card with a Download PDF button is now in the chat; the person taps it.",
         }
 
     return [

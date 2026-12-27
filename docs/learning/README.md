@@ -52,7 +52,7 @@ for you, this is just so you can see where you left off.
 AstroLocator's assistant (`src/astrolocator/agents/astro_guide_agent/`) is **one ADK `LlmAgent`** ("the guide") with
 eleven **tools** that wrap a deterministic recommendation engine. Every fact a tool returns is
 recorded in an **evidence ledger**; a **grounding guard** deterministically rejects any reply that
-states a number, line, or place the ledger doesn't contain. Interactive cards in the chat are an
+states a number, line, or place the evidence ledger doesn't contain. Interactive cards in the chat are an
 **A2UI** surface built by server code from tool results, never authored by the model. The agent
 never sees birth data, never calculates anything, and runs **statelessly** — one fresh in-memory
 ADK session per HTTP request — behind a FastAPI route that is itself one of two AWS Lambdas. A2A
@@ -71,7 +71,7 @@ Every chapter is some facet of enforcing that split at scale.
 | System prompt | `src/astrolocator/agents/astro_guide_agent/prompts/system.md` |
 | Tools (the only thing the model can call) | `src/astrolocator/agents/astro_guide_agent/tools.py` |
 | Per-turn state the tools close over | `src/astrolocator/agents/astro_guide_agent/context.py` |
-| Evidence ledger | `src/astrolocator/agents/astro_guide_agent/ledger.py` |
+| Evidence ledger | `src/astrolocator/agents/astro_guide_agent/evidence_ledger.py` |
 | Deterministic grounding guard | `src/astrolocator/agents/astro_guide_agent/grounding.py` |
 | A2UI card builders | `src/astrolocator/agents/astro_guide_agent/a2ui_messages.py` |
 | Provider/model selection (Gemini / OpenRouter) | `src/astrolocator/agents/common/providers.py` |
