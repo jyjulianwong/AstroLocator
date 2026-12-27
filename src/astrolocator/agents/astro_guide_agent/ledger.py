@@ -25,6 +25,10 @@ class EvidenceLedger:
     percentiles: set[int] = field(default_factory=set)
     lines: set[tuple[Body, Angle]] = field(default_factory=set)
     places: set[str] = field(default_factory=set)  # folded names of places tools returned
+    # What specialist agents answered this turn. Unlike the calculated facts above, this is
+    # free text from the web: grounding lets the reply repeat figures and places that appear
+    # in it, and the answer is cited like any other evidence.
+    external_text: list[str] = field(default_factory=list)
 
     def add(self, item: Evidence) -> str:
         self.evidence.setdefault(item.id, item)
@@ -42,3 +46,6 @@ class EvidenceLedger:
 
     def note_place(self, folded_name: str) -> None:
         self.places.add(folded_name)
+
+    def note_external(self, text: str) -> None:
+        self.external_text.append(text)

@@ -27,6 +27,7 @@ from astrolocator.agents.astro_guide_agent.grounding import (
     number_citations,
     strip_citations,
 )
+from astrolocator.agents.common.delegation import Transport
 from astrolocator.common.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -83,10 +84,11 @@ async def run_turn(
     model: str | BaseLlm,
     history: list[HistoryMessage],
     message: str,
+    specialists: Transport | None = None,
 ) -> TurnResult:
     sessions = InMemorySessionService()
     runner = Runner(
-        app=App(name=APP_NAME, root_agent=build_guide(ctx, settings, model)),
+        app=App(name=APP_NAME, root_agent=build_guide(ctx, settings, model, specialists)),
         session_service=sessions,
     )
     session_id = f"turn_{uuid4().hex[:8]}"

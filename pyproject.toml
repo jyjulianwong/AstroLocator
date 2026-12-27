@@ -32,7 +32,7 @@ server = [
 # The assistant (ADK orchestrator). Installed by the agent Lambda, which is a container
 # image: ADK and LiteLLM are far over the 250 MB zip limit.
 agent = [
-    "google-adk>=2.16,<3.0",
+    "google-adk[a2a]>=2.16,<3.0",
     "google-genai>=3.0,<4.0",
     "litellm>=1.80,<2.0",
 ]

@@ -95,7 +95,8 @@ def check_reply(
     allowed_context: str = "",
 ) -> list[Violation]:
     """`allowed_context`: the user's message and earlier turns, whose numbers and names the
-    reply may repeat without a tool call."""
+    reply may repeat without a tool call. A specialist's answer this turn counts as context too."""
+    allowed_context = "\n".join([allowed_context, *ledger.external_text])
     violations: list[Violation] = []
 
     for group in _CITATION.findall(reply):

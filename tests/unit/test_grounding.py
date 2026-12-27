@@ -125,3 +125,14 @@ def test_refusing_to_promise_is_not_a_promise() -> None:
 def test_a_promise_in_the_next_sentence_is_still_caught() -> None:
     assert kinds("I can't be sure. Still, Paris guarantees success.") == ["promise"]
     assert kinds("Paris guarantees success, not a maybe.") == ["promise"]
+
+
+def test_figures_and_places_a_specialist_returned_this_turn_are_allowed() -> None:
+    item = EvidenceLedger()
+    reply = "Vacancies rose 4.2% in London."
+    assert {v.kind for v in check_reply(reply, item, DIRECTORY)} == {
+        "unsupported percentage",
+        "unreturned place",
+    }
+    item.note_external("Vacancies rose 4.2% in London last year.")
+    assert check_reply(reply, item, DIRECTORY) == []

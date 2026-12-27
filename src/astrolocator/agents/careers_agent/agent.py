@@ -8,13 +8,14 @@ from google.adk.models.base_llm import BaseLlm
 from google.genai import types
 
 from astrolocator.agents.careers_agent.tools import build_tools
+from astrolocator.agents.common.contracts import CONTRACTS
 from astrolocator.agents.common.prompts import load_prompt
+from astrolocator.agents.common.specialist import finalise_reply
 from astrolocator.common.settings import Settings
 from astrolocator.web_search.base import WebSearchProvider
 
 AGENT_NAME = "careers_agent"
-# Shown on the A2A agent card and to the guide's model as the delegation tool's description.
-DESCRIPTION = "Expert on career opportunities in a country, region or city for a given role or field: demand, employers, pay, and how people get hired there. Searches the web for current information. Ask it about a specific role and place."
+DESCRIPTION = CONTRACTS[AGENT_NAME].description
 _PROMPT = load_prompt(__file__)
 
 
@@ -30,6 +31,7 @@ def build_agent(settings: Settings, model: str | BaseLlm, provider: WebSearchPro
         model=model,
         instruction=instruction,
         tools=list(build_tools(settings, provider)),
+        after_model_callback=finalise_reply,
         generate_content_config=types.GenerateContentConfig(
             temperature=0.2, max_output_tokens=settings.specialist_max_output_tokens
         ),

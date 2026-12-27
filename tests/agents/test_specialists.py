@@ -12,6 +12,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from astrolocator.agents.careers_agent import agent as careers
+from astrolocator.agents.common.contracts import decode_result
 from astrolocator.agents.immigration_agent import agent as immigration
 from astrolocator.common.settings import Settings
 from astrolocator.web_search.base import SearchResult, WebSearchProvider
@@ -50,16 +51,27 @@ async def test_a_specialist_searches_then_answers_from_the_results(
 
     def answer(result: dict[str, Any]) -> str:
         url = result["searches"][0]["results"][0]["url"]
-        return f"Answer.\n\nSources\n{url}"
+        return f"Answer.\n\nSources\n{url}\nhttps://invented.test/page"
 
     model = ScriptedLlm(
         script=[("search_web", lambda _: {"queries": [query]}), answer], position=0, seen=[]
     )
     agent = build(Settings(specialist_max_searches=2), model, provider)
-    reply = await ask(agent, "question")
+    result = decode_result(await ask(agent, "question"))
     assert agent.name == name and agent.description
     assert provider.calls == [(query, 5)]
-    assert reply.endswith("https://example.test/a")
+    assert result.answer == "Answer."
+    assert result.searched
+    # Only a URL the search itself returned is a source; the invented one is dropped.
+    assert result.sources == ["https://example.test/a"]
+
+
+@pytest.mark.parametrize(("name", "build", "query"), SPECIALISTS)
+async def test_an_answer_without_a_search_says_so(name: str, build: Build, query: str) -> None:
+    model = ScriptedLlm(script=["From memory.\n\nSources\nhttps://x.test"], position=0, seen=[])
+    agent = build(Settings(), model, FakeSearchProvider())
+    result = decode_result(await ask(agent, "question"))
+    assert not result.searched and result.sources == []
 
 
 @pytest.mark.parametrize(("name", "build", "query"), SPECIALISTS)

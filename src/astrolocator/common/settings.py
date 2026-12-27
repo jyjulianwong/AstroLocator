@@ -47,8 +47,24 @@ class Settings(BaseSettings):
     specialist_max_searches: int = 3
     specialist_search_max_results: int = 5
     specialist_max_output_tokens: int = 1200
+    # Where the guide finds its specialists (A2A): comma-separated `name=url`, for example
+    # `immigration_agent=http://127.0.0.1:8301,careers_agent=http://127.0.0.1:8302`. A specialist
+    # with no entry is not offered to the guide. The guide waits this long for each reply, which
+    # must leave it time to write its own answer inside `chat_timeout_seconds`.
+    a2a_server_urls: str = ""
+    delegation_timeout_seconds: float = 14.0
     # Cloudflare Turnstile secret; empty disables the check (local development).
     turnstile_secret: str = ""
+
+    @property
+    def a2a_urls(self) -> dict[str, str]:
+        """`a2a_server_urls` as {specialist name: URL}."""
+        urls: dict[str, str] = {}
+        for entry in self.a2a_server_urls.split(","):
+            name, sep, url = entry.strip().partition("=")
+            if sep and name.strip() and url.strip():
+                urls[name.strip()] = url.strip()
+        return urls
 
 
 def get_settings() -> Settings:
