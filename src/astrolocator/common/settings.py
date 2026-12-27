@@ -36,6 +36,17 @@ class Settings(BaseSettings):
     chat_max_output_tokens: int = 1200
     chat_max_message_chars: int = 1000
     chat_max_history_messages: int = 16
+    # Specialist agents (src/astrolocator/agents/immigration_agent, careers_agent) and the web
+    # search behind them (src/astrolocator/web_search/). The key comes from the environment
+    # locally and from the SSM parameter named by `ssm_tavily_param` in the deployed Lambdas.
+    web_search_provider: str = "tavily"
+    tavily_api_key: str = ""
+    ssm_tavily_param: str = ""
+    # Cost and latency caps for one specialist call: queries per search_web call, results per
+    # query, and the specialist's reply length.
+    specialist_max_searches: int = 3
+    specialist_search_max_results: int = 5
+    specialist_max_output_tokens: int = 1200
     # Cloudflare Turnstile secret; empty disables the check (local development).
     turnstile_secret: str = ""
 

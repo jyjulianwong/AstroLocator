@@ -9,6 +9,8 @@ from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 
+from astrolocator.web_search.base import SearchError, SearchResult, WebSearchProvider
+
 Latest = dict[str, Any]
 # A step is a reply (text, possibly built from the latest tool result) or a tool call.
 Step = str | Callable[[Latest], str] | tuple[str, Callable[[Latest], dict[str, Any]]]
@@ -62,3 +64,20 @@ def first_evidence_id(result: Latest) -> str:
     marker = '"evidence_id": "'
     start = text.index(marker) + len(marker)
     return text[start : text.index('"', start)]
+
+
+class FakeSearchProvider(WebSearchProvider):
+    """A search backend that answers from a table and records what it was asked."""
+
+    name = "fake"
+
+    def __init__(self, results: dict[str, list[SearchResult]] | None = None) -> None:
+        self.results = results or {}
+        self.calls: list[tuple[str, int]] = []
+        self.fail_for: set[str] = set()
+
+    async def search(self, query: str, max_results: int) -> list[SearchResult]:
+        self.calls.append((query, max_results))
+        if query in self.fail_for:
+            raise SearchError("quota exceeded")
+        return self.results.get(query, [])[:max_results]
