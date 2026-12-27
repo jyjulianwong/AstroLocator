@@ -49,7 +49,7 @@ for you, this is just so you can see where you left off.
 
 ## The one-paragraph map
 
-AstroLocator's assistant (`src/astrolocator/agent/`) is **one ADK `LlmAgent`** ("the guide") with
+AstroLocator's assistant (`src/astrolocator/agents/astro_guide_agent/`) is **one ADK `LlmAgent`** ("the guide") with
 eleven **tools** that wrap a deterministic recommendation engine. Every fact a tool returns is
 recorded in an **evidence ledger**; a **grounding guard** deterministically rejects any reply that
 states a number, line, or place the ledger doesn't contain. Interactive cards in the chat are an
