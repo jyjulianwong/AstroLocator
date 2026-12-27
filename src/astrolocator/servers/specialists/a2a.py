@@ -49,8 +49,11 @@ def create_app(
     port: int,
     model: str | BaseLlm | None = None,
     provider: WebSearchProvider | None = None,
+    protocol: str = "http",
 ) -> object:
     """The ASGI app serving specialist `name`, its agent card at `/.well-known/agent-card.json`.
+    The card says where to call it: `{protocol}://{host}:{port}` (a Lambda says
+    `https://<function name>.lambda`, which the guide's `lambda_httpx` transport understands).
     `model` and `provider` are for tests; by default both come from `settings`."""
     from google.adk.a2a.utils.agent_to_a2a import to_a2a
 
@@ -60,7 +63,7 @@ def create_app(
         model if model is not None else providers.build(settings),
         provider if provider is not None else build_web_search_provider(settings),
     )
-    return to_a2a(agent, host=host, port=port)
+    return to_a2a(agent, host=host, port=port, protocol=protocol)
 
 
 def serve(name: str, settings: Settings, host: str, port: int) -> None:
