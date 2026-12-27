@@ -24,7 +24,7 @@ from tests.agents.fakes import FakeSearchProvider, Latest, ScriptedLlm, first_ev
 
 pytestmark = pytest.mark.anyio
 
-FUNCTION = "astloc-immigration"
+FUNCTION = "astloc-immigration-agent"
 VISA = SearchResult("Visa", "https://www.gov.uk/skilled-worker-visa", "Up to 5 years.", None)
 
 
@@ -70,7 +70,7 @@ async def test_a_turn_reaches_a_specialist_through_lambda_invoke(
 ) -> None:
     service = FakeLambdaService({FUNCTION: specialist_function()})
     monkeypatch.setattr("boto3.client", lambda *args, **kwargs: service)
-    settings = Settings(a2a_server_urls=f"immigration_agent=lambda://{FUNCTION}")
+    settings = Settings(a2a_server_urls=f"immigration_agent=https://{FUNCTION}.lambda")
     transport = build_transport(settings)
     assert transport is not None
 

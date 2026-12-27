@@ -171,8 +171,10 @@ data "aws_iam_policy_document" "github_actions" {
       "lambda:GetFunction",
     ]
     resources = [
-      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-agent",
-      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-calc",
+      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-astro-guide-agent",
+      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-astro-server",
+      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-immigration-agent",
+      "arn:aws:lambda:${var.aws_region}:${var.aws_account_id}:function:${local.scoped_prefix}-careers-agent",
     ]
   }
 

@@ -5,7 +5,7 @@ from typing import Any, Protocol
 import httpx
 
 from astrolocator.lambda_httpx.events import build_event, build_response
-from astrolocator.lambda_httpx.urls import HOST_SUFFIX, LAMBDA_SCHEME, function_name
+from astrolocator.lambda_httpx.urls import HOST_SUFFIX, function_name
 
 
 class LambdaClient(Protocol):
@@ -15,7 +15,7 @@ class LambdaClient(Protocol):
 
 
 class LambdaTransport(httpx.AsyncBaseTransport):
-    """Sends each request to the function its `lambda://` host names, with `lambda:Invoke`.
+    """Sends each request to the function its `<name>.lambda` host names, with `lambda:Invoke`.
 
     Failures map onto `httpx`'s own: an invoke that can't be made (no permission, no such
     function, throttled) is `httpx.ConnectError`; a call that outlasts the request's read
@@ -34,7 +34,7 @@ class LambdaTransport(httpx.AsyncBaseTransport):
                 import boto3
             except ImportError as exc:
                 raise RuntimeError(
-                    "lambda:// URLs need boto3 (it is in the Lambda runtime)"
+                    "calling a .lambda URL needs boto3 (it is in the Lambda runtime)"
                 ) from exc
             self._client = boto3.client("lambda", region_name=self._region)
         return self._client
@@ -70,5 +70,5 @@ class LambdaTransport(httpx.AsyncBaseTransport):
 
 
 def mounts(transport: LambdaTransport) -> dict[str, httpx.AsyncBaseTransport]:
-    """For `httpx.AsyncClient(mounts=...)`: both URL forms go to `transport`."""
-    return {f"{LAMBDA_SCHEME}://": transport, f"all://*{HOST_SUFFIX}": transport}
+    """For `httpx.AsyncClient(mounts=...)`: every `*.lambda` host goes to `transport`."""
+    return {f"all://*{HOST_SUFFIX}": transport}

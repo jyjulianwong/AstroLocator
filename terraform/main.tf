@@ -108,7 +108,7 @@ data "archive_file" "placeholder" {
 }
 
 resource "aws_lambda_function" "calc" {
-  function_name    = "${local.scoped_prefix}-calc"
+  function_name    = "${local.scoped_prefix}-astro-server"
   role             = aws_iam_role.calc_lambda.arn
   runtime          = "python3.12"
   architectures    = ["x86_64"]
@@ -233,7 +233,7 @@ resource "aws_iam_role_policy" "agent_lambda_permissions" {
 }
 
 resource "aws_lambda_function" "agent" {
-  function_name                  = "${local.scoped_prefix}-agent"
+  function_name                  = "${local.scoped_prefix}-astro-guide-agent"
   role                           = aws_iam_role.agent_lambda.arn
   package_type                   = "Image"
   image_uri                      = "${aws_ecr_repository.agent.repository_url}:latest"
@@ -251,10 +251,11 @@ resource "aws_lambda_function" "agent" {
       ASTRO_SSM_GEMINI_PARAM     = aws_ssm_parameter.gemini_api_key.name
       ASTRO_SSM_OPENROUTER_PARAM = aws_ssm_parameter.openrouter_api_key.name
       ASTRO_TURNSTILE_SECRET     = var.turnstile_secret
-      # Specialists by Lambda function name: `lambda://` makes the assistant invoke them
-      # directly (astrolocator.lambda_httpx) instead of calling an HTTP server.
+      # Specialists by Lambda function name. A `<function-name>.lambda` host is not a web
+      # address: the assistant invokes the function directly with lambda:Invoke
+      # (astrolocator.lambda_httpx) instead of making an HTTP request.
       ASTRO_A2A_SERVER_URLS = join(",", [
-        for name, f in aws_lambda_function.specialist : "${name}=lambda://${f.function_name}"
+        for name, f in aws_lambda_function.specialist : "${name}=https://${f.function_name}.lambda"
       ])
       ASTRO_DELEGATION_TIMEOUT_SECONDS = tostring(var.delegation_timeout_seconds)
     }
@@ -282,8 +283,8 @@ resource "aws_cloudwatch_log_group" "agent" {
 locals {
   # Agent name (also the key in ASTRO_A2A_SERVER_URLS) => function name suffix.
   specialists = {
-    immigration_agent = "immigration"
-    careers_agent     = "careers"
+    immigration_agent = "immigration-agent"
+    careers_agent     = "careers-agent"
   }
 }
 

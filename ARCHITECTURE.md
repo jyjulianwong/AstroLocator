@@ -388,7 +388,7 @@ sequenceDiagram
 |---|---|
 | `agents/common/contracts.py` | The wire format: the question in; `SpecialistResult` (answer, sources, `searched`) out. No ADK imports. |
 | `agents/common/specialist.py` | The specialist side: `remember_sources` (what a search returned) and `finalise_reply` (rewrites the model's last message into a result whose `sources` are only URLs the search returned). |
-| `agents/common/delegation.py` | The guide side: one tool per specialist, never raising (a timeout or an outage is an `error` the guide explains); `Transport`, `AdkTransport`, `remote_agent` for `http://` and `lambda://` URLs. |
+| `agents/common/delegation.py` | The guide side: one tool per specialist, never raising (a timeout or an outage is an `error` the guide explains); `Transport`, `AdkTransport`, `remote_agent` for `http://host:port` and `https://<function>.lambda` addresses. |
 | `agents/<name>/{agent,tools}.py`, `prompts/system.md` | One specialist: its prompt, its `search_web` tool and its `build_agent`. |
 | `web_search/` | `WebSearchProvider` interface, the Tavily adapter, a factory, and `run_queries`, the part of a search tool every agent shares. |
 | `servers/specialists/` | `a2a.py` serves a specialist as an A2A server (local: `scripts/run-services.sh`); `main.py` is the Lambda handler. |
@@ -401,14 +401,20 @@ and nothing else.
 ### 2.4a `lambda_httpx/`: calling a Lambda as if it were HTTP
 
 A standalone package (it imports nothing else from AstroLocator): an `httpx` transport that turns a
-request for `lambda://<function>/<path>` into an API Gateway v2 event, sends it with `lambda:Invoke`,
-and turns the reply into an `httpx.Response`. The guide uses it so an A2A client can reach a private
-specialist Lambda with IAM as the only access control. The same URL also has an `https://<function>.lambda`
-form, because ADK only fetches an agent card from an https URL. The reply is read whole, so the guide
-uses non-streaming A2A (`message/send`); a Lambda cannot stream to it.
+request for `https://<function-name>.lambda/<path>` into an API Gateway v2 event, sends it with
+`lambda:Invoke`, and turns the reply into an `httpx.Response`. The guide uses it so an A2A client can
+reach a private specialist Lambda with IAM as the only access control.
+
+The address is only a name. `.lambda` is not a real top-level domain, so it can never resolve on the
+internet: it works only on an `httpx` client that has the transport mounted (`mounts(LambdaTransport())`),
+and anything else fails with a DNS error instead of reaching a server. It looks like an `https` URL
+because ADK fetches an agent card only from an https URL (or http on loopback). The function name must
+be a lowercase DNS label (at most 63 characters). The reply is read whole, so the guide uses
+non-streaming A2A (`message/send`); a Lambda cannot stream to it.
 
 Locally the same code path runs over real HTTP: `ASTRO_A2A_SERVER_URLS=immigration_agent=http://127.0.0.1:8301`
-against the servers from `scripts/run-services.sh`. Only the URL differs between the two.
+against the servers from `scripts/run-services.sh`. Deployed, Terraform sets
+`immigration_agent=https://<function-name>.lambda`. Only the address differs between the two.
 
 ### 2.5 `servers/`: HTTP layer
 
@@ -740,7 +746,7 @@ flowchart TB
 | Browser `localStorage` (`astrolocator.profile.v1`) | Birth details | The only place they are kept. "Forget my details" removes them. |
 | S3 `<account>-jyjulianwong-astloc-artifacts` | calc Lambda zip, versioned by commit | The zip (about 113 MB with the ephemeris kernel) is over Lambda's 50 MB direct-upload limit. |
 | ECR `jyjulianwong-astloc-lambda-agent` | Container image of the assistant **and** both specialists | One build; each function has its own command (Terraform `image_config`). Keeps the latest three. |
-| Lambda `jyjulianwong-astloc-immigration`, `-careers` | The specialist agents | Private: no API Gateway route, no Function URL. Only the assistant's role may `lambda:InvokeFunction` them. Timeout 20 s; `for_each` over `local.specialists`, so a third specialist is one entry. |
+| Lambda `jyjulianwong-astloc-immigration-agent`, `-careers-agent` | The specialist agents | Private: no API Gateway route, no Function URL. Only the assistant's role may `lambda:InvokeFunction` them. Timeout 20 s; `for_each` over `local.specialists`, so a third specialist is one entry. |
 | SSM `/jyjulianwong-astloc/gemini_api_key`, `/openrouter_api_key`, `/tavily_api_key` | Model and web-search keys | SecureStrings; an unused provider holds the placeholder `unset`. The specialists' roles read them; the assistant's role reads only the model keys. |
 | S3 + DynamoDB `jyjulianwong-astloc-terraform-*` | Terraform state and lock | Created once by `terraform/bootstrap`. |
 | Server memory | Reference scores per chart (LRU of 8) | Per warm container; no personal data in the key (the chart id hashes the instant, not the place). |
@@ -843,7 +849,7 @@ src/astrolocator/
 │                 chat, evaluation, prompts/), immigration_agent/ and careers_agent/
 │                 (agent, tools, prompts/system.md)
 ├── web_search/   base, tavily_provider, factory, queries
-├── lambda_httpx/ httpx transport for lambda:// (urls, events, transport)
+├── lambda_httpx/ httpx transport for https://<function>.lambda (urls, events, transport)
 ├── servers/      common/ (app factory, restrictions, lambda_handler, services, errors,
 │                 schemas), astrocartography/, agent/ (main, app, routes, ...) and
 │                 specialists/ (a2a, main), dev.py

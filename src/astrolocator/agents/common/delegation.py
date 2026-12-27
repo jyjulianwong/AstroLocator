@@ -26,7 +26,7 @@ from google.adk.tools.tool_context import ToolContext
 from astrolocator.agents.common import contracts
 from astrolocator.agents.common.contracts import Contract, ContractError, SpecialistResult
 from astrolocator.common.settings import Settings
-from astrolocator.lambda_httpx import LAMBDA_SCHEME, LambdaTransport, https_url, mounts
+from astrolocator.lambda_httpx import LambdaTransport, is_lambda_url, mounts
 
 logger = logging.getLogger(__name__)
 
@@ -60,11 +60,10 @@ class AdkTransport:
 
 
 def remote_agent(contract: Contract, url: str, settings: Settings | None = None) -> BaseAgent:
-    """The specialist as an A2A server's agent at `url`: `http(s)://host:port` for a server,
-    `lambda://function-name` for a Lambda function, invoked directly with `lambda:Invoke`
-    through `lambda_httpx`. ADK fetches a card only from an https URL (or http on loopback), so the
-    Lambda is addressed as `https://function-name.lambda`, which the transport recognises (and the
-    function's card says the same: `servers/specialists/main.py`)."""
+    """The specialist as an A2A server's agent at `url`: `http://host:port` for a server, or
+    `https://function-name.lambda` for a Lambda function, which is invoked directly with
+    `lambda:Invoke` through `lambda_httpx` (the function's own card says the same address:
+    `servers/specialists/main.py`)."""
     import httpx
     from a2a.client import ClientConfig, ClientFactory
     from a2a.utils.constants import AGENT_CARD_WELL_KNOWN_PATH
@@ -73,7 +72,7 @@ def remote_agent(contract: Contract, url: str, settings: Settings | None = None)
     settings = settings or Settings()
     client: httpx.AsyncClient | None = None
     factory: Any = None
-    if url.startswith(f"{LAMBDA_SCHEME}://"):
+    if is_lambda_url(url):
         # A call takes as long as the specialist's whole answer, since Lambda replies once.
         client = httpx.AsyncClient(
             mounts=mounts(LambdaTransport(region=settings.aws_region)),
@@ -87,7 +86,7 @@ def remote_agent(contract: Contract, url: str, settings: Settings | None = None)
     agent: BaseAgent = remote(
         name=contract.name,
         description=contract.description,
-        agent_card=f"{https_url(url).rstrip('/')}{AGENT_CARD_WELL_KNOWN_PATH}",
+        agent_card=f"{url.rstrip('/')}{AGENT_CARD_WELL_KNOWN_PATH}",
         httpx_client=client,
         a2a_client_factory=factory,
     )
