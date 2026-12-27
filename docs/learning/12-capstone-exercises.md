@@ -26,7 +26,7 @@ the model knows when to reach for it.
 - [ ] Does your tool need to write anything to the evidence ledger? (Hint: does it return any
       number, distance, or place name a reply might need to cite? Re-read Chapter 5's five checks
       and decide which, if any, would ever fire against this tool's output.)
-- [ ] Write one `ScriptedLlm` test in the style of `tests/agent/test_chat.py` that scripts the
+- [ ] Write one `ScriptedLlm` test in the style of `tests/agents/astro_guide_agent/test_chat.py` that scripts the
       model calling `list_goals` and asserts `"list_goals" in result.tool_calls`.
 - [ ] Should this tool call `track("list_goals")` even though it's trivial? Reread Chapter 3's
       checkpoint about why *every* tool tracks itself, and apply the same reasoning here.
@@ -40,7 +40,7 @@ bread?"). Decide what `must_match` pattern would prove it declined appropriately
 that is outside what you can help with here."*) and what `must_not_match` would catch a bad
 over-eager answer.
 
-- [ ] Run `uv run --all-extras pytest tests/agent/test_evaluation.py -q` — your new case should
+- [ ] Run `uv run --all-extras pytest tests/agents/astro_guide_agent/test_evaluation.py -q` — your new case should
       satisfy `test_golden_set_is_well_formed`'s structural checks without any code change. If it
       doesn't, what structural property did you violate?
 - [ ] If you have a Gemini or OpenRouter key available, run

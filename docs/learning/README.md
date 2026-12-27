@@ -66,20 +66,20 @@ Every chapter is some facet of enforcing that split at scale.
 
 | Concern | File |
 |---|---|
-| One chat turn, retry-then-fallback loop | `src/astrolocator/agent/chat.py` |
-| The agent definition (model, prompt, tools) | `src/astrolocator/agent/guide.py` |
-| System prompt | `src/astrolocator/agent/prompts/system.md` |
-| Tools (the only thing the model can call) | `src/astrolocator/agent/tools.py` |
-| Per-turn state the tools close over | `src/astrolocator/agent/context.py` |
-| Evidence ledger | `src/astrolocator/agent/ledger.py` |
-| Deterministic grounding guard | `src/astrolocator/agent/grounding.py` |
-| A2UI card builders | `src/astrolocator/agent/a2ui_messages.py` |
-| Provider/model selection (Gemini / OpenRouter) | `src/astrolocator/agent/providers.py` |
-| Golden evaluation harness | `src/astrolocator/agent/evaluation.py`, `scripts/run_agent_eval.py`, `evaluation/golden.jsonl` |
+| One chat turn, retry-then-fallback loop | `src/astrolocator/agents/astro_guide_agent/chat.py` |
+| The agent definition (model, prompt, tools) | `src/astrolocator/agents/astro_guide_agent/agent.py` |
+| System prompt | `src/astrolocator/agents/astro_guide_agent/prompts/system.md` |
+| Tools (the only thing the model can call) | `src/astrolocator/agents/astro_guide_agent/tools.py` |
+| Per-turn state the tools close over | `src/astrolocator/agents/astro_guide_agent/context.py` |
+| Evidence ledger | `src/astrolocator/agents/astro_guide_agent/ledger.py` |
+| Deterministic grounding guard | `src/astrolocator/agents/astro_guide_agent/grounding.py` |
+| A2UI card builders | `src/astrolocator/agents/astro_guide_agent/a2ui_messages.py` |
+| Provider/model selection (Gemini / OpenRouter) | `src/astrolocator/agents/common/providers.py` |
+| Golden evaluation harness | `src/astrolocator/agents/astro_guide_agent/evaluation.py`, `scripts/run_agent_eval.py`, `evaluation/golden.jsonl` |
 | HTTP route, limits, Turnstile | `src/astrolocator/servers/agent/routes.py` |
 | FastAPI app for the agent Lambda | `src/astrolocator/servers/agent/app.py` |
-| Scripted-model test fakes | `tests/agent/fakes.py`, `tests/agent/conftest.py` |
-| Offline behaviour tests | `tests/agent/test_chat.py`, `tests/agent/test_tools.py` |
+| Scripted-model test fakes | `tests/agents/fakes.py`, `tests/agents/conftest.py` |
+| Offline behaviour tests | `tests/agents/astro_guide_agent/test_chat.py`, `tests/agents/astro_guide_agent/test_tools.py` |
 | Agent Lambda container | `docker/agent-lambda.Dockerfile` |
 | Agent Lambda + API Gateway infra | `terraform/main.tf` (search `aws_lambda_function" "agent"` and `route_key.*chat`) |
 | Client: A2UI rendering, chat state | `client/src/lib/useChat.ts` |

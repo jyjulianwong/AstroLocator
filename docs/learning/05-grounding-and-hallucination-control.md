@@ -13,7 +13,7 @@ ground truth, and a grounding guard that checks replies against it — and the s
 says so:
 
 ```markdown
-# src/astrolocator/agent/prompts/system.md, line 3 (point 3)
+# src/astrolocator/agents/astro_guide_agent/prompts/system.md, line 3 (point 3)
 3. Never invent a planetary line, a distance, a percentage, a ranking or a place. If a tool did
    not return it, you do not say it.
 ```
@@ -22,7 +22,7 @@ That's the prompt layer. It is necessary but, as the module docstring of `ground
 outright, not sufficient:
 
 ```python
-# src/astrolocator/agent/grounding.py, lines 1-5
+# src/astrolocator/agents/astro_guide_agent/grounding.py, lines 1-5
 """Deterministic checks that a reply says nothing the calculation didn't produce.
 
 Prompts alone don't stop a model inventing a distance or a city, so every reply is checked
@@ -32,7 +32,7 @@ against the turn's evidence ledger before it reaches the user...
 ## Part 1: the evidence ledger — recording what's actually true this turn
 
 ```python
-# src/astrolocator/agent/ledger.py
+# src/astrolocator/agents/astro_guide_agent/ledger.py
 @dataclass
 class EvidenceLedger:
     evidence: dict[str, Evidence] = field(default_factory=dict)
@@ -71,7 +71,7 @@ model's raw reply text:
    an honest thing for this product to say (`_PROMISE` regex, lines 43-47).
 
 ```python
-# src/astrolocator/agent/grounding.py, lines 84-91
+# src/astrolocator/agents/astro_guide_agent/grounding.py, lines 84-91
 stripped = _CITATION.sub("", reply)
 context_km = _numbers(_KM, allowed_context)
 for km in _numbers(_KM, stripped):
@@ -103,7 +103,7 @@ returned it. `allowed_context` (the concatenation of history + the current messa
 supplied** aren't treated as hallucinations:
 
 ```python
-# tests/agent/test_chat.py, lines 85-92
+# tests/agents/astro_guide_agent/test_chat.py, lines 85-92
 async def test_a_name_from_the_conversation_may_be_repeated(...):
     model = llm("You asked about London, but I haven't looked at it in this turn.")
     history = [HistoryMessage("user", "What about London?")]
@@ -121,7 +121,7 @@ told, by a tool or by the user — it may not introduce anything new."
 Back in `chat.py`:
 
 ```python
-# src/astrolocator/agent/chat.py, lines 113-133
+# src/astrolocator/agents/astro_guide_agent/chat.py, lines 113-133
 reply = await ask(message)
 violations = check_reply(reply, ctx.ledger, ctx.directory, allowed_context)
 if violations or not reply.strip():
@@ -140,7 +140,7 @@ if violations or not reply.strip():
 
 This is **one automatic self-correction attempt**, with the violation list fed straight back to
 the model as a correction prompt — not a generic "try again," but the specific reasons, so the
-model has something actionable (`tests/agent/test_chat.py` confirms the correction message, not
+model has something actionable (`tests/agents/astro_guide_agent/test_chat.py` confirms the correction message, not
 the raw violation text, is what the model sees: `"3 km" not in result.reply`, but the model's
 *next* input did contain the word `"rejected"`). If the second attempt also fails, the system
 falls back to a fixed, honest, zero-risk message (`FALLBACK`, `chat.py` line 31) rather than ever

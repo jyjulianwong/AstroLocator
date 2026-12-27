@@ -2,6 +2,12 @@
 
 Dated entries, newest first. No release versioning.
 
+## 2026-12-27
+
+- **Specialist agents over A2A.** The guide can now delegate questions about moving to a place: to the Immigration Agent (`immigration_agent`: visas, border control, entry eligibility, length of stay) and to the Careers Agent (`careers_agent`: career opportunities for a role in a country, region or city). Each is an ADK agent whose only tool is web search through Tavily (`web_search/`, a provider interface with a Tavily adapter). A specialist's reply is a typed result (answer, sources, whether it searched) and its sources are only URLs its own search returned. The guide cites a specialist's answer like any tool result, and the grounding guard lets the reply repeat figures and places from it, and nothing else. A slow or unavailable specialist is an error the guide explains, not a failed turn (`ASTRO_DELEGATION_TIMEOUT_SECONDS`).
+- Locally the specialists are A2A servers (`scripts/run-services.sh`, `ASTRO_A2A_SERVER_URLS=name=http://...`). Deployed, they are private Lambdas from the assistant's own image (one build, a command per function), invoked directly with `lambda:Invoke` through the new standalone `lambda_httpx` package (`lambda://function-name`), with no API Gateway route. Terraform adds the functions with `for_each`, per-agent IAM roles, the Tavily key in SSM, error alarms and warm-up pings. The Tavily key is a new repository secret, `TAVILY_API_KEY`. Not yet measured against AWS: warm and cold latency of a delegating turn (see ARCHITECTURE.md, section 4).
+- **Breaking (code layout):** `agent/` became `agents/`: the guide is in `agents/astro_guide_agent/` (its name is now `astro_guide_agent`), providers in `agents/common/`; tests moved to `tests/agents/`.
+
 ## 2026-12-23
 
 - Interpretation framework v0.1.1, after a desk review of v0.1.0 against published astrocartography sources (Jim Lewis's tradition via secondary guides, Astro.com). Corrections are listed at the top of `v0.1.1.yaml`: the decay length goes from 250 to 400 km, because the documented orb (about 300 miles standard, up to 700) was far wider than v0.1.0 modelled; Saturn DC and IC, and Neptune MC and Pluto MC, gain the supportive side every source gives them; and the Astro.com source claim is removed, because its pages give no per-line readings. Rankings and result hashes change. v0.1.0 is kept unchanged and marked superseded. Status stays `draft-unvalidated`: no controlled study of astrocartography exists, and the owner has not yet signed off.

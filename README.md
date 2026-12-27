@@ -60,6 +60,12 @@ cd client && npm ci && npm run dev                     # client on :5173, proxie
 Chat needs a model key: set `ASTRO_GEMINI_API_KEY` (or `ASTRO_OPENROUTER_API_KEY` with
 `ASTRO_AGENT_MODEL=openrouter/...`) in `.env`. Everything else works without one.
 
+The guide can also ask two specialist agents, the Immigration Agent (visas, entry, length of stay)
+and the Careers Agent (the job market for a role in a place). They search the web with Tavily and
+run as separate A2A servers. To use them, set `ASTRO_TAVILY_API_KEY` and
+`ASTRO_A2A_SERVER_URLS` (see `.env.example`), start them with `scripts/run-services.sh`, then start
+the API as above. Without `ASTRO_A2A_SERVER_URLS` the guide simply has no specialists to ask.
+
 ```bash
 pre-commit install
 uv run --all-extras pytest                              # backend: ~280 tests, Python 3.12 and 3.13
@@ -72,9 +78,11 @@ uv run --all-extras python scripts/run_agent_eval.py    # golden evaluation agai
 Done once: `scripts/bootstrap.sh` (state, lock table, GitHub OIDC role, repository secrets), then
 the repository variables `AWS_DEPLOY_ENABLED`, `API_BASE_URL` and `PAGES_DEPLOY_ENABLED`.
 
-- **Infrastructure and Lambdas:** every push to `main` touching `terraform/`, `scripts/`, `src/`,
-  `pyproject.toml` or `uv.lock` runs `deploy-terraform.yml`: image build, Terraform apply, package
-  smoke test, Lambda updates, health check.
+- **Infrastructure and Lambdas:** every push to `main` touching `terraform/`, `scripts/`, `docker/`,
+  `src/`, `pyproject.toml` or `uv.lock` runs `deploy-terraform.yml`: image build, Terraform apply,
+  package smoke test, Lambda updates (calc, assistant, and the two specialists from the assistant's
+  image), health checks. The specialists are private Lambdas that only the assistant can invoke; the
+  `TAVILY_API_KEY` repository secret (set by `scripts/bootstrap.sh`) is their search key.
 - **Client:** every push touching `client/` runs `deploy-client.yml` (Pages).
 - **Custom domain:** DNS is managed in Infrastructure-GitHub. With a GitHub Actions Pages deploy the
   `CNAME` file is ignored, so the domain is set in the repository's Pages settings

@@ -263,7 +263,7 @@ Birth data is sent in the POST body (never in the URL or logs) on each call. Thi
 
 ### 3.4 Agent design
 
-One `LlmAgent` ("astro guide") in `agent/`, mirroring LasagnaStack-Agent: `agents.py`, `tools.py`, `contracts.py`
+One `LlmAgent` ("astro guide") in `agents/astro_guide_agent/` (specialist agents were added on 2026-12-27; see ARCHITECTURE.md), mirroring LasagnaStack-Agent: `agents.py`, `tools.py`, `contracts.py`
 (typed request/result, no ADK imports), `providers.py` (`gemini/…`, `openrouter/…`; copy the pattern), `prompts/*.md`,
 `a2ui_messages.py`, `grounding.py`.
 
@@ -419,7 +419,7 @@ README.md ARCHITECTURE.md CHANGELOG.md (dated, no versioning)  .env.example (AST
 | R10 | Derived line data can imply birth details | Privacy | L | M | Send top-N slices; privacy copy; no birth fields in prompts/logs; log scrubbing tests |
 | R11 | Birth data posted per request lands in API Gateway/Lambda logs | Privacy | M | H | Disable access-log bodies; scrub middleware; test asserting no PII in logs |
 | R12 | Licences: GeoNames (CC BY attribution), Open-Meteo (CC BY non-commercial free tier; check commercial terms), map tiles, DE440 (public domain), pyswisseph (dev-only if Skyfield default) | Legal | M | M | Attribution page; re-verify terms before launch; swap providers via settings |
-| R13 | ADK 2.x / A2UI churn | Tech | M | M | Pin versions; keep ADK behind `agent/`; core has no ADK imports |
+| R13 | ADK 2.x / A2UI churn | Tech | M | M | Pin versions; keep ADK behind `agents/`; core has no ADK imports |
 | R14 | Presented as science | Product | M | H | Mandatory method/limitations explainer; no probabilities; copy review |
 | R15 | Polar/near-zero-declination edge cases | Math | L | M | Property tests; explicit "no AC/DC line at this latitude" |
 | R16 | Org SCPs or quotas block the deploy path | Ops | L | M | HTTP API already chosen; reuse MRD's Terraform |

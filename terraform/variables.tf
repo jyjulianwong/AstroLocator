@@ -111,3 +111,46 @@ variable "chat_throttle_burst" {
   type        = number
   default     = 5
 }
+
+# ---------------------------------------------------------------------------
+# Specialist agents (immigration, careers): private Lambdas the assistant invokes directly
+# ---------------------------------------------------------------------------
+
+variable "tavily_api_key" {
+  description = "Tavily API key for the specialists' web search (stored as an SSM SecureString). Without it the specialists answer every request with an error."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "specialist_lambda_memory_mb" {
+  type    = number
+  default = 1769
+}
+
+# Shorter than the assistant's 29 s: a specialist is one step of a chat turn. A call the
+# assistant has given up on (delegation_timeout_seconds) still bills until this ends it.
+variable "specialist_lambda_timeout_seconds" {
+  type    = number
+  default = 20
+}
+
+# How long the assistant waits for one specialist. It must leave the assistant time to write
+# its own answer inside the chat turn's budget (ASTRO_CHAT_TIMEOUT_SECONDS, 24 s) and the
+# specialist's own timeout above must exceed it.
+variable "delegation_timeout_seconds" {
+  type    = number
+  default = 14
+}
+
+variable "specialist_max_searches" {
+  description = "Search queries a specialist runs per call, a cap on Tavily credits per chat turn"
+  type        = number
+  default     = 3
+}
+
+variable "specialist_reserved_concurrency" {
+  description = "Cap on simultaneous invocations of each specialist, a ceiling on search and LLM spend. -1 leaves it unreserved (a new AWS account's total limit of 10 cannot reserve any)."
+  type        = number
+  default     = -1
+}

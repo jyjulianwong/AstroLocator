@@ -180,6 +180,13 @@ resource "aws_ssm_parameter" "openrouter_api_key" {
   description = "OpenRouter API key for the assistant"
 }
 
+resource "aws_ssm_parameter" "tavily_api_key" {
+  name        = "/${local.scoped_prefix}/tavily_api_key"
+  type        = "SecureString"
+  value       = var.tavily_api_key == "" ? "unset" : var.tavily_api_key
+  description = "Tavily API key for the specialist agents' web search"
+}
+
 resource "aws_iam_role" "agent_lambda" {
   name               = "${local.scoped_prefix}-agent-lambda-role"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
@@ -209,6 +216,14 @@ data "aws_iam_policy_document" "agent_lambda_permissions" {
       values   = ["ssm.${var.aws_region}.amazonaws.com"]
     }
   }
+
+  # The only way to reach a specialist: it has no API Gateway route and no Function URL.
+  statement {
+    sid       = "InvokeSpecialists"
+    effect    = "Allow"
+    actions   = ["lambda:InvokeFunction"]
+    resources = [for f in aws_lambda_function.specialist : f.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "agent_lambda_permissions" {
@@ -236,6 +251,12 @@ resource "aws_lambda_function" "agent" {
       ASTRO_SSM_GEMINI_PARAM     = aws_ssm_parameter.gemini_api_key.name
       ASTRO_SSM_OPENROUTER_PARAM = aws_ssm_parameter.openrouter_api_key.name
       ASTRO_TURNSTILE_SECRET     = var.turnstile_secret
+      # Specialists by Lambda function name: `lambda://` makes the assistant invoke them
+      # directly (astrolocator.lambda_httpx) instead of calling an HTTP server.
+      ASTRO_A2A_SERVER_URLS = join(",", [
+        for name, f in aws_lambda_function.specialist : "${name}=lambda://${f.function_name}"
+      ])
+      ASTRO_DELEGATION_TIMEOUT_SECONDS = tostring(var.delegation_timeout_seconds)
     }
   }
 
@@ -247,6 +268,106 @@ resource "aws_lambda_function" "agent" {
 
 resource "aws_cloudwatch_log_group" "agent" {
   name              = "/aws/lambda/${aws_lambda_function.agent.function_name}"
+  retention_in_days = 30
+}
+
+# ---------------------------------------------------------------------------
+# Specialist agents: one Lambda per specialist, all from the assistant's container image
+# (the same ECR repository and tag), each started with its own handler command and
+# ASTRO_SPECIALIST_NAME. They are private: no API Gateway route, no Function URL, no
+# resource policy for any principal. The assistant's role is the only caller
+# (lambda:InvokeFunction above).
+# ---------------------------------------------------------------------------
+
+locals {
+  # Agent name (also the key in ASTRO_A2A_SERVER_URLS) => function name suffix.
+  specialists = {
+    immigration_agent = "immigration"
+    careers_agent     = "careers"
+  }
+}
+
+resource "aws_iam_role" "specialist" {
+  for_each           = local.specialists
+  name               = "${local.scoped_prefix}-${each.value}-lambda-role"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "specialist_basic" {
+  for_each   = local.specialists
+  role       = aws_iam_role.specialist[each.key].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+data "aws_iam_policy_document" "specialist_permissions" {
+  statement {
+    sid     = "ReadKeys"
+    effect  = "Allow"
+    actions = ["ssm:GetParameter"]
+    resources = [
+      aws_ssm_parameter.gemini_api_key.arn,
+      aws_ssm_parameter.openrouter_api_key.arn,
+      aws_ssm_parameter.tavily_api_key.arn,
+    ]
+  }
+
+  statement {
+    sid       = "DecryptKeys"
+    effect    = "Allow"
+    actions   = ["kms:Decrypt"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.${var.aws_region}.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "specialist_permissions" {
+  for_each = local.specialists
+  name     = "${local.scoped_prefix}-${each.value}-lambda-permissions"
+  role     = aws_iam_role.specialist[each.key].id
+  policy   = data.aws_iam_policy_document.specialist_permissions.json
+}
+
+resource "aws_lambda_function" "specialist" {
+  for_each                       = local.specialists
+  function_name                  = "${local.scoped_prefix}-${each.value}"
+  role                           = aws_iam_role.specialist[each.key].arn
+  package_type                   = "Image"
+  image_uri                      = "${aws_ecr_repository.agent.repository_url}:latest"
+  architectures                  = ["x86_64"]
+  timeout                        = var.specialist_lambda_timeout_seconds
+  memory_size                    = var.specialist_lambda_memory_mb
+  reserved_concurrent_executions = var.specialist_reserved_concurrency
+
+  image_config {
+    command = ["astrolocator.servers.specialists.main.handler"]
+  }
+
+  environment {
+    variables = {
+      ASTRO_SPECIALIST_NAME         = each.key
+      ASTRO_AWS_REGION              = var.aws_region
+      ASTRO_LOG_LEVEL               = "INFO"
+      ASTRO_AGENT_MODEL             = var.agent_model
+      ASTRO_SSM_GEMINI_PARAM        = aws_ssm_parameter.gemini_api_key.name
+      ASTRO_SSM_OPENROUTER_PARAM    = aws_ssm_parameter.openrouter_api_key.name
+      ASTRO_SSM_TAVILY_PARAM        = aws_ssm_parameter.tavily_api_key.name
+      ASTRO_SPECIALIST_MAX_SEARCHES = tostring(var.specialist_max_searches)
+    }
+  }
+
+  lifecycle {
+    # CI updates the image with update-function-code.
+    ignore_changes = [image_uri]
+  }
+}
+
+resource "aws_cloudwatch_log_group" "specialist" {
+  for_each          = local.specialists
+  name              = "/aws/lambda/${aws_lambda_function.specialist[each.key].function_name}"
   retention_in_days = 30
 }
 
@@ -337,16 +458,19 @@ resource "aws_lambda_permission" "apigateway_calc" {
 # ---------------------------------------------------------------------------
 
 locals {
-  warm_targets = var.warm_ping_minutes > 0 ? {
-    calc  = aws_lambda_function.calc
-    agent = aws_lambda_function.agent
-  } : {}
+  warm_targets = var.warm_ping_minutes > 0 ? merge(
+    {
+      calc  = aws_lambda_function.calc
+      agent = aws_lambda_function.agent
+    },
+    { for name, f in aws_lambda_function.specialist : local.specialists[name] => f },
+  ) : {}
 }
 
 resource "aws_cloudwatch_event_rule" "warm" {
   count               = var.warm_ping_minutes > 0 ? 1 : 0
   name                = "${local.scoped_prefix}-warm"
-  description         = "Keeps the calc and agent Lambdas warm"
+  description         = "Keeps the calc, agent and specialist Lambdas warm"
   schedule_expression = "rate(${var.warm_ping_minutes} minutes)"
 }
 
@@ -414,5 +538,25 @@ resource "aws_cloudwatch_metric_alarm" "agent_errors" {
 
   dimensions = {
     FunctionName = aws_lambda_function.agent.function_name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "specialist_errors" {
+  for_each            = local.specialists
+  alarm_name          = "${local.scoped_prefix}-${each.value}-errors"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "Errors"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 5
+  treat_missing_data  = "notBreaching"
+  alarm_description   = "Five or more ${each.key} Lambda errors in 5 minutes"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    FunctionName = aws_lambda_function.specialist[each.key].function_name
   }
 }

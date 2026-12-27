@@ -16,7 +16,7 @@ fake with zero network calls and zero cost, and reserve real-model runs for a se
 ## The scripted model: a fake that plays a script, not a mock that asserts calls
 
 ```python
-# tests/agent/fakes.py, lines 17-45
+# tests/agents/fakes.py, lines 17-45
 class ScriptedLlm(BaseLlm):
     model: str = "scripted"
     script: list[Step] = []
@@ -49,12 +49,12 @@ model was told*, not just what it replied — crucial for testing the retry path
 
 ## Testing the actual harness behaviors, not the model's "intelligence"
 
-Every test in `tests/agent/test_chat.py` is testing a property of `run_turn` (Chapter 2's loop,
+Every test in `tests/agents/astro_guide_agent/test_chat.py` is testing a property of `run_turn` (Chapter 2's loop,
 Chapter 5's guard), using a scripted model that deliberately misbehaves in a specific, controlled
 way:
 
 ```python
-# tests/agent/test_chat.py, lines 38-53
+# tests/agents/astro_guide_agent/test_chat.py, lines 38-53
 async def test_an_invented_distance_is_rejected_then_repaired(...):
     good = lambda result: f"The line passes close to Paris [{first_evidence_id(result)}]."
     model = llm(
@@ -94,13 +94,13 @@ Other properties tested the same way, worth skimming directly in `test_chat.py`:
 
 ## Testing tool *selection*, not just tool *correctness*
 
-`tests/agent/test_tools.py` and `evaluation.py`'s `judge()` function both care about something a
+`tests/agents/astro_guide_agent/test_tools.py` and `evaluation.py`'s `judge()` function both care about something a
 scripted-reply test alone can't show: did the agent call the *right* tool for a given kind of
 question? This is where `ctx.tool_calls` (Chapter 3's `track(name)`) earns its keep — it's a plain
 list of strings the test can assert against directly, with no parsing of the model's prose required:
 
 ```python
-# src/astrolocator/agent/evaluation.py, lines 62-69
+# src/astrolocator/agents/astro_guide_agent/evaluation.py, lines 62-69
 def judge(case: GoldenCase, result: TurnResult) -> list[str]:
     failures: list[str] = []
     if not result.grounded:

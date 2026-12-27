@@ -11,7 +11,7 @@ user asks for recommendations, always show card X" (inflexible — the model sho
 a card is warranted). **A2UI** (Agent-to-UI) is a protocol for exactly this middle ground: the
 model triggers a *known, fixed vocabulary* of UI components, your server fills in the data, and a
 generic client-side renderer draws it. This repo's A2UI implementation is small enough to read in
-full (`src/astrolocator/agent/a2ui_messages.py`, 100 lines) and pairs with a real open-source
+full (`src/astrolocator/agents/astro_guide_agent/a2ui_messages.py`, 100 lines) and pairs with a real open-source
 client renderer (`@a2ui/web_core`) on the frontend — a genuine instance of this emerging protocol,
 not a toy.
 
@@ -20,7 +20,7 @@ not a toy.
 A2UI messages are a stream of small JSON ops, not a single blob of UI:
 
 ```python
-# src/astrolocator/agent/a2ui_messages.py, lines 18-26
+# src/astrolocator/agents/astro_guide_agent/a2ui_messages.py, lines 18-26
 def _surface(components: list[dict[str, Any]]) -> list[Message]:
     surface_id = f"surface_{uuid4().hex[:8]}"
     return [
@@ -42,7 +42,7 @@ equivalent of an allowlist.
 Look at how a recommendation card is actually assembled:
 
 ```python
-# src/astrolocator/agent/a2ui_messages.py, lines 56-67 (inside recommendations())
+# src/astrolocator/agents/astro_guide_agent/a2ui_messages.py, lines 56-67 (inside recommendations())
 for i, row in enumerate(rows):
     context = {k: row[k] for k in ("city_id", "lat", "lon", "name") if k in row}
     components += [
@@ -65,7 +65,7 @@ This is the rule stated three times in this repo (module docstring of `a2ui_mess
 `ARCHITECTURE.md` hard-rules table, and `tools.py`'s `show_recommendations`/`show_comparison`):
 
 ```python
-# src/astrolocator/agent/a2ui_messages.py, lines 1-7
+# src/astrolocator/agents/astro_guide_agent/a2ui_messages.py, lines 1-7
 """A2UI v1.0 surfaces the chat embeds, built from tool results by code.
 
 The model decides *that* a card should appear and for which places or goal; it never

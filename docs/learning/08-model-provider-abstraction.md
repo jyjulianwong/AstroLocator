@@ -6,7 +6,7 @@
 
 Hard-coding `genai.GenerativeModel("gemini-2.5-flash")` (or the Anthropic/OpenAI equivalent)
 directly in your application code works until the day you need to switch providers — for cost, for
-an outage, for quality, or because a client wants to bring their own key. `src/astrolocator/agent/providers.py`
+an outage, for quality, or because a client wants to bring their own key. `src/astrolocator/agents/common/providers.py`
 (99 lines) is a compact example of the standard fix: one small module that turns a config string
 into "the right SDK object," so the rest of the codebase (`guide.py`, `chat.py`) never imports a
 provider SDK directly and never branches on which provider is active.
@@ -14,7 +14,7 @@ provider SDK directly and never branches on which provider is active.
 ## The string-as-config-interface pattern
 
 ```python
-# src/astrolocator/agent/providers.py, lines 1-9 (module docstring)
+# src/astrolocator/agents/common/providers.py, lines 1-9 (module docstring)
 """LLM providers: what a model string means and how to build it for ADK.
 
 `ASTRO_AGENT_MODEL` is `<provider>/<model id>`:
@@ -32,7 +32,7 @@ production alike. `provider/model-id` as a convention is simple enough to type b
 unambiguous enough to parse with `str.partition("/")`:
 
 ```python
-# src/astrolocator/agent/providers.py, lines 76-83
+# src/astrolocator/agents/common/providers.py, lines 76-83
 def parse(model: str) -> ModelRef:
     head, _, rest = model.partition("/")
     if rest and head in PROVIDERS:
@@ -53,7 +53,7 @@ downstream id) and worth reading once so you recognize the pattern.
 ## The `Provider` table: one record type, N providers, zero new code paths elsewhere
 
 ```python
-# src/astrolocator/agent/providers.py, lines 25-37
+# src/astrolocator/agents/common/providers.py, lines 25-37
 @dataclass(frozen=True)
 class Provider:
     name: str
@@ -70,7 +70,7 @@ class Provider:
 ```
 
 ```python
-# src/astrolocator/agent/providers.py, lines 61-67
+# src/astrolocator/agents/common/providers.py, lines 61-67
 PROVIDERS: dict[str, Provider] = {
     "gemini": Provider("gemini", "gemini_api_key", "ssm_gemini_param", _gemini),
     "openrouter": Provider(
@@ -91,14 +91,14 @@ one place, or does it ripple?**
 ## Two genuinely different "build" strategies behind one interface
 
 ```python
-# src/astrolocator/agent/providers.py, lines 44-46
+# src/astrolocator/agents/common/providers.py, lines 44-46
 def _gemini(model_id: str, api_key: str) -> AdkModel:
     # ADK's native Gemini path takes the model name; the key is read from GOOGLE_API_KEY.
     return model_id
 ```
 
 ```python
-# src/astrolocator/agent/providers.py, lines 49-58
+# src/astrolocator/agents/common/providers.py, lines 49-58
 def _litellm(prefix: str) -> Callable[[str, str], AdkModel]:
     def build(model_id: str, api_key: str) -> AdkModel:
         import litellm
@@ -124,7 +124,7 @@ import cost unless an OpenRouter model is actually selected.
 ## Side-channel integration quirks: `GOOGLE_API_KEY`
 
 ```python
-# src/astrolocator/agent/providers.py, lines 86-94
+# src/astrolocator/agents/common/providers.py, lines 86-94
 def build(settings: Settings) -> AdkModel:
     ref = parse(settings.agent_model)
     key = ref.provider.api_key(settings)
@@ -148,7 +148,7 @@ independently decide whether to poke the environment.
 ## Errors as a typed exception, caught at the HTTP boundary
 
 ```python
-# src/astrolocator/agent/providers.py, lines 97-98
+# src/astrolocator/agents/common/providers.py, lines 97-98
 class MissingKeyError(RuntimeError):
     """The configured model's API key isn't available."""
 ```

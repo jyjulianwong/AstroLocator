@@ -10,6 +10,7 @@ on:
       - ".github/workflows/deploy-terraform.yml"
       - "terraform/**"
       - "scripts/**"
+      - "docker/**"
       - "src/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -19,6 +20,7 @@ on:
       - ".github/workflows/deploy-terraform.yml"
       - "terraform/**"
       - "scripts/**"
+      - "docker/**"
       - "src/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -43,6 +45,7 @@ jobs:
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       TF_VAR_openrouter_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+      TF_VAR_tavily_api_key: ${{ secrets.TAVILY_API_KEY }}
       TF_VAR_turnstile_secret: ${{ secrets.TURNSTILE_SECRET }}
       TF_VAR_agent_model: ${{ vars.AGENT_MODEL || 'gemini/gemini-2.5-flash' }}
       TF_VAR_cors_allowed_origins: ${{ vars.CORS_ALLOWED_ORIGINS || 'https://astrolocator.jyjwong.com' }}
@@ -107,6 +110,7 @@ jobs:
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       TF_VAR_openrouter_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+      TF_VAR_tavily_api_key: ${{ secrets.TAVILY_API_KEY }}
       TF_VAR_turnstile_secret: ${{ secrets.TURNSTILE_SECRET }}
       TF_VAR_agent_model: ${{ vars.AGENT_MODEL || 'gemini/gemini-2.5-flash' }}
       TF_VAR_cors_allowed_origins: ${{ vars.CORS_ALLOWED_ORIGINS || 'https://astrolocator.jyjwong.com' }}
@@ -151,13 +155,13 @@ jobs:
         id: ecr_login
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push the assistant image
+      - name: Build and push the image (assistant and specialists)
         env:
           ECR_URL: ${{ steps.ecr_login.outputs.registry }}/${{ env.PROJECT }}-lambda-agent
           IMAGE_TAG: ${{ github.sha }}
         run: |
           mkdir -p build
-          uv export --frozen --no-dev --no-emit-project --extra calc --extra server --extra agent \
+          uv export --frozen --no-dev --no-emit-project --extra calc --extra server --extra agent --extra web-search \
             --no-hashes -o build/requirements-agent.txt
           docker buildx build \
             --platform linux/amd64 \
@@ -178,6 +182,7 @@ jobs:
         run: |
           echo "function=$(terraform output -raw calc_lambda_function_name)" >> "$GITHUB_OUTPUT"
           echo "agent_function=$(terraform output -raw agent_lambda_function_name)" >> "$GITHUB_OUTPUT"
+          echo "specialist_functions=$(terraform output -json specialist_lambda_function_names | jq -r 'join(" ")')" >> "$GITHUB_OUTPUT"
           echo "bucket=$(terraform output -raw artifacts_bucket_name)" >> "$GITHUB_OUTPUT"
 
       - name: Package calc Lambda
@@ -203,16 +208,21 @@ jobs:
             --region "$AWS_REGION"
           aws lambda wait function-updated --function-name "$FUNCTION" --region "$AWS_REGION"
 
-      - name: Deploy the assistant image
+      # The assistant and the specialists run the same image; each function has its own command.
+      - name: Deploy the image to the assistant and the specialists
         env:
-          FUNCTION: ${{ steps.tf.outputs.agent_function }}
+          FUNCTIONS: ${{ steps.tf.outputs.agent_function }} ${{ steps.tf.outputs.specialist_functions }}
           IMAGE: ${{ steps.ecr_login.outputs.registry }}/${{ env.PROJECT }}-lambda-agent:${{ github.sha }}
         run: |
-          aws lambda update-function-code \
-            --function-name "$FUNCTION" \
-            --image-uri "$IMAGE" \
-            --region "$AWS_REGION"
-          aws lambda wait function-updated --function-name "$FUNCTION" --region "$AWS_REGION"
+          for function in $FUNCTIONS; do
+            aws lambda update-function-code \
+              --function-name "$function" \
+              --image-uri "$IMAGE" \
+              --region "$AWS_REGION"
+          done
+          for function in $FUNCTIONS; do
+            aws lambda wait function-updated --function-name "$function" --region "$AWS_REGION"
+          done
 
       - name: Smoke test
         working-directory: terraform
@@ -220,4 +230,19 @@ jobs:
           url="$(terraform output -raw api_url)"
           for service in astrocartography agent; do
             curl --fail --silent --show-error --retry 3 --retry-delay 5 "$url/$service/v1/health"
+          done
+
+      # The specialists have no public route: ask each for its A2A agent card the way the
+      # assistant does, with lambda:Invoke and an API Gateway style event.
+      - name: Smoke test the specialists
+        env:
+          FUNCTIONS: ${{ steps.tf.outputs.specialist_functions }}
+        run: |
+          event='{"version":"2.0","rawPath":"/.well-known/agent-card.json","rawQueryString":"","headers":{},"requestContext":{"http":{"method":"GET","path":"/.well-known/agent-card.json","sourceIp":"127.0.0.1"}},"isBase64Encoded":false}'
+          for function in $FUNCTIONS; do
+            aws lambda invoke --function-name "$function" --region "$AWS_REGION" \
+              --cli-binary-format raw-in-base64-out --payload "$event" "build/$function.json" >/dev/null
+            jq -e '.statusCode == 200 and (.body | fromjson | .name != null)' "build/$function.json" >/dev/null \
+              || { echo "$function did not return its agent card:"; cat "build/$function.json"; exit 1; }
+            echo "$function: ok"
           done

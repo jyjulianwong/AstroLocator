@@ -10,7 +10,7 @@ that — call a real function, format the result, send it back. ADK automates th
 and the result-feeding, but the interesting engineering is still yours: what should a tool's
 *contract* look like so that (a) the model can use it correctly, (b) it can't be used to leak or
 fabricate anything, and (c) failures are recoverable mid-conversation rather than fatal. This
-chapter is about `src/astrolocator/agent/tools.py`, 530 lines and eleven tools that are a good
+chapter is about `src/astrolocator/agents/astro_guide_agent/tools.py`, 530 lines and eleven tools that are a good
 template for "tool design" in general.
 
 ## How a Python function becomes a tool the model can call
@@ -18,7 +18,7 @@ template for "tool design" in general.
 `guide.py` just does this:
 
 ```python
-# src/astrolocator/agent/guide.py, line 36
+# src/astrolocator/agents/astro_guide_agent/agent.py, line 36
 tools=list(build_tools(ctx)),
 ```
 
@@ -29,13 +29,13 @@ is the first lesson: *your type hints and docstrings are now part of the API con
 model*, not just documentation for other developers. Compare two tools:
 
 ```python
-# src/astrolocator/agent/tools.py, lines 240-241
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 240-241
 def find_nearest_cities(planet: str, angle: str, limit: int = 6) -> dict[str, Any]:
     """The reference cities closest to one planetary line (planet plus angle)."""
 ```
 
 ```python
-# src/astrolocator/agent/tools.py, lines 370-381
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 370-381
 def recommend_cities(
     goals: list[str],
     mode: str = "best",
@@ -61,7 +61,7 @@ flat numbers, and a clear docstring consistently outperform clever schemas in pr
 ## The tool contract: never raise, always return data
 
 ```python
-# src/astrolocator/agent/tools.py, lines 5-9 (module docstring)
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 5-9 (module docstring)
 """...Tools take flat, simple parameters (ADK passes their schema straight to the model) and
 return `{"error": ...}` rather than raising, so the model can tell the person what went wrong.
 """
@@ -70,7 +70,7 @@ return `{"error": ...}` rather than raising, so the model can tell the person wh
 And in practice:
 
 ```python
-# src/astrolocator/agent/tools.py, lines 79-80
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 79-80
 def goal_error(goal: str) -> dict[str, Any]:
     return {"error": f"Unknown goal {goal!r}. Goals are: {', '.join(objectives)}."}
 ```
@@ -87,7 +87,7 @@ genuinely cannot recover from (and that your retry/fallback layer, Chapter 5, sh
 ## Reading one tool end-to-end: `analyse_city`
 
 ```python
-# src/astrolocator/agent/tools.py, lines 320-337
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 320-337
 def analyse_city(city: str) -> dict[str, Any]:
     """Everything about one place for this chart: the strength tier for each goal, the
     lines that support it and any friction, with distances. The place can be any city."""
@@ -129,7 +129,7 @@ Five things happen here that are typical of a well-built tool, not just this one
 ## Closures as the tool factory
 
 ```python
-# src/astrolocator/agent/tools.py, lines 65-68
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 65-68
 def build_tools(ctx: AgentContext) -> list[Callable[..., Any]]:
     framework = ctx.framework
     objectives = list(framework.objectives)
@@ -159,7 +159,7 @@ produce facts for the model to speak" vs. "tools that produce UI the model merel
 the seam Chapter 6 (A2UI) builds on. Notice the docstring enforcing the split explicitly:
 
 ```python
-# src/astrolocator/agent/tools.py, lines 448-450
+# src/astrolocator/agents/astro_guide_agent/tools.py, lines 448-450
 def show_recommendations(goal: str, limit: int = 5) -> dict[str, Any]:
     """Show an interactive card in the chat listing the best places for one goal, each
     with a button that opens the place in the chart panel. Describe the results in text too."""

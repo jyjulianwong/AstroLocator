@@ -26,6 +26,7 @@ OWNS_OIDC_PROVIDER=false
 OPTIONAL_SECRETS=(
   GEMINI_API_KEY
   OPENROUTER_API_KEY
+  TAVILY_API_KEY # the specialist agents' web search; without it they answer with an error
   TURNSTILE_SECRET # leave empty to skip the bot check
 )
 # Secrets the deploy workflow needs besides AWS_ACCOUNT_ID / AWS_ROLE_ARN. You're

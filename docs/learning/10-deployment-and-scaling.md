@@ -14,7 +14,7 @@ unbounded bill." These are harness-engineering concerns just as much as groundin
 
 `ARCHITECTURE.md`'s rule table (line 85):
 
-> `servers/astrocartography/routes.py` and `servers/astrocartography/main.py` never import `agent/` or ADK | ADK and LiteLLM are over
+> `servers/astrocartography/routes.py` and `servers/astrocartography/main.py` never import `agents/` or ADK | ADK and LiteLLM are over
 > Lambda's 250 MB zip limit, so they exist only in the container image.
 
 Concretely, this repo ships **two Lambdas from one codebase**: `servers/astrocartography/main.py` (a small zip,
@@ -177,7 +177,7 @@ Three things worth internalizing as general agentic-deployment practice:
   machine, different versions in prod" gap for a system whose correctness partly depends on
   specific ADK/LiteLLM/google-genai versions.
   (`docs/PHASE-0-DESIGN.md` risk R13: "ADK 2.x / A2UI churn... Pin versions; keep ADK behind
-  `agent/`.")
+  `agents/`.")
 - **Every image is tagged by commit SHA *and* `latest`**, and Terraform's `aws_lambda_function`
   resource has `lifecycle { ignore_changes = [image_uri] }` (`terraform/main.tf` line 244) — the
   image is pushed by CI, the running function is updated by a separate `update-function-code` call

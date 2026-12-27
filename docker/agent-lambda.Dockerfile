@@ -9,4 +9,6 @@ RUN pip install --no-cache-dir uv && \
 
 COPY src/astrolocator ${LAMBDA_TASK_ROOT}/astrolocator
 
+# The assistant. The specialist Lambdas use this same image with their own command, set in
+# terraform (image_config): astrolocator.servers.specialists.main.handler.
 CMD ["astrolocator.servers.agent.main.handler"]

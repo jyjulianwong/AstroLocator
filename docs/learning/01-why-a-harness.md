@@ -15,7 +15,7 @@ it a good first case study: nothing here is decorative.
 
 ## What "agentic" buys you, concretely, in this repo
 
-Look at `src/astrolocator/agent/chat.py`. One HTTP request becomes:
+Look at `src/astrolocator/agents/astro_guide_agent/chat.py`. One HTTP request becomes:
 
 1. An LLM call with tool schemas attached (not just a prompt).
 2. The model choosing to call zero or more tools (`get_chart_summary`, `analyse_city`, ...).
@@ -82,7 +82,7 @@ Before moving on, you should be able to answer these without re-reading:
       which two files enforce each one?
 - [ ] Name one capability ADK gives you "for free" and one thing this repo had to build itself
       because ADK doesn't provide it.
-- [ ] Open `src/astrolocator/agent/chat.py` lines 67-78. Without reading further yet, predict what
+- [ ] Open `src/astrolocator/agents/astro_guide_agent/chat.py` lines 67-78. Without reading further yet, predict what
       `Runner`, `App`, and `InMemorySessionService` each do, in one sentence each. You'll confirm
       or correct these in Chapter 2.
 

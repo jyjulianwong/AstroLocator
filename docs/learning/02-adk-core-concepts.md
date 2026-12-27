@@ -20,10 +20,10 @@ each is for.
 
 ## Walking the loop: `run_turn`
 
-Open `src/astrolocator/agent/chat.py`. The whole lifecycle for one HTTP request is here:
+Open `src/astrolocator/agents/astro_guide_agent/chat.py`. The whole lifecycle for one HTTP request is here:
 
 ```python
-# src/astrolocator/agent/chat.py, lines 74-80
+# src/astrolocator/agents/astro_guide_agent/chat.py, lines 74-80
 sessions = InMemorySessionService()
 runner = Runner(
     app=App(name=APP_NAME, root_agent=build_guide(ctx, settings, model)),
@@ -47,7 +47,7 @@ matters for trust). `chat.py` replays them into the fresh session as `Event`s be
 anything new:
 
 ```python
-# src/astrolocator/agent/chat.py, lines 81-91
+# src/astrolocator/agents/astro_guide_agent/chat.py, lines 81-91
 for item in history[-settings.chat_max_history_messages :]:
     await sessions.append_event(
         session,
@@ -71,7 +71,7 @@ should see or imitate.
 ### Running the loop and reading events back
 
 ```python
-# src/astrolocator/agent/chat.py, lines 96-111
+# src/astrolocator/agents/astro_guide_agent/chat.py, lines 96-111
 async def ask(text: str) -> str:
     nonlocal llm_calls
     reply = ""
@@ -107,7 +107,7 @@ harness is doing cleanup the raw API wouldn't do for you.
 ### Bounding the loop
 
 ```python
-# src/astrolocator/agent/chat.py, line 93
+# src/astrolocator/agents/astro_guide_agent/chat.py, line 93
 config = RunConfig(max_llm_calls=settings.chat_max_llm_calls)
 ```
 

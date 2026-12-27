@@ -22,3 +22,8 @@ output "agent_ecr_repository_url" {
   description = "ECR repository the assistant image is pushed to"
   value       = aws_ecr_repository.agent.repository_url
 }
+
+output "specialist_lambda_function_names" {
+  description = "Specialist Lambda function names, for CI update-function-code and the smoke test"
+  value       = [for f in aws_lambda_function.specialist : f.function_name]
+}

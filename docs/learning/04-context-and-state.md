@@ -9,12 +9,12 @@ you need a second kind of state: things the *tools* need (database handles, comp
 per-request secrets) that are not part of the conversation and must never become part of it. Mixing
 these two kinds of state up is one of the most common harness bugs — it's how private data leaks
 into prompts, or how a tool ends up trusting something the user typed. This chapter is about
-`src/astrolocator/agent/context.py` — nineteen lines that are worth more than their size.
+`src/astrolocator/agents/astro_guide_agent/context.py` — nineteen lines that are worth more than their size.
 
 ## Two kinds of state, two different trust boundaries
 
 ```python
-# src/astrolocator/agent/context.py
+# src/astrolocator/agents/astro_guide_agent/context.py
 @dataclass
 class AgentContext:
     chart: Chart

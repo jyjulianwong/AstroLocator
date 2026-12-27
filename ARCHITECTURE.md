@@ -19,7 +19,7 @@ what exists.
 
 ## 1. Deployables and import rules
 
-Four things run. There is **no database**: the server keeps nothing between requests, and
+Five things run. There is **no database**: the server keeps nothing between requests, and
 the person's birth details live only in their browser.
 
 ```mermaid
@@ -37,6 +37,12 @@ flowchart LR
         AMAIN["servers/agent/main.py<br/>Mangum handler"]
     end
 
+    subgraph specialists["Specialist Lambdas (same image, private)"]
+        SMAIN["servers/specialists/main.py<br/>A2A app behind Mangum<br/>immigration_agent, careers_agent"]
+    end
+
+    TAVILY[("Tavily<br/>web search")]
+
     subgraph local["Local only<br/>never deployed"]
         S_EPH["scripts/fetch_ephemeris.py"]
         S_HOR["scripts/fetch_horizons_fixtures.py"]
@@ -46,7 +52,9 @@ flowchart LR
 
     ROUTES["servers/astrocartography/routes.py<br/>deterministic API"]
     CHAT["servers/agent/routes.py<br/>POST /agent/v1/chat"]
-    AGENT["agent/<br/>guide, tools, ledger, grounding"]
+    AGENT["agents/astro_guide_agent/<br/>guide, tools, ledger, grounding"]
+    SPEC["agents/immigration_agent<br/>agents/careers_agent"]
+    WEB["web_search/"]
     RECOMMEND["recommend/"]
     GEO["geo/"]
     ASTRO["astro/"]
@@ -59,6 +67,10 @@ flowchart LR
     AMAIN --> CHAT
     CHAT --> AGENT
     S_EVAL --> AGENT
+    AGENT -->|"A2A over lambda:Invoke<br/>(lambda_httpx)"| SMAIN
+    SMAIN --> SPEC
+    SPEC --> WEB
+    WEB --> TAVILY
     ROUTES --> RECOMMEND
     AGENT --> RECOMMEND
     RECOMMEND --> GEO
@@ -67,6 +79,7 @@ flowchart LR
     ASTRO --> COMMON
 
     AGENT -. "never imported by" .-x ROUTES
+    SPEC -. "never import" .-x AGENT
     RECOMMEND -. "never imports" .-x AGENT
 ```
 
@@ -85,6 +98,9 @@ deployed independently. Locally, `servers/dev.py` serves both on one port.
 | `astro/`, `geo/` and `recommend/` import no FastAPI, no ADK, no boto3 | The deterministic core must run, and be tested, without the web layer or an LLM. |
 | `servers/astrocartography/` never imports `agent/` or ADK | ADK and LiteLLM are over Lambda's 250 MB zip limit, so they exist only in the container image. |
 | The two services never import each other; what both need lives in `servers/common/` | Each can change without touching the other. A test asserts it. |
+| Specialist agents never import each other or the guide; they share only `agents/common/` and `web_search/` | Each can be deployed, replaced or removed alone. A specialist is reached only through the typed contract (`agents/common/contracts.py`). |
+| Specialists get one self-contained question and never any birth data | The guide's model never sees birth data either, so it cannot pass any on; the specialist prompts forbid asking for it. |
+| A specialist's sources are only URLs its own search returned | `specialist.finalise_reply` rewrites the model's reply into a typed result and drops any URL the search did not return. |
 | The model never sees birth data | The chart sits in `AgentContext`; tool arguments carry only goals, place names, planets and angles; tool results carry no birth date, time or place. Tests assert it. |
 | The model never calculates or ranks | Every number and ranking comes from a tool; `agent/grounding.py` rejects replies stating figures, lines or places no tool returned. |
 | A2UI cards are built by code from tool results | The model decides *that* a card appears; it never writes UI or the numbers on it. |
@@ -258,7 +274,7 @@ classDiagram
     scoring --> framework
 ```
 
-### 2.4 `agent/`: the assistant
+### 2.4 `agents/astro_guide_agent/`: the guide
 
 ```mermaid
 classDiagram
@@ -345,6 +361,54 @@ classDiagram
     grounding --> EvidenceLedger
     evaluation --> chat
 ```
+
+#### The guide and its specialists (`agents/`)
+
+The guide answers calculation questions with its deterministic tools. For questions about moving
+to a place it delegates to a **specialist agent** over A2A: the Immigration Agent (`immigration_agent`:
+visas, entry, length of stay) or the Careers Agent (`careers_agent`: the job market for a role in a
+place). Each specialist is an ADK `LlmAgent` whose only tool is `search_web` (Tavily), local to the
+agent; neither has MCP.
+
+```mermaid
+sequenceDiagram
+    participant G as astro_guide_agent
+    participant D as delegation.py
+    participant S as specialist (A2A server or Lambda)
+    participant T as Tavily
+    G->>D: careers_agent(task)
+    D->>S: contracts.encode_request(task), within delegation_timeout_seconds
+    S->>T: search_web(queries), at most specialist_max_searches
+    T-->>S: titles, URLs, snippets
+    S-->>D: SpecialistResult JSON (answer, sources, searched)
+    D->>G: answer, sources, evidence_id (recorded in the evidence ledger)
+```
+
+| Module | Role |
+|---|---|
+| `agents/common/contracts.py` | The wire format: the question in; `SpecialistResult` (answer, sources, `searched`) out. No ADK imports. |
+| `agents/common/specialist.py` | The specialist side: `remember_sources` (what a search returned) and `finalise_reply` (rewrites the model's last message into a result whose `sources` are only URLs the search returned). |
+| `agents/common/delegation.py` | The guide side: one tool per specialist, never raising (a timeout or an outage is an `error` the guide explains); `Transport`, `AdkTransport`, `remote_agent` for `http://` and `lambda://` URLs. |
+| `agents/<name>/{agent,tools}.py`, `prompts/system.md` | One specialist: its prompt, its `search_web` tool and its `build_agent`. |
+| `web_search/` | `WebSearchProvider` interface, the Tavily adapter, a factory, and `run_queries`, the part of a search tool every agent shares. |
+| `servers/specialists/` | `a2a.py` serves a specialist as an A2A server (local: `scripts/run-services.sh`); `main.py` is the Lambda handler. |
+
+A specialist's answer is web research, not a calculation, so it enters the evidence ledger as its
+own kind of evidence: it is cited like a tool result, its sources are shown with the citation, and
+the guard lets the reply repeat figures and places that appear in it (`EvidenceLedger.external_text`),
+and nothing else.
+
+### 2.4a `lambda_httpx/`: calling a Lambda as if it were HTTP
+
+A standalone package (it imports nothing else from AstroLocator): an `httpx` transport that turns a
+request for `lambda://<function>/<path>` into an API Gateway v2 event, sends it with `lambda:Invoke`,
+and turns the reply into an `httpx.Response`. The guide uses it so an A2A client can reach a private
+specialist Lambda with IAM as the only access control. The same URL also has an `https://<function>.lambda`
+form, because ADK only fetches an agent card from an https URL. The reply is read whole, so the guide
+uses non-streaming A2A (`message/send`); a Lambda cannot stream to it.
+
+Locally the same code path runs over real HTTP: `ASTRO_A2A_SERVER_URLS=immigration_agent=http://127.0.0.1:8301`
+against the servers from `scripts/run-services.sh`. Only the URL differs between the two.
 
 ### 2.5 `servers/`: HTTP layer
 
@@ -631,9 +695,10 @@ flowchart TB
         APIGW["API Gateway HTTP API<br/>default throttle 10 rps<br/>POST /agent/v1/chat 2 rps"]
         CALC["Lambda calc (zip, 1769 MB)"]
         AGENT["Lambda agent (container, 1769 MB)"]
+        SPECL["Lambdas immigration, careers<br/>(same image, 1769 MB, private,<br/>no API Gateway route)"]
         ART[("S3 artifacts<br/>calc zip")]
         ECR[("ECR<br/>agent image")]
-        SSM[("SSM SecureStrings<br/>model keys")]
+        SSM[("SSM SecureStrings<br/>model and Tavily keys")]
         CW[("CloudWatch logs and alarms")]
         SNS["SNS email alerts"]
         WARM["EventBridge warm-up ping<br/>every 5 minutes"]
@@ -642,6 +707,10 @@ flowchart TB
 
     subgraph llm["Model provider"]
         GEM["Gemini or OpenRouter"]
+    end
+
+    subgraph search["Web search"]
+        TAV["Tavily"]
     end
 
     ACT -->|"OIDC role"| aws
@@ -653,6 +722,9 @@ flowchart TB
     APIGW --> AGENT
     ART --> CALC
     ECR --> AGENT
+    ECR --> SPECL
+    AGENT -->|"lambda:InvokeFunction"| SPECL
+    SPECL --> TAV
     AGENT --> SSM
     AGENT --> GEM
     CALC --> CW
@@ -660,14 +732,16 @@ flowchart TB
     CW --> SNS
     WARM --> CALC
     WARM --> AGENT
+    WARM --> SPECL
 ```
 
 | Where | What | Notes |
 |---|---|---|
 | Browser `localStorage` (`astrolocator.profile.v1`) | Birth details | The only place they are kept. "Forget my details" removes them. |
 | S3 `<account>-jyjulianwong-astloc-artifacts` | calc Lambda zip, versioned by commit | The zip (about 113 MB with the ephemeris kernel) is over Lambda's 50 MB direct-upload limit. |
-| ECR `jyjulianwong-astloc-lambda-agent` | Agent container image | Keeps the latest three. |
-| SSM `/jyjulianwong-astloc/gemini_api_key`, `/openrouter_api_key` | Model keys | SecureStrings; an unused provider holds the placeholder `unset`. |
+| ECR `jyjulianwong-astloc-lambda-agent` | Container image of the assistant **and** both specialists | One build; each function has its own command (Terraform `image_config`). Keeps the latest three. |
+| Lambda `jyjulianwong-astloc-immigration`, `-careers` | The specialist agents | Private: no API Gateway route, no Function URL. Only the assistant's role may `lambda:InvokeFunction` them. Timeout 20 s; `for_each` over `local.specialists`, so a third specialist is one entry. |
+| SSM `/jyjulianwong-astloc/gemini_api_key`, `/openrouter_api_key`, `/tavily_api_key` | Model and web-search keys | SecureStrings; an unused provider holds the placeholder `unset`. The specialists' roles read them; the assistant's role reads only the model keys. |
 | S3 + DynamoDB `jyjulianwong-astloc-terraform-*` | Terraform state and lock | Created once by `terraform/bootstrap`. |
 | Server memory | Reference scores per chart (LRU of 8) | Per warm container; no personal data in the key (the chart id hashes the instant, not the place). |
 
@@ -676,6 +750,17 @@ for a cold first request, so: both Lambdas get a full vCPU (1769 MB), heavy star
 timezone data, a first chart) runs in the init phase (`server/lambda_handler.py`), and an
 EventBridge rule pings both every 5 minutes to keep one container warm. A request that still
 hits a cold container returns a gateway 503/504, which the client explains and the person retries.
+The specialists are pinged too.
+
+**Time budget of a turn that delegates.** API Gateway cuts a request at 30 s and the assistant
+Lambda at 29 s. Nested inside that, from the outside in: the chat turn (`ASTRO_CHAT_TIMEOUT_SECONDS`,
+24 s), the guide's wait for one specialist (`ASTRO_DELEGATION_TIMEOUT_SECONDS`, 14 s), the
+specialist Lambda (20 s, which also ends an abandoned call's billing), and inside the specialist
+its search cap (`ASTRO_SPECIALIST_MAX_SEARCHES`, 3 queries per call, `basic` search depth). A
+specialist that is slow or down is an `error` the guide explains, not a failed turn. The warm and
+cold latency of the whole path has not yet been measured against AWS; do that first after the
+first deploy, and if it does not fit, run the specialists in the assistant's own process
+(`AdkTransport` with local agents) instead of over A2A.
 
 Terraform lives in `terraform/` (main stack) and `terraform/bootstrap/` (state bucket, lock
 table, and the GitHub OIDC role; applied once by `scripts/bootstrap.sh`, so CI can't rewrite its
@@ -753,19 +838,24 @@ src/astrolocator/
 ├── astro/        bodies, birth, ephemeris, lines, chart
 ├── geo/          proximity, cities, geocode
 ├── recommend/    framework, scoring, engine
-├── agent/        guide, tools, ledger, grounding, a2ui_messages, providers,
-│                 chat, evaluation, prompts/system.md
+├── agents/       common/ (providers, contracts, delegation, specialist, prompts),
+│                 astro_guide_agent/ (agent, tools, ledger, grounding, a2ui_messages,
+│                 chat, evaluation, prompts/), immigration_agent/ and careers_agent/
+│                 (agent, tools, prompts/system.md)
+├── web_search/   base, tavily_provider, factory, queries
+├── lambda_httpx/ httpx transport for lambda:// (urls, events, transport)
 ├── servers/      common/ (app factory, restrictions, lambda_handler, services, errors,
-│                 schemas), astrocartography/ and agent/ (main, app, routes, ...), dev.py
+│                 schemas), astrocartography/, agent/ (main, app, routes, ...) and
+│                 specialists/ (a2a, main), dev.py
 └── data/         cities.csv, interpretation/v0.1.1.yaml, ephemeris/ (kernel git-ignored,
                   SHA-256 committed), ATTRIBUTION.md
 client/           Vite + React + TypeScript + Tailwind (src/, tests/integration/)
 terraform/        main stack; bootstrap/ (state, lock, GitHub OIDC role)
 docker/           agent-lambda.Dockerfile
 scripts/          fetch_ephemeris, fetch_horizons_fixtures, build_cities, package_lambda,
-                  bootstrap, run_agent_eval
+                  bootstrap, run-services, run_agent_eval
 evaluation/       golden.jsonl
-tests/            unit/, integration/, validation/ (+ fixtures/), agent/, e2e/test_server.py
+tests/            unit/, integration/, validation/ (+ fixtures/), agents/, e2e/test_server.py
 docs/             PHASE-0-DESIGN.md
 .github/workflows/  ci (gitleaks, pytest matrix, client), deploy-terraform, deploy-client
 ```

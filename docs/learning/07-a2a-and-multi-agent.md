@@ -2,6 +2,15 @@
 
 # Chapter 7 — A2A and multi-agent systems (the road not yet taken)
 
+> **Update, 2026-12-27.** The trigger this chapter names has happened: two real specialists now
+> exist (the Immigration and Careers agents), and the guide delegates to them over A2A. The
+> chapter below is the reasoning that led there and is kept as written, so read "A2A is not used"
+> as the state *before* this change. What was built is in `ARCHITECTURE.md` (sections 2.4 and 2.4a
+> and 4) and `CHANGELOG.md` (2026-12-27): a typed contract (`agents/common/contracts.py`, the seam
+> this chapter describes), one never-raising delegation tool per specialist, specialists served as
+> A2A servers locally and as private Lambdas invoked with `lambda:Invoke` when deployed, and
+> specialist answers entered into the evidence ledger so the grounding guard still holds.
+
 ## Why this chapter is different from the others
 
 Every other chapter points at code that exists. This one is about a decision the repo's author
