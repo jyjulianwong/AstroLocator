@@ -17,7 +17,7 @@ a plain statement of the evidence. Citations are then numbered for display.
 import re
 from dataclasses import dataclass
 
-from astrolocator.agent.ledger import EvidenceLedger
+from astrolocator.agents.astro_guide_agent.ledger import EvidenceLedger
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import CityDirectory, fold
 

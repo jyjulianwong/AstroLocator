@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 import httpx
 import pytest
 
-from astrolocator.agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.context import AgentContext
 from astrolocator.astro.chart import compute_chart
 from astrolocator.astro.ephemeris import SkyfieldEphemeris
 from astrolocator.geo.cities import load_cities

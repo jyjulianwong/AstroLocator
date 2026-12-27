@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-from astrolocator.agent.ledger import EvidenceLedger
+from astrolocator.agents.astro_guide_agent.ledger import EvidenceLedger
 from astrolocator.astro.chart import Chart
 from astrolocator.geo.cities import CityDirectory
 from astrolocator.geo.geocode import Geocoder

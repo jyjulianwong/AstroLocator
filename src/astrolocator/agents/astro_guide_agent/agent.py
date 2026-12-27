@@ -12,11 +12,11 @@ from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.models.base_llm import BaseLlm
 from google.genai import types
 
-from astrolocator.agent.context import AgentContext
-from astrolocator.agent.tools import build_tools
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.tools import build_tools
 from astrolocator.common.settings import Settings
 
-AGENT_NAME = "astro_guide"
+AGENT_NAME = "astro_guide_agent"
 _PROMPT = (Path(__file__).parent / "prompts" / "system.md").read_text(encoding="utf-8")
 
 

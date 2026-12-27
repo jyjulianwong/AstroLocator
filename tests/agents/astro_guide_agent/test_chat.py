@@ -3,10 +3,10 @@ from typing import Any
 
 import pytest
 
-from astrolocator.agent.chat import FALLBACK, HistoryMessage, run_turn
-from astrolocator.agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.chat import FALLBACK, HistoryMessage, run_turn
+from astrolocator.agents.astro_guide_agent.context import AgentContext
 from astrolocator.common.settings import Settings
-from tests.agent.fakes import Latest, ScriptedLlm, first_evidence_id
+from tests.agents.fakes import Latest, ScriptedLlm, first_evidence_id
 
 pytestmark = pytest.mark.anyio
 SETTINGS = Settings(chat_max_llm_calls=8)
@@ -113,13 +113,13 @@ async def test_an_empty_reply_is_retried_then_falls_back(
 
 @pytest.mark.parametrize("model", ["gemini/gemini-2.5-flash", "gemini-2.5-flash", "openrouter/x/y"])
 def test_provider_parsing(model: str) -> None:
-    from astrolocator.agent.providers import parse
+    from astrolocator.agents.common.providers import parse
 
     assert parse(model).model_id
 
 
 def test_unknown_provider_is_rejected() -> None:
-    from astrolocator.agent.providers import parse
+    from astrolocator.agents.common.providers import parse
 
     with pytest.raises(ValueError, match="unknown model provider"):
         parse("mystery/model")

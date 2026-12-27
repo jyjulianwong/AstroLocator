@@ -35,7 +35,7 @@ def test_each_service_has_its_own_docs_and_health(prefix: str, title: str) -> No
 @pytest.mark.parametrize(
     ("service", "forbidden"),
     [
-        ("astrocartography", ("astrolocator.agent", "astrolocator.servers.agent", "google.adk")),
+        ("astrocartography", ("astrolocator.agents", "astrolocator.servers.agent", "google.adk")),
         ("agent", ("astrolocator.servers.astrocartography",)),
     ],
 )

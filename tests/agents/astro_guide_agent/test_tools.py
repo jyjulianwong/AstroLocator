@@ -3,8 +3,8 @@ from collections.abc import Callable
 
 import pytest
 
-from astrolocator.agent.context import AgentContext
-from astrolocator.agent.tools import build_tools
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.tools import build_tools
 
 
 def tool_map(ctx: AgentContext) -> dict[str, Callable[..., dict]]:  # type: ignore[type-arg]

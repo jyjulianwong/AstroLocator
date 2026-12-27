@@ -3,12 +3,12 @@ from collections.abc import Callable
 
 import pytest
 
-from astrolocator.agent.chat import TurnResult
-from astrolocator.agent.context import AgentContext
-from astrolocator.agent.evaluation import GoldenCase, judge, load_cases, run_case
-from astrolocator.agent.tools import build_tools
+from astrolocator.agents.astro_guide_agent.chat import TurnResult
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.evaluation import GoldenCase, judge, load_cases, run_case
+from astrolocator.agents.astro_guide_agent.tools import build_tools
 from astrolocator.common.settings import Settings
-from tests.agent.fakes import ScriptedLlm
+from tests.agents.fakes import ScriptedLlm
 
 pytestmark = pytest.mark.anyio
 

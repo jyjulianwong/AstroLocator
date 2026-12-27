@@ -11,9 +11,9 @@ Birth data never appears in a tool's arguments or results: the chart lives in th
 from collections.abc import Callable
 from typing import Any
 
-from astrolocator.agent import a2ui_messages
-from astrolocator.agent.context import AgentContext, ReportDownload
-from astrolocator.agent.ledger import Evidence
+from astrolocator.agents.astro_guide_agent import a2ui_messages
+from astrolocator.agents.astro_guide_agent.context import AgentContext, ReportDownload
+from astrolocator.agents.astro_guide_agent.ledger import Evidence
 from astrolocator.astro.bodies import Angle, Body
 from astrolocator.geo.cities import fold
 from astrolocator.geo.geocode import GeocodingError

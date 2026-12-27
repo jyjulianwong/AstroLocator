@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     # Place search provider (Open-Meteo by default; see geo/geocode.py).
     geocoding_base_url: str = "https://geocoding-api.open-meteo.com/v1"
 
-    # Assistant (src/astrolocator/agent/). Models are "<provider>/<model id>"; a bare name
+    # Assistant (src/astrolocator/agents/). Models are "<provider>/<model id>"; a bare name
     # means Gemini. Keys come from the environment locally and from SSM parameters (named
     # by the *_param settings) in the deployed Lambda.
     agent_model: str = "gemini/gemini-2.5-flash"

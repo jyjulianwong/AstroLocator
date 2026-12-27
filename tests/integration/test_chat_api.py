@@ -9,7 +9,7 @@ from astrolocator.common.settings import Settings, get_settings
 from astrolocator.servers.agent import turnstile
 from astrolocator.servers.agent.app import app
 from astrolocator.servers.agent.routes import get_chat_model
-from tests.agent.fakes import ScriptedLlm
+from tests.agents.fakes import ScriptedLlm
 from tests.integration.test_api import BIRTH
 
 SECRET_PLACE = str(BIRTH["place_name"])

@@ -9,9 +9,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from google.adk.models.base_llm import BaseLlm
 from pydantic import BaseModel, Field
 
-from astrolocator.agent import providers
-from astrolocator.agent.chat import HistoryMessage, run_turn
-from astrolocator.agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.chat import HistoryMessage, run_turn
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.common import providers
 from astrolocator.common.settings import Settings, get_settings
 from astrolocator.servers.agent import turnstile
 from astrolocator.servers.common.errors import chart_for, fail

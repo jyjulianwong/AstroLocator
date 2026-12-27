@@ -15,9 +15,9 @@ import json
 import sys
 from datetime import UTC, datetime
 
-from astrolocator.agent import providers
-from astrolocator.agent.context import AgentContext
-from astrolocator.agent.evaluation import load_cases, run_case
+from astrolocator.agents.astro_guide_agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.evaluation import load_cases, run_case
+from astrolocator.agents.common import providers
 from astrolocator.astro.chart import compute_chart
 from astrolocator.astro.ephemeris import SkyfieldEphemeris
 from astrolocator.common.settings import get_settings

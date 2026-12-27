@@ -15,11 +15,11 @@ from pathlib import Path
 from google.adk.models.base_llm import BaseLlm
 from pydantic import BaseModel, Field
 
-from astrolocator.agent.chat import HistoryMessage, TurnResult, run_turn
-from astrolocator.agent.context import AgentContext
+from astrolocator.agents.astro_guide_agent.chat import HistoryMessage, TurnResult, run_turn
+from astrolocator.agents.astro_guide_agent.context import AgentContext
 from astrolocator.common.settings import Settings
 
-GOLDEN_PATH = Path(__file__).resolve().parents[3] / "evaluation" / "golden.jsonl"
+GOLDEN_PATH = Path(__file__).resolve().parents[4] / "evaluation" / "golden.jsonl"
 
 
 class GoldenHistory(BaseModel):

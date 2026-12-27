@@ -19,9 +19,14 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from astrolocator.agent.context import AgentContext, ReportDownload
-from astrolocator.agent.grounding import Violation, check_reply, number_citations, strip_citations
-from astrolocator.agent.guide import AGENT_NAME, build_guide
+from astrolocator.agents.astro_guide_agent.agent import AGENT_NAME, build_guide
+from astrolocator.agents.astro_guide_agent.context import AgentContext, ReportDownload
+from astrolocator.agents.astro_guide_agent.grounding import (
+    Violation,
+    check_reply,
+    number_citations,
+    strip_citations,
+)
 from astrolocator.common.settings import Settings
 
 logger = logging.getLogger(__name__)

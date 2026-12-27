@@ -18,7 +18,7 @@ from google.genai import types
 from astrolocator.servers.agent.app import app as agent_app
 from astrolocator.servers.agent.routes import get_chat_model
 from astrolocator.servers.dev import app
-from tests.agent.fakes import first_evidence_id, latest_result
+from tests.agents.fakes import first_evidence_id, latest_result
 
 
 class RuleLlm(BaseLlm):
